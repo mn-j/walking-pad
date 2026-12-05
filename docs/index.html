@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Walking pad</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --hair: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10);
+  --wash: rgba(37,125,224,.10);
+  --btn: #1b64be; --btn-ink: #ffffff;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d;
+  --series-1: #257de0; --series-1-hover: #519ced;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --hair: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
+    --wash: rgba(51,140,237,.16);
+    --btn: #338ced; --btn-ink: #0b0b0b;
+    --series-1: #338ced; --series-1-hover: #6aabf1;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.app { max-width: 1080px; margin: 0 auto; padding: 16px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+h1 { font-size: 18px; font-weight: 600; margin: 0 auto 0 0; }
+h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--axis); }
+.pill[data-s="connected"] i { background: var(--good); }
+.pill[data-s="connecting"] i, .pill[data-s="reconnecting"] i { background: var(--warn); }
+button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+button:not(.primary):not(.danger):hover:not(:disabled) { background: var(--wash); }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--btn); color: var(--btn-ink); border-color: transparent; font-weight: 600; }
+button.danger { background: var(--crit); color: #fff; border-color: transparent; font-weight: 600; }
+button.primary:hover:not(:disabled), button.danger:hover:not(:disabled) { filter: brightness(1.08); }
+button.link { border: 0; background: none; padding: 0; color: var(--ink2); text-decoration: underline; }
+.banner { border: 1px solid var(--border); border-left: 4px solid var(--warn); background: var(--surface); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.banner[data-kind="crit"] { border-left-color: var(--crit); }
+.banner a { color: inherit; }
+main { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.state { text-align: center; color: var(--ink2); font-size: 13px; min-height: 18px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.hero > div { text-align: center; }
+.hero b { display: block; font-size: 84px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hero span { color: var(--ink2); font-size: 13px; }
+.target { text-align: center; color: var(--ink2); font-size: 13px; min-height: 18px; margin-top: 2px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0 4px; text-align: center; }
+.stats .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats .l { font-size: 12px; color: var(--ink2); }
+.round { width: 56px; height: 56px; border-radius: 50%; font-size: 28px; line-height: 1; padding: 0; flex: none; }
+.presets { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 12px; }
+.presets button { padding: 6px 0; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.presets button[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); }
+.actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 16px; }
+.actions button { padding: 14px 8px; font-size: 16px; }
+.incline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; font-size: 13px; color: var(--ink2); }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+.hint { font-size: 12px; color: var(--ink2); margin: 12px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+.tile .l { font-size: 12px; color: var(--ink2); }
+.tile .v { font-size: 24px; font-weight: 600; }
+.tile .v small { font-size: 13px; font-weight: 400; color: var(--ink2); }
+.charthead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.charthead span { font-size: 12px; color: var(--ink2); }
+#chart { position: relative; margin: 8px 0 20px; }
+#chart svg { display: block; }
+#chart .grid { stroke: var(--hair); stroke-width: 1; }
+#chart .axis { stroke: var(--axis); stroke-width: 1; }
+#chart .tick, #chart .xl { fill: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+#chart .xl.today, #chart .val { fill: var(--ink); }
+#chart .val { font-size: 11px; font-weight: 600; }
+#chart .bar { fill: var(--series-1); }
+#chart .bar.hover { fill: var(--series-1-hover); }
+#chart .hit { fill: transparent; outline: none; }
+#chart .hit:focus-visible { stroke: var(--axis); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; transform: translate(-50%, -100%); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; box-shadow: 0 4px 16px rgba(0,0,0,.14); white-space: nowrap; font-size: 12px; color: var(--ink2); z-index: 2; }
+.tip strong { display: block; font-size: 14px; color: var(--ink); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: right; font-weight: 400; color: var(--ink2); padding: 6px 8px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+td:last-child, th:last-child { padding-right: 0; width: 1%; }
+td button { padding: 2px 8px; border-radius: 6px; color: var(--ink2); }
+.empty { color: var(--ink2); padding: 12px 0; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.tools button { font-size: 13px; padding: 6px 12px; }
+details { margin-top: 16px; font-size: 13px; color: var(--ink2); }
+details pre { max-height: 240px; overflow: auto; background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 11px; color: var(--ink); }
+#toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 10; width: max-content; max-width: calc(100vw - 32px); }
+.toast { background: var(--ink); color: var(--surface); border-radius: 10px; padding: 10px 16px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+[hidden] { display: none !important; }
+button { touch-action: manipulation; }
+@media (pointer: coarse) { .presets button { padding: 10px 0; } td button { padding: 6px 10px; } .hint.keys { display: none; } }
+@media (pointer: fine) { .hint.touch { display: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Walking pad</h1>
+    <span class="pill" id="pill" data-s="disconnected"><i></i><span id="pillText">Not connected</span></span>
+    <button id="btnConnect" class="primary">Connect</button>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+  <main>
+    <section class="card" aria-label="Live control">
+      <div class="state" id="stateText">Not connected</div>
+      <div class="hero">
+        <button id="btnDown" class="round" aria-label="Slower" disabled>&minus;</button>
+        <div><b id="speed">0.0</b><span>km/h</span></div>
+        <button id="btnUp" class="round" aria-label="Faster" disabled>+</button>
+      </div>
+      <div class="target" id="target">&nbsp;</div>
+      <div class="presets" id="presets" aria-label="Speed presets"></div>
+      <div class="stats">
+        <div><div class="v" id="sTime">0:00</div><div class="l">Time</div></div>
+        <div><div class="v" id="sDist">0.00</div><div class="l">km</div></div>
+        <div><div class="v" id="sKcal">0</div><div class="l">kcal</div></div>
+        <div><div class="v" id="sSteps">0</div><div class="l">Steps</div></div>
+      </div>
+      <div class="actions">
+        <button id="btnStart" class="primary" disabled>Start</button>
+        <button id="btnPause" disabled>Pause</button>
+        <button id="btnStop" class="danger" disabled>Stop</button>
+      </div>
+      <label class="incline">Incline feet (saved with the walk)
+        <select id="incline">
+          <option value="0">Flat</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
+        </select>
+      </label>
+      <p class="hint keys">Keys: &uarr; &darr; change speed (Shift for 0.5), Esc stops. Walks are logged automatically, also when you use the remote.</p>
+      <p class="hint touch">Keep this screen open while you walk: a phone drops Bluetooth when it locks or switches apps. The screen stays on by itself while connected. Walks are logged automatically, also when you use the remote.</p>
+      <details id="debug">
+        <summary>Bluetooth log</summary>
+        <pre id="log"></pre>
+        <button id="btnCopyLog">Copy log</button>
+      </details>
+    </section>
+
+    <section class="card" aria-label="Workout log">
+      <div class="tiles" id="tiles"></div>
+      <div class="charthead"><h2>Distance per day</h2><span>km &middot; last 14 days</span></div>
+      <div id="chart"></div>
+      <h2>Walks</h2>
+      <div class="tablewrap" id="tablewrap"></div>
+      <div class="tools">
+        <button id="btnCsv">Export CSV</button>
+        <button id="btnBackup">Backup (JSON)</button>
+        <button id="btnRestore">Restore backup</button>
+        <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const DEMO = params.has('demo');
+const SIM_RATE = Math.max(1, Math.min(120, Number(params.get('demo')) || 1));
+const clock = { t0: Date.now(), now() { return DEMO ? this.t0 + (Date.now() - this.t0) * SIM_RATE : Date.now(); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const DV = bytes => new DataView(Uint8Array.from(bytes).buffer);
+const hex = v => Array.from(v instanceof DataView ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength) : v, b => b.toString(16).padStart(2, '0')).join(' ');
+const pad2 = n => String(n).padStart(2, '0');
+const fmtDur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}:${pad2(m)}:${pad2(s % 60)}` : `${m}:${pad2(s % 60)}`; };
+const fmtMin = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+const fmtKm = m => (m / 1000).toFixed(2);
+const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+/* ---------- FTMS (Bluetooth Fitness Machine Service) ---------- */
+const FTMS = { service: 0x1826, data: 0x2acd, training: 0x2ad3, speedRange: 0x2ad4, cp: 0x2ad9, status: 0x2ada };
+const OP = { requestControl: 0x00, setSpeed: 0x02, start: 0x07, stop: 0x08 };
+const OP_NAME = { 0: 'Request control', 1: 'Reset', 2: 'Set speed', 7: 'Start', 8: 'Stop/pause' };
+const OP_RESULT = { 1: 'ok', 2: 'not supported by this pad', 3: 'value out of range', 4: 'failed', 5: 'control not permitted' };
+
+function parseTreadmillData(dv) {
+  const r = {}; let o = 2;
+  if (dv.byteLength < 2) return r;
+  const flags = dv.getUint16(0, true), has = n => o + n <= dv.byteLength;
+  const u24 = () => dv.getUint16(o, true) | (dv.getUint8(o + 2) << 16);
+  if (!(flags & 0x0001)) { if (!has(2)) return r; r.speed = dv.getUint16(o, true) / 100; o += 2; }   // km/h
+  if (flags & 0x0002) o += 2;                                                                        // average speed
+  if (flags & 0x0004) { if (!has(3)) return r; r.distance = u24(); o += 3; }                          // metres
+  if (flags & 0x0008) o += 4;                                                                        // inclination + ramp angle
+  if (flags & 0x0010) o += 4;                                                                        // elevation gain
+  if (flags & 0x0020) o += 1;                                                                        // instantaneous pace
+  if (flags & 0x0040) o += 1;                                                                        // average pace
+  if (flags & 0x0080) { if (!has(5)) return r; const k = dv.getUint16(o, true); if (k !== 0xffff) r.kcal = k; o += 5; }
+  if (flags & 0x0100) o += 1;                                                                        // heart rate
+  if (flags & 0x0200) o += 1;                                                                        // metabolic equivalent
+  if (flags & 0x0400) { if (!has(2)) return r; r.elapsed = dv.getUint16(o, true); o += 2; }           // seconds
+  if (flags & 0x0800) o += 2;                                                                        // remaining time
+  if (flags & 0x1000) o += 4;                                                                        // force on belt + power
+  if (flags & 0x2000) { if (!has(3)) return r; r.steps = u24(); o += 3; }
+  return r;
+}
+
+/* ---------- transports: real pad over Web Bluetooth, or a simulator ---------- */
+class BleTransport {
+  constructor(h) { this.h = h; this.device = null; this.cp = null; this.want = false; this.busy = false; }
+  get name() { return (this.device && this.device.name) || 'Walking pad'; }
+  async connect() {
+    this.device = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: 'FS-' }, { services: [FTMS.service] }],
+      optionalServices: [FTMS.service]
+    });
+    this.device.addEventListener('gattserverdisconnected', () => this.dropped());
+    this.want = true;
+    return this.setup();
+  }
+  async setup() {
+    const server = await this.device.gatt.connect();
+    const svc = await server.getPrimaryService(FTMS.service);
+    const sub = async (uuid, fn, optional) => {
+      try {
+        const c = await svc.getCharacteristic(uuid);
+        c.addEventListener('characteristicvaluechanged', e => fn(e.target.value));
+        await c.startNotifications();
+        return c;
+      } catch (e) { if (!optional) throw e; this.h.log(`characteristic ${uuid.toString(16)} unavailable: ${e.message}`); return null; }
+    };
+    await sub(FTMS.data, v => this.h.onData(v));
+    await sub(FTMS.status, v => this.h.onStatus(v), true);
+    await sub(FTMS.training, v => this.h.onTraining(v), true);
+    this.cp = await sub(FTMS.cp, v => this.h.onControlResponse(v), true);
+    try {
+      const v = await (await svc.getCharacteristic(FTMS.speedRange)).readValue();
+      return { min: v.getUint16(0, true) / 100, max: v.getUint16(2, true) / 100, step: v.getUint16(4, true) / 100 };
+    } catch (e) { this.h.log('speed range unreadable: ' + e.message); return null; }
+  }
+  async write(bytes) {
+    if (!this.cp) throw new Error('The pad has no control channel');
+    await (this.cp.writeValueWithResponse || this.cp.writeValue).call(this.cp, Uint8Array.from(bytes));
+  }
+  async dropped() {
+    this.cp = null;
+    if (!this.want) { this.h.onLink('disconnected'); return; }
+    if (this.busy) return;
+    this.busy = true;
+    this.h.onLink('reconnecting');
+    for (let i = 0; i < 12 && this.want; i++) {
+      await sleep(Math.min(1000 * 2 ** i, 8000));
+      if (!this.want) break;
+      try { const range = await this.setup(); this.busy = false; this.h.onLink('connected', range); return; }
+      catch (e) { this.h.log('reconnect failed: ' + e.message); }
+    }
+    this.busy = false; this.want = false;
+    this.h.onLink('disconnected');
+  }
+  disconnect() { this.want = false; try { this.device.gatt.disconnect(); } catch (e) { /* already gone */ } }
+}
+
+class SimTransport {
+  constructor(h) { this.h = h; this.name = 'Demo pad'; this.s = { speed: 0, target: 0, running: false, paused: false, countdown: 0, dist: 0, kcal: 0, steps: 0, elapsed: 0, resetAt: 0 }; }
+  async connect() {
+    this.t = clock.now();
+    this.timer = setInterval(() => { const now = clock.now(); let n = 0; while (this.t + 1000 <= now && n++ < 600) { this.t += 1000; this.step(this.t); } }, 100);
+    return { min: 1, max: 8, step: 0.1 };
+  }
+  disconnect() { clearInterval(this.timer); this.h.onLink('disconnected'); }
+  step(t) {
+    const s = this.s;
+    if (s.countdown > 0) s.countdown--;
+    const goal = s.running && !s.paused && s.countdown <= 0 ? s.target : 0;
+    const d = goal - s.speed;
+    s.speed = +(s.speed + Math.sign(d) * Math.min(Math.abs(d), 0.5)).toFixed(1);
+    if (s.speed > 0) { s.elapsed++; s.dist += s.speed / 3.6; s.kcal += s.speed * 0.0153; s.steps += 1.1 + s.speed * 0.2; }
+    if (s.resetAt && !s.running && s.speed === 0 && t >= s.resetAt) { s.dist = s.kcal = s.steps = s.elapsed = 0; s.resetAt = 0; }
+    const sp = Math.round(s.speed * 100), di = Math.round(s.dist), kc = Math.round(s.kcal), st = Math.round(s.steps);
+    this.h.onData(DV([0x8c, 0x05, sp & 255, sp >> 8, di & 255, (di >> 8) & 255, di >> 16, 0, 0, 0, 0, kc & 255, kc >> 8, 255, 255, 255, 0, s.elapsed & 255, s.elapsed >> 8]), t);
+    this.h.onData(DV([0x01, 0x20, st & 255, (st >> 8) & 255, st >> 16]), t);
+  }
+  async write(bytes) {
+    const s = this.s, [op, a, b] = bytes;
+    let res = 1;
+    if (op === OP.start) {
+      if (!s.running) { s.dist = s.kcal = s.steps = s.elapsed = 0; s.resetAt = 0; s.running = true; s.countdown = 3; s.target = 1; }
+      s.paused = false;
+      this.h.onStatus(DV([0x04]));
+    } else if (op === OP.setSpeed) {
+      if (s.running) { s.target = Math.min(8, Math.max(1, (a | (b << 8)) / 100)); this.h.onStatus(DV([0x05, a, b])); } else res = 4;
+    } else if (op === OP.stop) {
+      if (a === 2) { s.paused = true; this.h.onStatus(DV([0x02, 0x02])); }
+      else { s.running = false; s.paused = false; s.target = 0; s.resetAt = clock.now() + 8000; this.h.onStatus(DV([0x02, 0x01])); }
+    }
+    Promise.resolve().then(() => this.h.onControlResponse(DV([0x80, op, res])));
+  }
+}
+
+/* ---------- app state ---------- */
+const app = {
+  link: 'disconnected', transport: null, userDisconnect: false,
+  limits: { min: 1, max: 8, step: 0.1 },
+  live: {}, target: null, paused: false, stopping: false, starting: 0,
+  lastCmdAt: 0, lastCmd: null, prevSpeed: null, stableSince: 0
+};
+const logLines = [];
+let lastDataHex = '';
+function log(line) {
+  const d = new Date();
+  logLines.push(`${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}  ${line}`);
+  if (logLines.length > 400) logLines.splice(0, 100);
+  if ($('debug').open) { $('log').textContent = logLines.join('\n'); $('log').scrollTop = 1e9; }
+}
+function toast(msg, ms = 4500) {
+  const t = el('div', { className: 'toast', textContent: msg });
+  $('toasts').append(t); setTimeout(() => t.remove(), ms);
+}
+function banner(msg, kind) {
+  const b = $('banner'); b.textContent = '';
+  if (!msg) { b.hidden = true; return; }
+  b.hidden = false; b.dataset.kind = kind || 'warn';
+  b.append(...(Array.isArray(msg) ? msg : [msg]));
+}
+
+function machineState() {
+  if (app.link !== 'connected') return app.link;
+  const s = app.live.speed || 0;
+  if (app.paused) return 'paused';
+  if (s > 0) return app.stopping ? 'stopping' : 'running';
+  if (app.starting && clock.now() - app.starting < 15000) return 'starting';
+  return 'idle';
+}
+const quantize = v => { const L = app.limits; return Math.min(L.max, Math.max(L.min, +(Math.round(v / L.step) * L.step).toFixed(2))); };
+
+/* ---------- commands ---------- */
+let queue = Promise.resolve();
+function send(bytes, label, isRetry) {
+  if (!app.transport || app.link !== 'connected') return Promise.resolve();
+  app.lastCmdAt = clock.now();
+  if (bytes[0] !== OP.requestControl) app.lastCmd = { bytes, label, retried: !!isRetry };
+  const p = queue.then(() => { log(`-> ${hex(bytes)}   ${label}`); return app.transport.write(bytes); });
+  queue = p.catch(() => {});
+  return p.catch(e => { log(`write failed: ${e.message}`); toast(`${label} failed: ${e.message}`); });
+}
+function cmdStart() {
+  const st = machineState();
+  if (st !== 'idle' && st !== 'paused') return;
+  if (st === 'idle') app.starting = clock.now();
+  app.stopping = false;
+  send([OP.start], st === 'paused' ? 'Resume' : 'Start'); render();
+}
+function cmdPause() { if (machineState() === 'running') send([OP.stop, 0x02], 'Pause'); }
+function cmdStop() { if (app.link !== 'connected') return; clearTimeout(speedTimer); app.target = null; app.starting = 0; send([OP.stop, 0x01], 'Stop'); render(); }
+let speedTimer = 0;
+function setTarget(v) {
+  if (machineState() !== 'running') return;
+  app.target = quantize(v); app.lastCmdAt = clock.now();
+  clearTimeout(speedTimer);
+  speedTimer = setTimeout(() => { if (app.target == null) return; const raw = Math.round(app.target * 100); send([OP.setSpeed, raw & 255, raw >> 8], `Set speed ${app.target.toFixed(1)}`); }, 180);
+  render();
+}
+const nudge = d => setTarget((app.target != null ? app.target : app.live.speed || app.limits.min) + d);
+
+/* ---------- handlers called by the transport ---------- */
+const handlers = {
+  log,
+  onData(dv, t = clock.now()) {
+    const h = hex(dv);
+    if (h !== lastDataHex && (dv.byteLength > 5 || !lastDataHex)) { log(`<- data   ${h}`); if (dv.byteLength > 5) lastDataHex = h; }
+    const d = parseTreadmillData(dv);
+    Object.assign(app.live, d);
+    if (d.speed === undefined) return;
+    const s = d.speed;
+    if (s > 0 && (app.prevSpeed || 0) === 0) { app.paused = false; app.starting = 0; }
+    if (s === 0) { app.stopping = false; if (!app.paused && !app.starting) app.target = null; }
+    if (s !== app.prevSpeed) { app.prevSpeed = s; app.stableSince = t; }
+    else if (s > 0 && t - app.lastCmdAt > 6000 && t - app.stableSince >= 2000) app.target = s;   // follow changes made with the remote
+    rec.onPacket(t);
+    render();
+  },
+  onStatus(dv) {
+    log(`<- status ${hex(dv)}`);
+    const code = dv.getUint8(0), p = dv.byteLength > 1 ? dv.getUint8(1) : 0;
+    if (code === 0x02 && p === 2) app.paused = true;
+    else if (code === 0x02 || code === 0x03) { app.paused = false; app.stopping = true; app.starting = 0; app.target = null; rec.stopSignal(true); if (code === 0x03) toast('Stopped by the safety key'); }
+    else if (code === 0x04) { app.paused = false; app.stopping = false; rec.stopSignal(false); if (!(app.live.speed > 0)) app.starting = clock.now(); }
+    else if (code === 0x05 && dv.byteLength >= 3) app.target = dv.getUint16(1, true) / 100;
+    else if (code === 0xff) send([OP.requestControl], 'Request control');
+    render();
+  },
+  onTraining(dv) { log(`<- training ${hex(dv)}`); },
+  onControlResponse(dv) {
+    log(`<- control ${hex(dv)}`);
+    if (dv.byteLength < 3 || dv.getUint8(0) !== 0x80) return;
+    const op = dv.getUint8(1), res = dv.getUint8(2), last = app.lastCmd;
+    if (res === 1) return;
+    if (res === 5 && last && last.bytes[0] === op && !last.retried) { send([OP.requestControl], 'Request control'); send(last.bytes, last.label, true); return; }
+    if (op === OP.start) app.starting = 0;
+    if (op === OP.stop && machineState() === 'idle') return;   // Stop pressed while the belt was already still
+    if (op === OP.stop && last && last.bytes[1] === 2 && res === 2) toast('This pad has no pause – use Stop instead');
+    else if (op !== OP.requestControl) toast(`${(last && last.bytes[0] === op && last.label) || OP_NAME[op] || 'Command'}: ${OP_RESULT[res] || 'error ' + res}`);
+    render();
+  },
+  onLink(state, range) {
+    const moving = (app.live.speed || 0) > 0;
+    app.link = state;
+    if (state === 'connected') {
+      if (range && range.max > range.min && range.step > 0) app.limits = range;
+      rec.sawIdle = false; banner(DEMO ? demoBanner() : null); buildPresets();
+      send([OP.requestControl], 'Request control');
+    } else if (state === 'reconnecting') {
+      banner(moving ? 'Bluetooth connection lost – the belt keeps running. Use the remote to stop it. Reconnecting…' : 'Bluetooth connection lost. Reconnecting…', moving ? 'crit' : 'warn');
+    } else {
+      if (rec.a) rec.finish(clock.now(), true);
+      if (!app.userDisconnect) banner(moving ? 'Bluetooth connection lost. If the belt is still moving, stop it with the remote.' : 'Bluetooth connection lost.', moving ? 'crit' : 'warn');
+      else if (moving) banner('Disconnected while the belt is moving – stop it with the remote.', 'crit');
+      app.transport = null; app.live = {}; app.target = null; app.paused = app.stopping = false; app.starting = 0; app.prevSpeed = null; app.userDisconnect = false;
+    }
+    render();
+  }
+};
+
+async function connect() {
+  if (app.link !== 'disconnected') return;
+  app.link = 'connecting'; render();
+  const t = DEMO ? new SimTransport(handlers) : new BleTransport(handlers);
+  try {
+    const range = await t.connect();
+    app.transport = t;
+    log(`connected to ${t.name}`);
+    handlers.onLink('connected', range);
+  } catch (e) {
+    app.link = 'disconnected'; render();
+    log('connect failed: ' + e.message);
+    if (e.name !== 'NotFoundError') toast('Could not connect: ' + e.message, 7000);
+  }
+}
+function disconnect() { if (app.transport) { app.userDisconnect = true; app.transport.disconnect(); } }
+
+/* ---------- workout recorder: driven by the pad's data, whoever controls it ---------- */
+const MIN_SAVE_S = 30, MIN_SAVE_M = 10, ZERO_END_S = 60, PAUSE_END_S = 900, ACTIVE_KEY = 'treadmill.active.v1';
+class Counter {   // device counter that survives the pad resetting it to zero
+  constructor(base) { this.base = base || 0; this.last = base == null ? null : base; this.acc = 0; }
+  update(v) { if (v == null) return; if (this.last != null && v < this.last) { this.acc += Math.max(0, this.last - this.base); this.base = 0; } this.last = v; }
+  get total() { return this.last == null ? null : this.acc + Math.max(0, this.last - this.base); }
+}
+const pick = (dev, calc, trustDev, minCalc) => dev == null ? calc : (trustDev || calc < minCalc) ? dev : (Math.abs(dev - calc) / calc > 0.25 ? calc : dev);
+const rec = {
+  a: null, idle: {}, sawIdle: false, provisional: null,
+  begin(t) {
+    const L = app.live, joined = !this.sawIdle, base = joined ? {} : this.idle;
+    const mk = k => joined ? new Counter(null) : new Counter(base[k] == null ? null : base[k]);
+    const prov = this.provisional;
+    if (joined && prov && L.elapsed != null && L.elapsed >= prov.durationS - 5) store.remove(prov.id);   // same walk, picked up again
+    this.provisional = null;
+    const startT = t - (joined && L.elapsed ? L.elapsed * 1000 : 0);
+    return { id: 'w' + Math.round(startT).toString(36), startT, lastT: t, lastMoveT: t, savedT: t, joined, gapS: 0, activeS: 0, calcM: 0, lastSpeed: 0, maxSpeed: 0, zeroSince: null, stop: false, samples: [],
+      c: { distance: mk('distance'), kcal: mk('kcal'), steps: mk('steps'), elapsed: mk('elapsed') } };
+  },
+  onPacket(t) {
+    const L = app.live, s = L.speed || 0;
+    let a = this.a;
+    if (!a) {
+      if (s <= 0) { this.sawIdle = true; this.idle = { distance: L.distance, kcal: L.kcal, steps: L.steps, elapsed: L.elapsed }; return; }
+      a = this.a = this.begin(t);
+    }
+    const raw = (t - a.lastT) / 1000, dt = Math.min(Math.max(raw, 0), 5);
+    if (raw > 5) a.gapS += raw - 5;
+    a.lastT = t;
+    if (a.lastSpeed > 0) { a.activeS += dt; a.calcM += a.lastSpeed / 3.6 * dt; }
+    a.lastSpeed = s; if (s > a.maxSpeed) a.maxSpeed = s;
+    const dropped = k => L[k] != null && a.c[k].last != null && L[k] < a.c[k].last;
+    const reset = s === 0 && (dropped('elapsed') || dropped('distance'));
+    for (const k in a.c) a.c[k].update(L[k]);
+    const ts = Math.round((t - a.startT) / 1000), ls = a.samples[a.samples.length - 1];
+    if (!ls || ts - ls[0] >= 15 || (Math.abs(s - ls[1]) >= 0.3 && ts - ls[0] >= 3)) { a.samples.push([ts, s]); if (a.samples.length > 300) a.samples = a.samples.filter((_, i) => i % 2 === 0); }
+    if (s > 0) { a.zeroSince = null; a.lastMoveT = t; } else if (a.zeroSince == null) a.zeroSince = t;
+    if (t - a.savedT >= 10000) { a.savedT = t; this.checkpoint(); }
+    const zeroFor = a.zeroSince == null ? 0 : (t - a.zeroSince) / 1000;
+    if (s === 0 && (a.stop || reset || zeroFor >= (app.paused ? PAUSE_END_S : ZERO_END_S))) this.finish(t);
+  },
+  stopSignal(on) { if (this.a) this.a.stop = on; },
+  numbers(a) {
+    const trust = a.joined || a.gapS > 10;
+    return { durationS: Math.round(pick(a.c.elapsed.total, a.activeS, trust, 60)), distanceM: Math.round(pick(a.c.distance.total, a.calcM, trust, 200)), kcal: a.c.kcal.total, steps: a.c.steps.total };
+  },
+  record(a) {
+    const n = this.numbers(a);
+    return { id: a.id, start: new Date(a.startT).toISOString(), end: new Date(a.lastMoveT).toISOString(), durationS: n.durationS, distanceM: n.distanceM,
+      kcal: n.kcal == null ? null : Math.round(n.kcal), steps: n.steps == null ? null : Math.round(n.steps),
+      avgKmh: n.durationS ? +(n.distanceM / n.durationS * 3.6).toFixed(2) : 0, maxKmh: +a.maxSpeed.toFixed(1), incline: Number($('incline').value) || 0, samples: a.samples };
+  },
+  checkpoint() { if (DEMO || !this.a) return; try { localStorage.setItem(ACTIVE_KEY, JSON.stringify({ ...this.record(this.a), updated: Date.now() })); } catch (e) { /* storage full */ } },
+  finish(t, linkLost) {
+    const a = this.a, w = this.record(a), L = app.live;
+    this.a = null;
+    this.idle = { distance: L.distance, kcal: L.kcal, steps: L.steps, elapsed: L.elapsed };
+    if (!DEMO) localStorage.removeItem(ACTIVE_KEY);
+    if (w.durationS >= MIN_SAVE_S && w.distanceM >= MIN_SAVE_M) {
+      store.add(w);
+      if (linkLost) this.provisional = { id: w.id, durationS: w.durationS };
+      toast(`Walk saved: ${fmtKm(w.distanceM)} km in ${fmtDur(w.durationS)}`);
+    } else toast('Walk shorter than 30 seconds – not saved');
+  },
+  recover() {   // a walk that was still running when the page was closed
+    if (DEMO) return;
+    let w = null;
+    try { w = JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch (e) { /* ignore */ }
+    localStorage.removeItem(ACTIVE_KEY);
+    if (!w || !(w.durationS >= MIN_SAVE_S && w.distanceM >= MIN_SAVE_M)) return;
+    const fresh = Date.now() - w.updated < 30 * 60 * 1000;
+    delete w.updated;
+    store.add(w);
+    if (fresh) this.provisional = { id: w.id, durationS: w.durationS };
+  }
+};
+
+/* ---------- workout log storage (this browser, plus export / backup) ---------- */
+const STORE_KEY = 'treadmill.workouts.v1';
+const store = {
+  list: [],
+  load() {
+    if (DEMO) { this.list = demoSeed(); return; }
+    const raw = localStorage.getItem(STORE_KEY);
+    try { this.list = raw ? JSON.parse(raw) : []; if (!Array.isArray(this.list)) throw new Error('not a list'); }
+    catch (e) { localStorage.setItem(STORE_KEY + '.corrupt', raw); this.list = []; }
+  },
+  save() { if (DEMO) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(this.list)); } catch (e) { toast('Could not save the log (browser storage full?) – make a backup.', 8000); } },
+  add(w) { this.list = this.list.filter(x => x.id !== w.id); this.list.push(w); this.list.sort((a, b) => a.start < b.start ? -1 : 1); this.save(); renderHistory(); },
+  remove(id) { this.list = this.list.filter(x => x.id !== id); this.save(); renderHistory(); }
+};
+function demoSeed() {
+  let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const out = [], today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let d = 13; d >= 1; d--) {
+    if (rnd() < 0.25) continue;
+    const n = rnd() < 0.3 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - d, 9 + i * 5, Math.floor(rnd() * 60));
+      const durationS = Math.round((20 + rnd() * 50) * 60), avg = 2.8 + rnd() * 1.6, distanceM = Math.round(durationS * avg / 3.6);
+      out.push({ id: `demo${d}${i}`, start: start.toISOString(), end: new Date(+start + durationS * 1000).toISOString(), durationS, distanceM, kcal: Math.round(distanceM * 0.055), steps: Math.round(distanceM / 0.68), avgKmh: +avg.toFixed(2), maxKmh: +(avg + 0.6).toFixed(1), incline: 0, samples: [] });
+    }
+  }
+  return out;
+}
+function download(name, text, type) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportCsv() {
+  const rows = [['date', 'start', 'end', 'duration_min', 'distance_km', 'avg_kmh', 'max_kmh', 'kcal', 'steps', 'incline_level']];
+  for (const w of store.list) {
+    const s = new Date(w.start), e = new Date(w.end);
+    rows.push([dayKey(s), `${pad2(s.getHours())}:${pad2(s.getMinutes())}`, `${pad2(e.getHours())}:${pad2(e.getMinutes())}`, (w.durationS / 60).toFixed(1), fmtKm(w.distanceM), w.avgKmh, w.maxKmh, w.kcal == null ? '' : w.kcal, w.steps == null ? '' : w.steps, w.incline || 0]);
+  }
+  download(`walking-pad-log-${dayKey(new Date())}.csv`, rows.map(r => r.join(',')).join('\r\n'), 'text/csv');
+}
+function exportBackup() { download(`walking-pad-backup-${dayKey(new Date())}.json`, JSON.stringify({ version: 1, exported: new Date().toISOString(), workouts: store.list }, null, 1), 'application/json'); }
+async function restoreBackup(file) {
+  try {
+    const data = JSON.parse(await file.text()), items = Array.isArray(data) ? data : data.workouts;
+    const ok = items.filter(w => w && typeof w.id === 'string' && !isNaN(Date.parse(w.start)) && w.durationS > 0 && w.distanceM >= 0);
+    const known = new Set(store.list.map(w => w.id)), fresh = ok.filter(w => !known.has(w.id));
+    store.list = store.list.concat(fresh).sort((a, b) => a.start < b.start ? -1 : 1);
+    store.save(); renderHistory();
+    toast(`Restored ${fresh.length} walk${fresh.length === 1 ? '' : 's'} (${ok.length - fresh.length} already in the log)`);
+  } catch (e) { toast('That file is not a walking pad backup'); }
+}
+
+/* ---------- keep the screen on: on a phone always while connected, on a computer only during a walk ---------- */
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+let wakeLock = null, wakeBusy = false, wakeRetryAt = 0;
+async function syncWakeLock() {
+  if (!navigator.wakeLock || wakeBusy) return;
+  const want = document.visibilityState === 'visible' && app.link === 'connected' && (TOUCH || !!rec.a);
+  if (want && !wakeLock) {
+    if (Date.now() < wakeRetryAt) return;
+    wakeBusy = true;
+    try { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; }); wakeLock = w; }
+    catch (e) { wakeRetryAt = Date.now() + 30000; /* the browser refused, e.g. battery saver */ }
+    wakeBusy = false;
+  } else if (!want && wakeLock) { const w = wakeLock; wakeLock = null; w.release().catch(() => {}); }
+}
+document.addEventListener('visibilitychange', syncWakeLock);
+
+/* ---------- rendering ---------- */
+const STATE_TEXT = { disconnected: 'Not connected', connecting: 'Connecting…', reconnecting: 'Reconnecting…', idle: 'Ready', starting: 'Starting…', running: 'Walking', paused: 'Paused', stopping: 'Stopping…' };
+function buildPresets() {
+  const box = $('presets'); box.textContent = '';
+  for (const v of [2, 3, 4, 5, 6]) {
+    if (v < app.limits.min || v > app.limits.max) continue;
+    box.append(el('button', { textContent: v.toFixed(1), onclick: () => setTarget(v) }));
+  }
+}
+function render() {
+  const st = machineState(), L = app.live, a = rec.a, connected = app.link === 'connected';
+  const n = a ? rec.numbers(a) : { durationS: L.elapsed || 0, distanceM: L.distance || 0, kcal: L.kcal, steps: L.steps };
+  $('pill').dataset.s = app.link;
+  $('pillText').textContent = connected ? app.transport.name : STATE_TEXT[app.link];
+  $('btnConnect').textContent = connected || app.link === 'reconnecting' ? 'Disconnect' : app.link === 'connecting' ? 'Connecting…' : 'Connect';
+  $('btnConnect').disabled = app.link === 'connecting';
+  $('btnConnect').className = connected || app.link === 'reconnecting' ? '' : 'primary';
+  $('stateText').textContent = STATE_TEXT[st];
+  $('speed').textContent = (L.speed || 0).toFixed(1);
+  const showTarget = st === 'running' && app.target != null && Math.abs(app.target - (L.speed || 0)) >= 0.05;
+  $('target').textContent = showTarget ? `going to ${app.target.toFixed(1)} km/h` : connected ? `${app.limits.min.toFixed(1)}–${app.limits.max.toFixed(1)} km/h` : ' ';
+  $('sTime').textContent = fmtDur(n.durationS);
+  $('sDist').textContent = fmtKm(n.distanceM);
+  $('sKcal').textContent = n.kcal == null ? '–' : Math.round(n.kcal);
+  $('sSteps').textContent = n.steps == null ? '–' : Math.round(n.steps);
+  const cur = app.target != null ? app.target : L.speed || 0;
+  $('btnDown').disabled = st !== 'running' || cur <= app.limits.min;
+  $('btnUp').disabled = st !== 'running' || cur >= app.limits.max;
+  for (const b of $('presets').children) { b.disabled = st !== 'running'; b.setAttribute('aria-pressed', String(st === 'running' && Math.abs(Number(b.textContent) - cur) < 0.05)); }
+  $('btnStart').disabled = !(st === 'idle' || st === 'paused');
+  $('btnStart').textContent = st === 'paused' ? 'Resume' : 'Start';
+  $('btnPause').disabled = st !== 'running';
+  $('btnStop').disabled = !connected;
+  syncWakeLock();
+}
+
+const S = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+function dayBuckets(n) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = [], idx = {};
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i); idx[dayKey(d)] = days.length; days.push({ date: d, m: 0, s: 0, n: 0, today: i === 0 }); }
+  for (const w of store.list) { const i = idx[dayKey(new Date(w.start))]; if (i !== undefined) { days[i].m += w.distanceM; days[i].s += w.durationS; days[i].n++; } }
+  return days;
+}
+function niceScale(max) {
+  for (const step of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]) if (max / step <= 4) return { step, ticks: Math.max(1, Math.ceil(max / step - 1e-9)) };
+  return { step: 100, ticks: Math.ceil(max / 100) };
+}
+function renderChart() {
+  const box = $('chart'); box.textContent = '';
+  const days = dayBuckets(14), W = Math.max(260, box.clientWidth), H = 190, m = { l: 30, r: 4, t: 20, b: 34 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, band = pw / days.length, bw = Math.min(24, band - 2);
+  const maxM = Math.max(...days.map(d => d.m)), { step, ticks } = niceScale(maxM / 1000 || 1), top = step * ticks;
+  const y = km => m.t + ph - km / top * ph;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Distance walked per day over the last 14 days' });
+  for (let i = 1; i <= ticks; i++) svg.append(S('line', { x1: m.l, x2: W - m.r, y1: y(i * step), y2: y(i * step), class: 'grid' }));
+  for (let i = 0; i <= ticks; i++) { const t = S('text', { x: m.l - 6, y: y(i * step) + 4, 'text-anchor': 'end', class: 'tick' }); t.textContent = step < 1 ? (i * step).toFixed(1) : String(i * step); svg.append(t); }
+  const tip = el('div', { className: 'tip', hidden: true }, el('strong'), el('span'));
+  const maxIdx = maxM > 0 ? days.findIndex(d => d.m === maxM) : -1, every = band >= 24 ? 1 : 2;
+  days.forEach((d, i) => {
+    const cx = m.l + band * (i + 0.5), x = cx - bw / 2, km = d.m / 1000, yt = y(km), h = m.t + ph - yt, r = Math.min(4, h);
+    let bar = null;
+    if (h > 0.5) { bar = S('path', { class: 'bar', d: `M${x},${m.t + ph}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + bw - r}Q${x + bw},${yt} ${x + bw},${yt + r}V${m.t + ph}Z` }); svg.append(bar); }
+    if (d.m > 0 && (i === maxIdx || d.today)) { const v = S('text', { x: cx, y: yt - 5, 'text-anchor': 'middle', class: 'val' }); v.textContent = km.toFixed(km < 1 ? 2 : 1); svg.append(v); }
+    if ((days.length - 1 - i) % every === 0) {
+      const wd = S('text', { x: cx, y: H - 19, 'text-anchor': 'middle', class: 'xl' + (d.today ? ' today' : '') }); wd.textContent = d.date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
+      const dn = S('text', { x: cx, y: H - 6, 'text-anchor': 'middle', class: 'xl' + (d.today ? ' today' : '') }); dn.textContent = d.date.getDate();
+      svg.append(wd, dn);
+    }
+    const label = d.date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    const detail = d.n ? `${label} · ${fmtMin(d.s)} · ${d.n} walk${d.n === 1 ? '' : 's'}` : `${label} · no walks`;
+    const hit = S('rect', { class: 'hit', x: cx - band / 2, y: m.t - 10, width: band, height: ph + 10 + m.b, tabindex: 0, 'aria-label': `${km.toFixed(2)} km, ${detail}` });
+    const show = () => { tip.firstChild.textContent = `${km.toFixed(2)} km`; tip.lastChild.textContent = detail; tip.hidden = false; const half = tip.offsetWidth / 2; tip.style.left = Math.min(W - half, Math.max(half, cx)) + 'px'; tip.style.top = Math.max(44, yt - 8) + 'px'; if (bar) bar.classList.add('hover'); };
+    const hide = () => { tip.hidden = true; if (bar) bar.classList.remove('hover'); };
+    hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide); hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
+    svg.append(hit);
+  });
+  svg.insertBefore(S('line', { x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph, class: 'axis' }), svg.querySelector('.hit'));
+  box.append(svg, tip);
+}
+function renderHistory() {
+  const now = new Date(), monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+  const week = store.list.filter(w => new Date(w.start) >= monday), sum = (l, k) => l.reduce((t, w) => t + (w[k] || 0), 0);
+  const tiles = $('tiles'); tiles.textContent = '';
+  const tile = (label, value, unit) => tiles.append(el('div', { className: 'tile' }, el('div', { className: 'l', textContent: label }), el('div', { className: 'v' }, value, unit ? el('small', { textContent: ' ' + unit }) : '')));
+  tile('This week', (sum(week, 'distanceM') / 1000).toFixed(1), 'km');
+  tile('Time this week', fmtMin(sum(week, 'durationS')));
+  tile('Walks this week', String(week.length));
+  tile('All time', (sum(store.list, 'distanceM') / 1000).toFixed(1), 'km');
+  renderChart();
+  const wrap = $('tablewrap'); wrap.textContent = '';
+  if (!store.list.length) { wrap.append(el('div', { className: 'empty', textContent: 'No walks yet. Connect the pad and start walking – the log fills itself, also when you use the remote.' })); return; }
+  const table = el('table'), head = el('tr');
+  for (const h of ['Date', 'Start', 'Time', 'km', 'Avg km/h', 'kcal', 'Steps', 'Incline', '']) head.append(el('th', { textContent: h }));
+  table.append(el('thead', {}, head));
+  const body = el('tbody');
+  for (const w of store.list.slice().reverse()) {
+    const s = new Date(w.start), date = s.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    const del = el('button', { textContent: 'Delete', title: 'Delete this walk', onclick: () => { if (confirm(`Delete the walk of ${date} (${fmtKm(w.distanceM)} km)?`)) store.remove(w.id); } });
+    const cells = [date, `${pad2(s.getHours())}:${pad2(s.getMinutes())}`, fmtDur(w.durationS), fmtKm(w.distanceM), Number(w.avgKmh).toFixed(1), w.kcal == null ? '–' : w.kcal, w.steps == null ? '–' : w.steps, w.incline ? `Level ${w.incline}` : 'Flat'];
+    const tr = el('tr'); for (const c of cells) tr.append(el('td', { textContent: c })); tr.append(el('td', {}, del)); body.append(tr);
+  }
+  table.append(body); wrap.append(table);
+}
+function demoBanner() { return ['Demo mode: a simulated pad and sample walks. Nothing is saved. ', el('a', { href: location.pathname, textContent: 'Exit demo' })]; }
+
+/* ---------- wiring ---------- */
+$('btnConnect').onclick = () => (app.link === 'disconnected' ? connect() : disconnect());
+$('btnStart').onclick = cmdStart; $('btnPause').onclick = cmdPause; $('btnStop').onclick = cmdStop;
+$('btnUp').onclick = () => nudge(app.limits.step); $('btnDown').onclick = () => nudge(-app.limits.step);
+$('btnCsv').onclick = exportCsv; $('btnBackup').onclick = exportBackup;
+$('btnRestore').onclick = () => $('fileRestore').click();
+$('fileRestore').onchange = e => { if (e.target.files[0]) restoreBackup(e.target.files[0]); e.target.value = ''; };
+$('debug').ontoggle = () => { $('log').textContent = logLines.join('\n'); };
+$('btnCopyLog').onclick = () => navigator.clipboard.writeText(logLines.join('\n')).then(() => toast('Log copied'), () => toast('Could not copy'));
+$('incline').value = (!DEMO && localStorage.getItem('treadmill.incline')) || '0';
+$('incline').onchange = e => { if (!DEMO) localStorage.setItem('treadmill.incline', e.target.value); };
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === 'Escape') cmdStop();
+  else if (e.key === 'ArrowUp') { e.preventDefault(); nudge(e.shiftKey ? 0.5 : app.limits.step); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); nudge(e.shiftKey ? -0.5 : -app.limits.step); }
+});
+window.addEventListener('pagehide', () => rec.checkpoint());
+let resizeTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderChart, 150); });
+setInterval(render, 1000);
+
+store.load(); rec.recover(); buildPresets(); render(); renderHistory();
+if (DEMO) { banner(demoBanner()); connect(); }
+else if (!navigator.bluetooth) {
+  $('btnConnect').disabled = true;
+  banner(['This browser cannot use Bluetooth. Open this page in Chrome or Edge (on a phone: Chrome on Android, the Bluefy browser on iPhone). ', el('a', { href: '?demo', textContent: 'Try the demo instead' })]);
+  setInterval(() => { $('btnConnect').disabled = true; }, 1000);
+}
+</script>
+</body>
+</html>
