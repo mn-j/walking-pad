@@ -141,10 +141,34 @@ tbody tr:hover td { background: var(--wash); }
 dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--ink); padding: 20px; width: min(440px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgba(0,0,0,.45); }
 dialog p { margin: 10px 0; font-size: 14px; }
-dialog label { display: grid; gap: 4px; margin: 12px 0; font-size: 13px; color: var(--ink2); }
-dialog input, dialog select { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 9px 10px; width: 100%; }
-dialog label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-dialog label.check input { width: auto; }
+dialog label, .form label { display: grid; gap: 4px; margin: 12px 0; font-size: 13px; color: var(--ink2); }
+dialog input, dialog select, .form input, .form select { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 9px 10px; width: 100%; }
+dialog label.check, label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; }
+dialog label.check input, label.check input { width: auto; }
+.form .row3 { align-items: end; }
+.stepper { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.stepper output { min-width: 3ch; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stepper button { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+.guide { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; text-align: center; }
+.guide .gname, .guide .gnext { font-size: 13px; color: var(--ink2); }
+.guide .gseg { font-size: 16px; font-weight: 600; margin-top: 2px; }
+.guide .gleft { font-size: 30px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.guide .meter { margin: 6px 0 8px; }
+.guide .tools { justify-content: center; margin-top: 10px; }
+.guide label.check { justify-content: center; margin-top: 10px; color: var(--ink2); }
+.plan .big { font-size: 24px; font-weight: 600; }
+.plan .sub { font-size: 13px; color: var(--ink2); margin: 2px 0 12px; }
+.sess { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.sess .st { font-size: 12px; color: var(--ink2); }
+.sess[data-s="next"] .st { color: var(--ink); font-weight: 600; }
+.sess .n { font-weight: 600; }
+.sess .s { font-size: 13px; color: var(--ink2); }
+.sess .st { grid-column: 1; grid-row: 1 / span 2; }
+.sess .n { grid-column: 2; grid-row: 1; }
+.sess .s { grid-column: 2; grid-row: 2; }
+.sess .tools { margin: 0; grid-column: 3; grid-row: 1 / span 2; }
+.plan .charthead { margin-top: 16px; }
+.plan > .charthead:first-child { margin-top: 0; }
 dialog a { color: inherit; }
 dialog.wide { width: min(600px, calc(100vw - 32px)); }
 .lbl { font-size: 13px; color: var(--ink2); margin-top: 12px; }
@@ -166,7 +190,7 @@ button { touch-action: manipulation; }
   <header>
     <h1>Walking pad</h1>
     <div class="seg" id="tabs" role="group" aria-label="View">
-      <button data-view="walk" aria-pressed="true">Walk</button><button data-view="dashboard" aria-pressed="false">Dashboard</button>
+      <button data-view="walk" aria-pressed="true">Walk</button><button data-view="train" aria-pressed="false">Train</button><button data-view="dashboard" aria-pressed="false">Dashboard</button>
     </div>
     <span class="mini" id="mini" hidden><span id="miniText"></span><button id="btnMiniStop" class="danger">Stop</button></span>
     <span class="pill" id="pill" data-s="disconnected"><i></i><span id="pillText">Not connected</span></span>
@@ -176,6 +200,19 @@ button { touch-action: manipulation; }
   <div class="banner" id="banner" hidden></div>
   <main id="viewWalk">
     <section class="card" aria-label="Live control">
+      <div class="guide" id="guide" hidden>
+        <div class="gname" id="gName"></div>
+        <div class="gseg" id="gSeg"></div>
+        <div class="gleft" id="gLeft"></div>
+        <div class="meter"><i id="gBar"></i></div>
+        <div class="gnext" id="gNext"></div>
+        <div class="tools">
+          <button id="btnGuideStart" class="primary">Start session</button>
+          <button id="btnGuideSkip">Skip this part</button>
+          <button id="btnGuideEnd">End session</button>
+        </div>
+        <label class="check"><input type="checkbox" id="gVoice">Spoken cues and beeps</label>
+      </div>
       <div class="state" id="stateText">Not connected</div>
       <div class="hero">
         <button id="btnDown" class="round" aria-label="Slower" disabled>&minus;</button>
@@ -211,6 +248,7 @@ button { touch-action: manipulation; }
     <section class="card" aria-label="Today and this week">
       <div class="tiles" id="tiles"></div>
       <div class="goal" id="goal"></div>
+      <div id="planNext" hidden></div>
       <div class="charthead"><h2>Minutes per day</h2><span>last 14 days</span></div>
       <div class="chart" id="chart"></div>
       <div class="charthead"><h2>Latest walks</h2><button class="link" id="btnAllWalks">All walks and statistics</button></div>
@@ -222,6 +260,47 @@ button { touch-action: manipulation; }
       </div>
     </section>
   </main>
+
+  <section class="dash" id="viewTrain" aria-label="Training" hidden>
+    <div class="filters">In a guided session the app changes the belt speed by itself and announces every change 10 seconds ahead. You can change the speed yourself or press Stop at any time.</div>
+    <div class="card plan">
+      <div class="charthead"><h2>Goal plan</h2><span id="planNote"></span></div>
+      <form id="planForm" class="form">
+        <div class="row3">
+          <label>Distance (km)<input id="tDist" type="number" inputmode="decimal" min="0.5" max="42.2" step="0.1" value="5" required></label>
+          <label>Goal time (min:sec)<input id="tTime" inputmode="numeric" placeholder="45:00" autocomplete="off" required></label>
+          <label>Sessions a week<select id="tPerWeek"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        </div>
+        <label>Speed you can hold for 12 minutes right now (km/h)<input id="tLevel" type="number" inputmode="decimal" min="1" max="25" step="0.1" required></label>
+        <div class="lbl">Weeks to get there</div>
+        <div class="stepper"><button type="button" id="tWeeksDown" aria-label="One week less">&minus;</button><output id="tWeeks">8</output><button type="button" id="tWeeksUp" aria-label="One week more">+</button><span class="lbl" id="tWeeksNote" style="margin:0"></span></div>
+        <p class="hint" id="tAdvice"></p>
+        <p class="hint">Where the numbers come from: 3 sessions a week is the usual start (guidelines advise 3 to 5 cardio days), and the plan length assumes you get about 1.25% faster per week, a cautious rule of thumb. Your level comes from the 12-minute test; Riegel's formula turns it into the pace you can hold over the goal distance. The last week is for the goal attempt.</p>
+        <p class="err" id="tErr" hidden></p>
+        <div class="tools"><button type="submit" class="primary">Create plan</button></div>
+      </form>
+      <div id="planView" hidden></div>
+    </div>
+    <div class="cols2">
+      <div class="card">
+        <div class="charthead"><h2>12-minute test</h2><span>your current level</span></div>
+        <p class="hint">After a 3-minute warm-up you set the speed yourself and cover as much distance as you can in 12 minutes, at a pace you can hold to the end. The result sets the paces of your plan. Repeat it every 4 weeks or so; a plan schedules it for you.</p>
+        <div id="testList"></div>
+        <div class="tools"><button id="btnTest">Set up the test</button></div>
+      </div>
+      <div class="card">
+        <div class="charthead"><h2>Calorie target</h2><span>active kcal</span></div>
+        <form id="kcalForm" class="form">
+          <div class="row3 two">
+            <label>Calories to burn (kcal)<input id="kKcal" type="number" inputmode="numeric" min="10" max="3000" step="5" required></label>
+            <label>Time (minutes)<input id="kMin" type="number" inputmode="numeric" min="5" max="300" step="1" required></label>
+          </div>
+          <p class="hint" id="kAdvice"></p>
+          <div class="tools"><button type="submit" id="btnKcal">Set up this walk</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
 
   <section class="dash" id="viewDash" aria-label="Dashboard" hidden>
     <div class="filters"><div class="seg" id="periods" role="group" aria-label="Period"></div><span id="periodText"></span></div>
@@ -247,6 +326,11 @@ button { touch-action: manipulation; }
     </div>
   </section>
 </div>
+<dialog id="askDlg">
+  <h2 id="askTitle"></h2>
+  <p id="askText"></p>
+  <div class="tools" id="askButtons"></div>
+</dialog>
 <dialog id="profileDlg">
   <form id="profileForm">
     <h2>Your details</h2>
@@ -505,7 +589,7 @@ function setTarget(v) {
   if (machineState() !== 'running') return;
   app.target = quantize(v); app.lastCmdAt = clock.now();
   clearTimeout(speedTimer);
-  speedTimer = setTimeout(() => { if (app.target == null) return; const raw = Math.round(app.target * 100); send([OP.setSpeed, raw & 255, raw >> 8], `Set speed ${app.target.toFixed(1)}`); }, 180);
+  speedTimer = setTimeout(() => { if (app.target == null) return; const raw = Math.round(app.target * 100); send([OP.setSpeed, raw & 255, raw >> 8], `Set speed ${app.target.toFixed(1)}`); }, 180 / SIM_RATE);
   render();
 }
 const nudge = d => setTarget((app.target != null ? app.target : app.live.speed || app.limits.min) + d);
@@ -525,6 +609,7 @@ const handlers = {
     if (s !== app.prevSpeed) { app.prevSpeed = s; app.stableSince = t; }
     else if (s > 0 && t - app.lastCmdAt > 6000 && t - app.stableSince >= 2000) app.target = s;   // follow changes made with the remote
     rec.onPacket(t);
+    guide.onPacket(t);
     render();
   },
   onStatus(dv) {
@@ -701,6 +786,7 @@ const rec = {
       kcal: n.kcal == null ? null : Math.round(n.kcal), steps: n.steps == null ? null : Math.round(n.steps),
       avgKmh: n.durationS ? +(n.distanceM / n.durationS * 3.6).toFixed(2) : 0, maxKmh: +a.maxSpeed.toFixed(1),
       incline: level, inclinePct: profile.data.inclinePct[level - 1], jog: this.jog(a), samples: a.samples };
+    if (a.tag) w.tag = a.tag;   // the guided session this walk was
     setEnergy(w, profile.data.weightKg);
     return w;
   },
@@ -715,6 +801,7 @@ const rec = {
       if (linkLost) this.provisional = { id: w.id, durationS: w.durationS };
       toast(`Walk saved: ${fmtKm(w.distanceM)} km in ${fmtDur(w.durationS)}` + (w.kcalActive != null ? ` · ${w.kcalActive} kcal` : ''));
     } else toast('Walk shorter than 30 seconds – not saved');
+    guide.walkEnded();   // a guided session cannot outlive its walk
   },
   recover() {   // a walk that was still running when the page was closed
     if (DEMO) return;
@@ -744,7 +831,7 @@ const store = {
     if (this.fill()) this.save();
   },
   fill(redo) { let n = 0; for (const w of this.list) if (fillWalk(w, redo)) n++; return n; },   // number of walks that changed
-  snapshot() { return { workouts: this.list, deleted: this.deleted, profile: profile.shared }; },
+  snapshot() { return { workouts: this.list, deleted: this.deleted, profile: profile.shared, trainer: trainer.shared }; },
   touch(w) { w.editedAt = new Date().toISOString(); this.save(); renderHistory(); sync.schedule(); },   // after editing a walk
   save() {
     if (DEMO) return;
@@ -777,16 +864,16 @@ function download(name, text, type) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function exportCsv() {
-  const rows = [['date', 'start', 'end', 'duration_min', 'distance_km', 'avg_kmh', 'max_kmh', 'steps', 'incline_setting', 'incline_pct', 'weight_kg', 'kcal_active', 'kcal_total', 'kcal_pad', 'in_myfitnesspal']];
+  const rows = [['date', 'start', 'end', 'duration_min', 'distance_km', 'avg_kmh', 'max_kmh', 'steps', 'incline_setting', 'incline_pct', 'weight_kg', 'kcal_active', 'kcal_total', 'kcal_pad', 'in_myfitnesspal', 'guided_session']];
   const v = x => x == null ? '' : x;
   for (const w of store.list) {
     const s = new Date(w.start), e = new Date(w.end);
     rows.push([dayKey(s), `${pad2(s.getHours())}:${pad2(s.getMinutes())}`, `${pad2(e.getHours())}:${pad2(e.getMinutes())}`, (w.durationS / 60).toFixed(1), fmtKm(w.distanceM), w.avgKmh, w.maxKmh, v(w.steps),
-      v(w.incline), v(w.inclinePct), v(w.weightKg), v(w.kcalActive), v(w.kcalTotal), v(w.kcal), w.mfp ? 'yes' : 'no']);
+      v(w.incline), v(w.inclinePct), v(w.weightKg), v(w.kcalActive), v(w.kcalTotal), v(w.kcal), w.mfp ? 'yes' : 'no', (w.tag || '').replace(/,/g, ' ')]);
   }
   download(`walking-pad-log-${dayKey(new Date())}.csv`, rows.map(r => r.join(',')).join('\r\n'), 'text/csv');
 }
-function exportBackup() { download(`walking-pad-backup-${dayKey(new Date())}.json`, JSON.stringify({ version: 2, exported: new Date().toISOString(), profile: profile.shared, workouts: store.list }, null, 1), 'application/json'); }
+function exportBackup() { download(`walking-pad-backup-${dayKey(new Date())}.json`, JSON.stringify({ version: 2, exported: new Date().toISOString(), profile: profile.shared, trainer: trainer.shared, workouts: store.list }, null, 1), 'application/json'); }
 async function restoreBackup(file) {
   try {
     const data = JSON.parse(await file.text()), items = Array.isArray(data) ? data : data.workouts;
@@ -795,6 +882,7 @@ async function restoreBackup(file) {
     fresh.forEach(w => store.revive(w));
     store.list = store.list.concat(fresh).sort(byStart);
     if (!profile.data.updatedAt && profile.adopt(data.profile)) { profile.save(); buildIncline(); }   // your details too, if this browser has none yet
+    if (!trainer.data.updatedAt && trainer.adopt(data.trainer)) trainer.keep();                        // and your training plan
     store.fill(); store.save(); renderHistory(); render(); sync.schedule();
     toast(`Restored ${fresh.length} walk${fresh.length === 1 ? '' : 's'} (${ok.length - fresh.length} already in the log)`);
   } catch (e) { toast('That file is not a walking pad backup'); }
@@ -810,10 +898,11 @@ function mergeLogs(a, b) {   // union of two logs; the latest edit of a walk win
   for (const w of [...b.workouts, ...a.workouts]) { const o = byId.get(w.id); if (!o || stamp(w) > stamp(o)) byId.set(w.id, w); }
   const workouts = [...byId.values()].filter(w => !deleted[w.id] || (w.addedAt && w.addedAt > deleted[w.id])).sort(byStart);
   for (const w of workouts) delete deleted[w.id];
-  const pa = a.profile, pb = b.profile;   // your details: the copy that was saved last
-  return { workouts, deleted, profile: (!pa ? pb : !pb ? pa : pa.updatedAt >= pb.updatedAt ? pa : pb) || null };
+  const later = (x, y) => (!x ? y : !y ? x : x.updatedAt >= y.updatedAt ? x : y) || null;   // your details and your training plan: the copy that was saved last
+  return { workouts, deleted, profile: later(a.profile, b.profile), trainer: later(a.trainer, b.trainer) };
 }
-const logSig = l => l.workouts.map(w => w.id + (w.addedAt || '') + (w.editedAt || '')).sort().join(',') + '|' + Object.keys(l.deleted).sort().map(id => id + l.deleted[id]).join(',') + '|' + ((l.profile && l.profile.updatedAt) || '');
+const logSig = l => l.workouts.map(w => w.id + (w.addedAt || '') + (w.editedAt || '')).sort().join(',') + '|' + Object.keys(l.deleted).sort().map(id => id + l.deleted[id]).join(',')
+  + '|' + ((l.profile && l.profile.updatedAt) || '') + '|' + ((l.trainer && l.trainer.updatedAt) || '');
 const syncProblem = status => status === 401 ? 'GitHub did not accept the access token (expired or revoked?)'
   : status === 403 ? 'GitHub refused: the token may not write to this repository, or there were too many requests'
   : status === 404 ? 'repository not found, or the token has no access to it'
@@ -870,18 +959,20 @@ const sync = {
     try {
       for (let attempt = 0; ; attempt++) {
         const remote = await this.pull(this.cfg);
-        const theirs = { workouts: Array.isArray(remote.data.workouts) ? remote.data.workouts.filter(validWalk) : [], deleted: remote.data.deleted || {}, profile: profile.valid(remote.data.profile) && remote.data.profile.updatedAt ? remote.data.profile : null };
+        const theirs = { workouts: Array.isArray(remote.data.workouts) ? remote.data.workouts.filter(validWalk) : [], deleted: remote.data.deleted || {}, profile: profile.valid(remote.data.profile) && remote.data.profile.updatedAt ? remote.data.profile : null,
+          trainer: trainer.valid(remote.data.trainer) && remote.data.trainer.updatedAt ? remote.data.trainer : null };
         const mine = store.snapshot(), merged = mergeLogs(mine, theirs), theirSig = logSig(theirs);
         let changed = logSig(merged) !== logSig(mine);
         if (changed) {
           store.list = merged.workouts; store.deleted = merged.deleted;
           if (merged.profile && merged.profile !== mine.profile && profile.adopt(merged.profile)) { profile.save(); buildIncline(); }
+          if (merged.trainer && merged.trainer !== mine.trainer && trainer.adopt(merged.trainer)) trainer.keep();
         }
         if (store.fill()) changed = true;   // walks from before calories were stored, or from a device without your details
         if (changed) { store.save(); renderHistory(); render(); }
         const now = store.snapshot();
         if (logSig(now) === theirSig) break;
-        if (await this.push(this.cfg, { version: 2, updated: new Date().toISOString(), profile: now.profile, workouts: now.workouts, deleted: now.deleted }, remote.sha)) break;
+        if (await this.push(this.cfg, { version: 2, updated: new Date().toISOString(), profile: now.profile, trainer: now.trainer, workouts: now.workouts, deleted: now.deleted }, remote.sha)) break;
         if (attempt >= 3) throw new Error('the log kept changing on GitHub – try again');
       }
       this.last = Date.now(); this.error = '';
@@ -975,8 +1066,9 @@ function render() {
   $('sKcal').textContent = kcal == null ? '–' : Math.round(kcal);
   $('sKcalLabel').textContent = kg ? 'Active kcal' : 'kcal';
   $('kcalHint').hidden = !!kg;
-  $('mini').hidden = !(ui.view === 'dashboard' && connected && st !== 'idle');
-  $('miniText').textContent = `${STATE_TEXT[st]} · ${(L.speed || 0).toFixed(1)} km/h · ${fmtDur(n.durationS)}`;
+  $('mini').hidden = !(ui.view !== 'walk' && connected && st !== 'idle');
+  $('miniText').textContent = (guide.state === 'running' ? `${guide.part.label}: ${guide.left().text}` : STATE_TEXT[st]) + ` · ${(L.speed || 0).toFixed(1)} km/h · ${fmtDur(n.durationS)}`;
+  renderGuide(st, connected);
   $('sSteps').textContent = n.steps == null ? '–' : Math.round(n.steps);
   const cur = app.target != null ? app.target : L.speed || 0;
   $('btnDown').disabled = st !== 'running' || cur <= app.limits.min;
@@ -1156,6 +1248,13 @@ function renderOverview() {
   }
   barChart($('chart'), days, { label: 'Minutes walked per day over the last 14 days', val: v => String(Math.round(v)) });
   walkTable($('latest'), store.list.slice(-5), ['date', 'start', 'time', 'km', 'kcal', 'mfp'], 'No walks yet. Connect the pad and start walking – the log fills itself, also when you use the remote.');
+  const plan = trainer.data.plan, pos = plan && !plan.reachedAt && trainer.pos(plan), up = $('planNext');   // the next session of your goal plan
+  up.hidden = !pos; up.textContent = '';
+  if (pos) {
+    const ses = weekSessions(plan, plan.stages[pos.slot])[pos.j];
+    up.append(el('div', { className: 'sess', style: 'margin:-8px 0 16px' }, el('div', { className: 'st', textContent: 'Plan' }), el('div', { className: 'n', textContent: `${ses.name} · ${ses.minutes} min` }),
+      el('div', { className: 's', textContent: `week ${pos.slot + 1} of ${plan.stages.length} · ${ses.text}` }), el('div', { className: 'tools' }, el('button', { textContent: 'Set up', onclick: () => startPlanSession(pos.slot, pos.j) }))));
+  }
 }
 function renderDash() {
   const P = periodOf(ui.period), list = between(P.from, P.to), t = totals(list), prev = P.prevFrom ? totals(between(P.prevFrom, P.from)) : null;
@@ -1206,12 +1305,12 @@ function renderDash() {
   walkTable($('tablewrap'), list, ['date', 'start', 'time', 'km', 'kmh', 'kcal', 'steps', 'incline', 'mfp'], 'No walks in this period.');
 }
 function renderHistory() {
-  if (ui.view === 'dashboard') renderDash(); else renderOverview();
+  if (ui.view === 'dashboard') renderDash(); else if (ui.view === 'train') renderTrain(); else renderOverview();
   if ($('walkDlg').open) renderWalk();
 }
 function applyView() {   // the address decides the view, so the browser's back button works
-  ui.view = location.hash === '#dashboard' ? 'dashboard' : 'walk';
-  $('viewWalk').hidden = ui.view !== 'walk'; $('viewDash').hidden = ui.view !== 'dashboard';
+  ui.view = ['dashboard', 'train'].find(v => location.hash === '#' + v) || 'walk';
+  $('viewWalk').hidden = ui.view !== 'walk'; $('viewTrain').hidden = ui.view !== 'train'; $('viewDash').hidden = ui.view !== 'dashboard';
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', String(b.dataset.view === ui.view));
   renderHistory(); render();
 }
@@ -1221,7 +1320,7 @@ function openWalk(id) { ui.walkId = id; if (!$('walkDlg').open) $('walkDlg').sho
 function renderWalk() {
   const w = store.list.find(x => x.id === ui.walkId);
   if (!w) { $('walkDlg').close(); return; }
-  $('wTitle').textContent = `${walkDate(w)} · ${clockTime(new Date(w.start))}–${clockTime(new Date(w.end))}`;
+  $('wTitle').textContent = `${walkDate(w)} · ${clockTime(new Date(w.start))}–${clockTime(new Date(w.end))}` + (w.tag ? ` · ${w.tag}` : '');
   const f = $('wFacts'); f.textContent = '';
   const fact = (label, value) => f.append(el('div', {}, el('div', { className: 'v', textContent: value == null ? '–' : value }), el('div', { className: 'l', textContent: label })));
   fact('Time', fmtDur(w.durationS)); fact('Distance (km)', fmtKm(w.distanceM)); fact('Average km/h', Number(w.avgKmh).toFixed(1)); fact('Highest km/h', Number(w.maxKmh).toFixed(1));
@@ -1269,9 +1368,407 @@ function askDetails() {   // once, on the first visit: ask for the details the c
 }
 function demoBanner() { return ['Demo mode: a simulated pad and sample walks. Nothing is saved. ', el('a', { href: location.pathname, textContent: 'Exit demo' })]; }
 
+/* ---------- spoken cues and beeps for guided sessions ---------- */
+const VOICE_KEY = 'treadmill.voice';
+const voice = {
+  on: localStorage.getItem(VOICE_KEY) !== 'off', ctx: null,
+  get quiet() { return !this.on || SIM_RATE > 1; },   // the fast-forward demo stays silent
+  unlock() {   // called from a button press, which is what lets a page make sound
+    if (this.quiet) return;
+    try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch (e) { /* no beeps then */ }
+  },
+  say(text) {
+    if (this.quiet || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; speechSynthesis.speak(u); } catch (e) { /* no speech then */ }
+  },
+  beeps(n) {   // one beep per second, the last one higher
+    if (this.quiet || !this.ctx) return;
+    for (let i = 0; i < n; i++) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime + i;
+      o.frequency.value = i === n - 1 ? 1320 : 880; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.2);
+    }
+  }
+};
+
+/* ---------- guided sessions: a program of parts, each with a speed and a length. The app sets the speeds; you can always override or stop. ---------- */
+// A part: { label, speed (km/h, or null when you set it yourself), and one length: s (seconds), m (metres) or kcal (active kcal) }.
+const kcalAll = p => Math.round(p.kcal + (p.after || 0));   // a calorie part counts down to the target of the whole session: after is what the parts behind it add
+const partLength = p => p.s ? (p.s % 60 ? `${p.s} seconds` : plural(p.s / 60, 'minute')) : p.m ? `${+(p.m / 1000).toFixed(2)} kilometres` : `until ${kcalAll(p)} calories`;
+const partSpeech = p => `${p.label}. ${p.speed != null ? p.speed.toFixed(1) + ' kilometres per hour' : 'You set the speed'}, ${partLength(p)}.`;
+const partShort = p => p.s ? fmtDur(p.s) : p.m ? `${+(p.m / 1000).toFixed(2)} km` : `${kcalAll(p)} kcal`;
+const guide = {
+  state: 'none',   // none | ready (loaded, waiting for Start session) | starting | running
+  prog: null, i: -1, partS: 0, partM: 0, partKcal: 0, lastT: 0, beganT: 0, applied: false, cues: {}, credit: 0, results: {}, walkId: null,
+  get part() { return this.prog && this.i >= 0 ? this.prog.parts[this.i] : null; },
+  weight(p) { return p.s || p.w || (p.m && p.speed ? p.m / (p.speed / 3.6) : 600); },   // the planned length of a part in seconds
+  minutes(parts) { return Math.round(parts.reduce((t, p) => t + this.weight(p), 0) / 60); },
+  load(prog) {
+    if (this.state === 'starting' || this.state === 'running') { toast('A guided session is running. End it first.'); return; }
+    this.prog = prog; this.state = 'ready'; this.i = -1;
+    location.hash = '#walk'; render(); window.scrollTo(0, 0);
+  },
+  begin() {   // the Start session button: the only way a session starts the belt
+    if (this.state !== 'ready' || app.link !== 'connected') return;
+    voice.unlock();
+    const st = machineState(), t = clock.now();
+    if (st === 'running') this.enter(0, t);
+    else if (st === 'idle' || st === 'paused') { this.state = 'starting'; this.beganT = t; cmdStart(); }
+    render();
+  },
+  enter(i, t) {
+    if (this.state !== 'running') { this.credit = 0; this.results = {}; }
+    this.state = 'running'; this.i = i; this.partS = this.partM = this.partKcal = 0; this.applied = false; this.cues = {}; this.lastT = t;
+    voice.say(partSpeech(this.part));
+  },
+  onPacket(t) {   // called for every data packet of the pad
+    if (this.state === 'starting') {
+      const st = machineState();
+      if (st === 'running') this.enter(0, t);
+      else if (st === 'idle' && t - this.beganT > 20000) { this.state = 'ready'; toast('The belt did not start. Press Start session again.'); }
+      return;
+    }
+    if (this.state !== 'running') return;
+    const p = this.part, s = app.live.speed || 0, dt = Math.min(Math.max((t - this.lastT) / 1000, 0), 5), kg = profile.data.weightKg;
+    this.lastT = t;
+    if (rec.a) { rec.a.tag = this.prog.tag; this.walkId = rec.a.id; }
+    if (s > 0) { const m = s / 3.6 * dt; this.partS += dt; this.partM += m; if (kg) this.partKcal += energy(m, 0, jogShare(s), kg, profile.data.inclinePct[inclineLevel() - 1]).active; }
+    if (app.paused) this.applied = false;   // after a pause the program sets its speed again
+    else if (!this.applied && p.speed != null && machineState() === 'running') { setTarget(p.speed); this.applied = true; }
+    const left = this.left(), next = this.prog.parts[this.i + 1], c = this.cues;
+    if (!c.pre && left.seconds <= 10 && this.weight(p) >= 30) { c.pre = true; voice.say(next ? `In 10 seconds: ${partSpeech(next)}` : 'Ten seconds to go, then the belt stops.'); }
+    if (!c.beep && left.seconds <= 3) { c.beep = true; voice.beeps(3); }
+    if (p.s >= 240 && !c.half && left.share >= 0.5) { c.half = true; voice.say('Halfway.'); }
+    if (p.s >= 240 && !c.min && left.seconds <= 60) { c.min = true; voice.say('One minute left.'); }
+    if (left.value <= 0) this.advance(t, 1);
+  },
+  left() {   // what is left of the current part
+    const p = this.part, s = app.live.speed || p.speed || 0, kg = profile.data.weightKg;
+    if (p.s) return { value: p.s - this.partS, seconds: p.s - this.partS, share: this.partS / p.s, text: fmtDur(Math.max(0, p.s - this.partS)) };
+    if (p.m) { const m = Math.max(0, p.m - this.partM); return { value: p.m - this.partM, seconds: s ? m / (s / 3.6) : Infinity, share: this.partM / p.m, text: `${(m / 1000).toFixed(2)} km to go` }; }
+    const k = Math.max(0, p.kcal - this.partKcal), perS = s && kg ? energy(s / 3.6, 0, jogShare(s), kg, profile.data.inclinePct[inclineLevel() - 1]).active : 0;
+    return { value: kg ? p.kcal - this.partKcal : 1, seconds: perS ? k / perS : Infinity, share: this.partKcal / p.kcal, text: `${Math.ceil(k + (p.after || 0))} kcal to go` };
+  },
+  advance(t, share) {   // the current part is over; share says how much of it was done
+    const p = this.part;
+    this.credit += this.weight(p) * share;
+    if (share === 1 && p.kind === 'test') this.results.testM = Math.round(this.partM);
+    if (share === 1 && p.kind === 'goal') this.results.goalS = Math.round(this.partS);
+    if (this.i + 1 < this.prog.parts.length) this.enter(this.i + 1, t); else this.finish('done');
+  },
+  skip() { if (this.state === 'running') { this.advance(clock.now(), Math.min(0.99, this.left().share)); render(); } },
+  finish(how) {   // 'done': every part finished, the belt stops. 'ended': you ended the guidance, the belt keeps going. 'walk': the walk itself ended first.
+    if (this.state === 'none') return;
+    const prog = this.prog, started = this.state === 'running';
+    if (started && how !== 'done') this.credit += this.weight(this.part) * Math.min(0.99, this.left().share);
+    const res = { ...this.results, share: started ? Math.min(1, this.credit / prog.parts.reduce((t, p) => t + this.weight(p), 0)) : 0, walkId: this.walkId };
+    this.state = 'none'; this.prog = null; this.i = -1; this.walkId = null;
+    if (how === 'done') { voice.say('Session complete. The belt stops.'); cmdStop(); }
+    if (started && prog.onDone) prog.onDone(res);
+    render();
+  },
+  walkEnded() { if (this.state === 'running' || this.state === 'starting') this.finish('walk'); }
+};
+function renderGuide(st, connected) {
+  const g = guide, on = g.state !== 'none', running = g.state === 'running';
+  $('guide').hidden = !on; $('presets').hidden = running && g.part.speed != null;   // while the program sets the speed the presets make way; + and − still work
+  if (!on) return;
+  $('gName').textContent = g.prog.name;
+  $('btnGuideStart').hidden = g.state !== 'ready'; $('btnGuideStart').disabled = !connected || !(st === 'idle' || st === 'paused' || st === 'running');
+  $('btnGuideSkip').hidden = !running; $('btnGuideEnd').textContent = running ? 'End session' : 'Cancel';
+  if (!running) {
+    const waiting = g.state === 'starting';
+    $('gSeg').textContent = waiting ? 'Starting…' : g.prog.text;
+    $('gLeft').textContent = waiting ? '' : `${g.minutes(g.prog.parts)} min`;
+    $('gBar').style.width = '0%';
+    $('gNext').textContent = waiting ? '' : connected ? 'Start session starts the belt. The app then sets the speeds and says each change 10 seconds ahead.' : 'Connect the pad, then press Start session.';
+    return;
+  }
+  const p = g.part, left = g.left(), next = g.prog.parts[g.i + 1];
+  $('gSeg').textContent = `${p.label} · ${p.speed != null ? p.speed.toFixed(1) + ' km/h' : 'you set the speed'}`;
+  $('gLeft').textContent = left.text;
+  $('gBar').style.width = Math.min(100, left.share * 100) + '%';
+  $('gNext').textContent = `Part ${g.i + 1} of ${g.prog.parts.length} · ` + (next ? `next: ${next.label}${next.speed != null ? ' at ' + next.speed.toFixed(1) + ' km/h' : ''}, ${partShort(next)}` : 'then the belt stops')
+    + (p.kind === 'test' ? ` · ${Math.round(g.partM)} m so far` : '') + (p.kind === 'goal' && isFinite(left.seconds) ? ` · on pace for ${fmtDur(g.partS + left.seconds)}` : '') + (p.kcal && isFinite(left.seconds) ? ` · about ${fmtDur(left.seconds)} left` : '');
+}
+function ask(title, text, buttons, dismissed) {   // a small question: buttons are [label, action, primary]
+  const d = $('askDlg'), box = $('askButtons');
+  if (d.open) d.close();
+  $('askTitle').textContent = title; $('askText').textContent = text; box.textContent = '';
+  for (const [label, action, primary] of buttons) box.append(el('button', { type: 'button', textContent: label, className: primary ? 'primary' : '', onclick: () => { d.close(); if (action) action(); } }));
+  d.oncancel = () => { if (dismissed) dismissed(); };
+  d.showModal();
+}
+
+/* ---------- trainer: a goal, your level, and a plan of guided sessions that works up to the goal ---------- */
+const TRAINER_KEY = 'treadmill.trainer.v1', TEST_S = 720;
+const lerp = (a, b, p) => a + (b - a) * p;
+const kmText = m => `${+(m / 1000).toFixed(2)} km`;
+const parseTime = text => { const m = /^\s*(\d{1,3})(?::([0-5]?\d))?\s*$/.exec(text || ''); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : NaN; };
+// Riegel's formula: the time for a distance grows with the distance to the power 1.06. From the distance you cover in 12 minutes
+// it gives the speed you can hold over another distance.
+const raceKmh = (kmh12, distM) => distM / 1000 / (12 * (distM / (kmh12 * 200)) ** 1.06 / 60);
+const predictS = (kmh12, distM) => distM / (raceKmh(kmh12, distM) / 3.6);
+const RAMP_S = 10;   // a goal attempt starts from the warm-up speed, so the belt needs a moment to get up to pace
+const fastestS = distM => Math.ceil(distM / (app.limits.max / 3.6)) + RAMP_S + 5;   // the shortest goal time this pad can make
+const goalKmh = (distM, timeS) => { const L = app.limits; return Math.min(L.max, +(Math.ceil(distM / (timeS - RAMP_S) * 3.6 / L.step - 1e-6) * L.step).toFixed(2)); };   // the belt speed for the attempt
+const trainer = {
+  // level: the speed you can hold for 12 minutes. plan.stages: one entry per week, each a step of the progression (a repeated week repeats its step).
+  data: { level: null, tests: [], plan: null, kcal: { kcal: 300, min: 45 }, updatedAt: '' },
+  valid(d) { return !!d && typeof d === 'object' && Array.isArray(d.tests) && (d.plan == null || (typeof d.plan === 'object' && Array.isArray(d.plan.stages) && Array.isArray(d.plan.done))); },
+  adopt(d) {   // take over the trainer state from storage, a backup or another device
+    if (!this.valid(d)) return false;
+    this.data = { level: d.level || null, tests: d.tests, plan: d.plan || null, kcal: d.kcal || { kcal: 300, min: 45 }, updatedAt: d.updatedAt || '' };
+    return true;
+  },
+  load() { if (DEMO) return; try { this.adopt(JSON.parse(localStorage.getItem(TRAINER_KEY) || 'null')); } catch (e) { /* keep the defaults */ } },
+  keep() { if (!DEMO) localStorage.setItem(TRAINER_KEY, JSON.stringify(this.data)); },
+  save() { this.data.updatedAt = new Date().toISOString(); this.keep(); renderHistory(); sync.schedule(); },
+  get shared() { return this.data.updatedAt ? this.data : null; },
+  get kmh() { return this.data.level ? this.data.level.kmh : null; },
+  pos(plan) {   // the next session: the first one that is not done
+    for (let slot = 0; slot < plan.stages.length; slot++) for (let j = 0; j < plan.perWeek; j++) if (!plan.done.some(d => d.key === `${slot}.${j}`)) return { slot, j };
+    return null;
+  },
+  createPlan(p) {
+    if (this.kmh == null || Math.abs(this.kmh - p.kmh) > 0.001) this.data.level = { kmh: p.kmh, at: new Date().toISOString(), source: 'entered' };
+    this.data.plan = { id: 'p' + Date.now().toString(36), createdAt: new Date().toISOString(), distanceM: p.distM, timeS: p.timeS, perWeek: p.perWeek, n: p.weeks, stages: Array.from({ length: p.weeks }, (_, i) => i), done: [], settled: [], startKmh: p.kmh, base: { stage: 0, kmh: p.kmh } };
+    this.save();
+  },
+  endPlan() { this.data.plan = null; this.save(); },
+  addTest(metres, walkId) {   // a finished 12-minute test sets your level
+    const kmh = +(metres / 200).toFixed(2), at = new Date().toISOString();
+    this.data.tests.push({ at, metres, kmh, walkId }); this.data.level = { kmh, at, source: 'test' };
+    const plan = this.data.plan, pos = plan && this.pos(plan), distM = plan ? plan.distanceM : 5000;
+    if (pos) plan.base = { stage: plan.stages[pos.slot], kmh };   // from this week on, the paces run from the new level to the goal
+    ask('Test result', `${metres.toLocaleString()} m in 12 minutes: ${kmh.toFixed(1)} km/h on average. That predicts ${kmText(distM)} in ${fmtDur(predictS(kmh, distM))}.`
+      + (kmh >= app.limits.max * 0.97 ? ' You were at the pad\'s top speed, so you may be fitter than this test can show.' : '') + (this.data.plan ? ' The paces of your plan now follow this level.' : ''), [['OK', null, true]]);
+  },
+  testDone(res) { if (res.testM) { this.addTest(res.testM, res.walkId); this.save(); } else toast('Test not finished, so there is no result.'); },
+  sessionDone(planId, slot, j, ses, res) {   // a guided session of the plan ended
+    const plan = this.data.plan, key = `${slot}.${j}`, at = new Date().toISOString();
+    if (ses.kind === 'test' && res.testM) this.addTest(res.testM, res.walkId);
+    if (!plan || plan.id !== planId || plan.done.some(d => d.key === key)) { this.save(); return; }
+    const entry = { key, at, walkId: res.walkId, kind: ses.kind, share: +res.share.toFixed(2) };
+    if (ses.kind === 'goal') {
+      if (!res.goalS) { toast('Goal attempt not finished. It stays next on your plan.', 7000); return; }
+      entry.resultS = res.goalS; plan.done.push(entry);
+      if (res.goalS <= plan.timeS) { plan.reachedAt = at; plan.resultS = res.goalS; ask('Goal reached', `${kmText(plan.distanceM)} in ${fmtDur(res.goalS)}. Your goal was ${fmtDur(plan.timeS)}.`, [['OK', null, true]]); }
+      else {
+        plan.stages.push(Math.max(0, plan.n - 2), plan.n - 1);   // one more build week, then another goal week
+        ask('Not yet', `${kmText(plan.distanceM)} took ${fmtDur(res.goalS)}, ${fmtDur(res.goalS - plan.timeS)} over your goal. The plan now has two more weeks, with another attempt at the end.`, [['OK', null, true]]);
+      }
+    } else if (ses.kind === 'test') {
+      if (!res.testM) { toast('Test not finished. It stays next on your plan.', 7000); return; }
+      plan.done.push(entry); this.afterWeek(plan, slot);
+    } else if (res.share < 0.5) { toast('Session ended early. It stays next on your plan.', 7000); return; }
+    else {
+      plan.done.push(entry);
+      if (res.share < 0.8) { entry.rating = 'hard'; this.afterWeek(plan, slot); toast('Counted as done, and as too hard, because you stopped early.', 7000); }
+      else ask(`${ses.name} done`, 'How did it feel? The plan repeats a week you find too hard and skips one ahead when it is all too easy.',
+        [['Too easy', () => this.rate(planId, key, 'easy')], ['About right', () => this.rate(planId, key, 'ok'), true], ['Too hard', () => this.rate(planId, key, 'hard')]], () => this.rate(planId, key, 'ok'));
+    }
+    this.save();
+  },
+  rate(planId, key, rating) {
+    const plan = this.data.plan, entry = plan && plan.id === planId && plan.done.find(d => d.key === key);
+    if (!entry || entry.rating) return;
+    entry.rating = rating; this.afterWeek(plan, Number(key.split('.')[0])); this.save();
+  },
+  skip(slot, j) {
+    const plan = this.data.plan; if (!plan) return;
+    plan.done.push({ key: `${slot}.${j}`, at: new Date().toISOString(), skipped: true }); this.afterWeek(plan, slot); this.save();
+  },
+  afterWeek(plan, slot) {   // when a week is complete: repeat it if it was too hard, skip one ahead if it was all too easy
+    const mine = plan.done.filter(d => d.key.startsWith(slot + '.'));
+    plan.settled = plan.settled || [];
+    if (mine.length < plan.perWeek || mine.some(d => !d.skipped && d.kind !== 'test' && d.kind !== 'goal' && !d.rating) || plan.settled.includes(slot) || plan.stages[slot] >= plan.n - 1) return;
+    plan.settled.push(slot);
+    const rated = mine.filter(d => d.rating), hard = rated.filter(d => d.rating === 'hard').length, easy = rated.filter(d => d.rating === 'easy').length, next = plan.stages[slot + 1];
+    if (rated.length && hard * 2 >= rated.length) { plan.stages.splice(slot + 1, 0, plan.stages[slot]); toast(`That week was hard, so the plan repeats it. It is now ${plural(plan.stages.length, 'week')} long.`, 8000); }
+    else if (rated.length >= 2 && easy === rated.length && next != null && next < plan.n - 1 && plan.stages[slot + 2] != null) { plan.stages.splice(slot + 1, 1); toast(`That week was easy, so the plan skips one ahead. It is now ${plural(plan.stages.length, 'week')} long.`, 8000); }
+  },
+  addWeek() {
+    const plan = this.data.plan, pos = plan && this.pos(plan); if (!pos) return;
+    if (plan.stages[pos.slot] < plan.n - 1) plan.stages.splice(pos.slot + 1, 0, plan.stages[pos.slot]);                    // repeat the current week
+    else if (!plan.done.some(d => d.key.startsWith(pos.slot + '.'))) plan.stages.splice(pos.slot, 0, Math.max(0, plan.n - 2));   // one more build week before the goal week
+    else { toast('The goal week has started. If the attempt falls short, the plan adds weeks by itself.', 7000); return; }
+    this.save();
+  },
+  removeWeek() {
+    const plan = this.data.plan, pos = plan && this.pos(plan); if (!pos) return;
+    const next = plan.stages[pos.slot + 1];
+    if (next == null || next >= plan.n - 1) { toast('Only the goal week is left after this one.'); return; }
+    plan.stages.splice(pos.slot + 1, 1); this.save();
+  }
+};
+function testSession() {
+  const warm = quantize(trainer.kmh ? trainer.kmh * 0.7 : 3.5);
+  return { kind: 'test', name: '12-minute test', text: '3 min warm-up, then 12 minutes as far as you can at a pace you can hold. You set the speed.',
+    parts: [{ label: 'Warm-up', speed: warm, s: 180 }, { label: '12-minute test', speed: null, s: TEST_S, kind: 'test' }, { label: 'Cool-down', speed: quantize(Math.min(warm, 3)), s: 120 }] };
+}
+function weekSessions(plan, stage) {   // the sessions of one week of the plan, at the paces your current level gives
+  const base = plan.base || { stage: 0, kmh: plan.startKmh }, vg = plan.distanceM / plan.timeS * 3.6, vc = raceKmh(base.kmh, plan.distanceM);   // base: your level, and the week it was measured in
+  const goalMin = Math.min(60, Math.max(20, plan.timeS / 60));   // sessions are sized by the goal time, within sensible limits
+  const last = stage >= plan.n - 1, build = Math.max(1, plan.n - 2), p = last ? 1 : Math.min(1, stage / build);   // p sets the length of the work: 0 in the first week, 1 in the last week before the goal week
+  const q = last ? 1 : Math.min(1, Math.max(0, (stage - base.stage) / Math.max(1, build - base.stage)));         // q sets the paces: from your measured level to the goal
+  const now = lerp(vc, Math.max(vg, vc), q), top = Math.max(vg, vc * 1.05);                                        // now: the pace you should be able to hold over the distance by this week
+  const fast = quantize(lerp(Math.min(top, vc * 1.05), top, q)), steady = quantize(now * 0.92), easy = quantize(now * 0.78), goal = goalKmh(plan.distanceM, plan.timeS);
+  const warm = { label: 'Warm-up', speed: easy, s: 300 }, cool = { label: 'Cool-down', speed: quantize(Math.min(easy, 3.5)), s: 180 };
+  const reps = (n, min, v) => { const parts = [warm]; for (let i = 1; i <= n; i++) { parts.push({ label: `Fast ${i} of ${n}`, speed: v, s: min * 60 }); if (i < n) parts.push({ label: 'Easy', speed: easy, s: 120 }); } return parts.concat(cool); };
+  const kinds = {
+    intervals() { const rep = [2, 3, 4, 5, 6, 8][Math.min(5, Math.floor(p * 6))], n = Math.max(2, Math.round(goalMin * lerp(0.3, 0.7, p) / rep)); return { kind: 'intervals', name: 'Intervals', text: `${n} × ${rep} min at ${fast.toFixed(1)} km/h, 2 min easy in between`, parts: reps(n, rep, fast) }; },
+    steady() { const min = Math.round(goalMin * lerp(0.5, 0.9, p)); return { kind: 'steady', name: 'Steady', text: `${min} min at ${steady.toFixed(1)} km/h`, parts: [warm, { label: 'Steady', speed: steady, s: min * 60 }, cool] }; },
+    long() { const min = Math.round(goalMin * lerp(0.9, 1.3, p)); return { kind: 'long', name: 'Long and easy', text: `${min} min at ${easy.toFixed(1)} km/h`, parts: [{ label: 'Easy', speed: easy, s: min * 60 }, cool] }; },
+    easy(share) { const min = Math.max(10, Math.round(goalMin * share)); return { kind: 'easy', name: 'Easy', text: `${min} min at ${easy.toFixed(1)} km/h`, parts: [{ label: 'Easy', speed: easy, s: min * 60 }, cool] }; },
+    sharpen() { return { kind: 'intervals', name: 'Sharpener', text: `3 × 3 min at goal pace, ${goal.toFixed(1)} km/h`, parts: reps(3, 3, goal) }; },
+    goal() { return { kind: 'goal', name: 'Goal attempt', text: `${kmText(plan.distanceM)} at ${goal.toFixed(1)} km/h. ${fmtDur(plan.timeS)} is the time to beat.`, parts: [warm, { label: 'Goal attempt', speed: goal, m: plan.distanceM, kind: 'goal' }, cool] }; }
+  };
+  const k = plan.perWeek, first = stage % 4 === 3 ? testSession() : kinds.intervals();   // every fourth week starts with the test instead of intervals
+  const week = last ? [kinds.sharpen(), ...Array.from({ length: k - 2 }, () => kinds.easy(0.5)), kinds.goal()]
+    : k === 2 ? [first, kinds.steady()] : k === 3 ? [first, kinds.steady(), kinds.long()] : k === 4 ? [first, kinds.easy(0.7), kinds.steady(), kinds.long()] : [first, kinds.easy(0.7), kinds.steady(), kinds.easy(0.7), kinds.long()];
+  for (const ses of week) ses.minutes = guide.minutes(ses.parts);
+  return week;
+}
+function startPlanSession(slot, j) {
+  const plan = trainer.data.plan, ses = weekSessions(plan, plan.stages[slot])[j];
+  guide.load({ name: `${ses.name} · week ${slot + 1} of ${plan.stages.length}`, tag: ses.name, text: ses.text, parts: ses.parts, onDone: res => trainer.sessionDone(plan.id, slot, j, ses, res) });
+}
+function setUpTest() { const ses = testSession(); guide.load({ name: ses.name, tag: ses.name, text: ses.text, parts: ses.parts, onDone: res => trainer.testDone(res) }); }
+function kcalProgram(kcal, minutes) {   // the speed that burns this many active kcal in this time, on the incline you have set
+  const kg = profile.data.weightKg, lvl = inclineLevel(), pct = profile.data.inclinePct[lvl - 1], L = app.limits;
+  if (!kg) return { text: 'Enter your weight in Settings first: the calories depend on it.' };
+  if (!(kcal > 0) || !(minutes > 0)) return { text: 'Enter the calories you want to burn and the time you have.' };
+  const rate = v => energy(v / 3.6 * 60, 0, jogShare(v), kg, pct).active, where = `on the ${LEVELS[lvl - 1].toLowerCase()} incline setting (${pct}%)`;   // rate: active kcal per minute at v km/h
+  const coolMin = minutes >= 10 ? 2 : 0;   // the last 2 minutes are a slow cool-down; its time and calories count towards your numbers
+  const at = v => { const cool = quantize(Math.min(3, v)), coolKcal = rate(cool) * coolMin; return { cool, coolKcal, total: rate(v) * (minutes - coolMin) + coolKcal }; };
+  if (at(L.max).total < kcal - 1e-9) return { text: `Not reachable in ${minutes} min ${where}: at the pad's top speed of ${L.max.toFixed(1)} km/h you burn about ${Math.round(at(L.max).total)} kcal in that time. ${kcal} kcal takes ${Math.ceil(kcal / rate(L.max))} min at top speed, or ${Math.ceil(kcal / rate(Math.min(6, L.max)))} min at a brisk ${Math.min(6, L.max).toFixed(1)} km/h.` };
+  let lo = L.min, hi = L.max;
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (at(mid).total < kcal) lo = mid; else hi = mid; }
+  const v = Math.min(L.max, +(Math.ceil(hi / L.step - 1e-6) * L.step).toFixed(2)), a = at(v), mainKcal = Math.max(1, kcal - a.coolKcal), mainMin = mainKcal / rate(v), mins = mainMin + coolMin;
+  const text = `${v.toFixed(1)} km/h ${where} burns ${kcal} kcal in about ${Math.round(mins)} min` + (coolMin ? `, a ${coolMin}-minute cool-down included` : '') + `, over ${((v * mainMin + a.cool * coolMin) / 60).toFixed(2)} km.`
+    + (v > 6 ? ' Above 6 km/h that is a jog.' : '') + (mins < minutes - 1 ? ' Even the slowest speed gets you there sooner than you planned.' : '');
+  const parts = [{ label: 'Calorie target', speed: v, kcal: mainKcal, after: coolMin ? a.coolKcal : 0, w: mainMin * 60 }];
+  if (coolMin) parts.push({ label: 'Cool-down', speed: a.cool, s: coolMin * 60 });
+  return { text, prog: { name: `Calorie target · ${kcal} kcal`, tag: `${kcal} kcal target`, text: `${v.toFixed(1)} km/h until ${kcal} kcal are burned, about ${Math.round(mins)} min`, parts,
+    onDone: res => toast(res.share >= 0.999 ? 'Calorie target reached.' : 'Session ended before the calorie target.', 7000) } };
+}
+const logLevel = () => store.list.filter(w => w.durationS >= TEST_S && Date.now() - Date.parse(w.start) < 28 * DAY_MS).reduce((b, w) => Math.max(b, Number(w.avgKmh) || 0), 0);   // a first guess: your fastest recent walk
+
+/* ---------- the Train tab ---------- */
+let planWeeks = 8, weeksTouched = false, levelFromLog = false, kcalFilled = '';
+function planAdvice() {   // the advice under the goal form; returns the inputs when they make a plan
+  const distM = Math.round(Number($('tDist').value) * 1000), timeS = parseTime($('tTime').value), kmh = Number($('tLevel').value), perWeek = Number($('tPerWeek').value), max = app.limits.max;
+  let text, ok = false;
+  if (!(distM >= 500) || !(timeS > 0)) text = 'Enter a distance and the time you want to do it in, for example 5 km in 45:00.';
+  else {
+    const vg = distM / timeS * 3.6;
+    text = `Goal pace: ${vg.toFixed(1)} km/h. `;
+    if (timeS < fastestS(distM)) text += `This pad tops out at ${max.toFixed(1)} km/h: ${kmText(distM)} takes it ${fmtDur(Math.ceil(distM / (max / 3.6)))} at full speed, so with getting up to speed the fastest goal is ${fmtDur(fastestS(distM))}.`;
+    else if (!(kmh >= 1)) text += 'Enter the speed you can hold for 12 minutes, or take the 12-minute test first.';
+    else if (kmh > max + 1e-6) text += `Your level cannot be above the pad's top speed of ${max.toFixed(1)} km/h.`;
+    else {
+      const vc = raceKmh(kmh, distM), gap = Math.max(0, vg / vc - 1), need = Math.ceil(gap / 0.0125) + 1, advised = Math.min(24, Math.max(4, need));
+      if (!weeksTouched) planWeeks = advised;
+      const perWk = gap / Math.max(1, planWeeks - 1) * 100;
+      text += `Your level predicts ${kmText(distM)} in ${fmtDur(distM / (vc / 3.6))} now` + (gap > 0.005 ? `, so the goal is ${Math.round(gap * 100)}% faster. ` : ': you are about there already, and the plan sharpens you for the attempt. ') + `Recommended: ${advised} weeks.`;
+      if (gap > 0.005 && (planWeeks !== advised || need > 24)) text += ` In ${planWeeks} weeks you have to get about ${perWk.toFixed(1)}% faster every week` + (perWk > 4 ? ', more than most people manage: a goal in between is more realistic.' : perWk > 2.5 ? ', which is ambitious.' : '.');
+      if (levelFromLog) text += ' The speed above is your fastest recent walk; raise it if you can go faster, or take the 12-minute test for your real level.';
+      ok = true;
+    }
+  }
+  $('tAdvice').textContent = text; $('tWeeks').textContent = planWeeks; $('tErr').hidden = true;
+  $('tWeeksNote').textContent = ok ? `${plural(planWeeks * perWeek, 'session')} in all` : '';
+  return ok ? { distM, timeS, kmh, perWeek, weeks: planWeeks } : null;
+}
+function renderPlan(plan) {
+  const box = $('planView'), pos = trainer.pos(plan), total = plan.stages.length * plan.perWeek, done = plan.done.length;
+  const startS = predictS(plan.startKmh, plan.distanceM), nowS = predictS(trainer.kmh || plan.startKmh, plan.distanceM), date = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  box.textContent = '';
+  box.append(el('div', { className: 'big', textContent: `${kmText(plan.distanceM)} in ${fmtDur(plan.timeS)}` }),
+    el('div', { className: 'sub', textContent: `goal pace ${(plan.distanceM / plan.timeS * 3.6).toFixed(1)} km/h · your level predicts ${fmtDur(nowS)} now` + (Math.abs(startS - nowS) >= 1 ? `, ${fmtDur(startS)} when you started` : '') }));
+  if (startS > plan.timeS && !plan.reachedAt) {
+    const share = Math.min(1, Math.max(0, (startS - nowS) / (startS - plan.timeS)));
+    box.append(el('div', { className: 'goal', style: 'margin:0 0 4px' }, el('b', { textContent: `${Math.round(share * 100)}%` }), ' of the way from your starting level to the goal' + (trainer.data.level && trainer.data.level.source === 'test' && trainer.data.level.at > plan.createdAt ? ', by your latest test' : '. The 12-minute test updates this.'),
+      el('div', { className: 'meter', role: 'meter', ariaValueMin: 0, ariaValueMax: 100, ariaValueNow: Math.round(share * 100), ariaLabel: 'Progress to the goal' }, el('i', { style: `width:${share * 100}%` }))));
+  }
+  const tools = el('div', { className: 'tools' });
+  if (plan.reachedAt || !pos) {
+    box.append(el('p', {}, plan.reachedAt ? `Goal reached on ${date(plan.reachedAt)}: ${kmText(plan.distanceM)} in ${fmtDur(plan.resultS)}.` : 'Every session of this plan is done.'));
+    tools.append(el('button', { className: 'primary', textContent: 'Set a new goal', onclick: () => trainer.endPlan() }));
+  } else {
+    const finish = new Date(Date.now() + (total - done) / plan.perWeek * 7 * DAY_MS);
+    box.append(el('div', { className: 'charthead' }, el('h2', { textContent: `Week ${pos.slot + 1} of ${plan.stages.length}` }), el('span', { textContent: `${done} of ${total} sessions done · at ${plan.perWeek} a week you finish around ${dayMonth(finish)}` })));
+    weekSessions(plan, plan.stages[pos.slot]).forEach((ses, j) => {
+      const entry = plan.done.find(d => d.key === `${pos.slot}.${j}`), isNext = j === pos.j;
+      const row = el('div', { className: 'sess' }, el('div', { className: 'st', textContent: entry ? (entry.skipped ? 'Skipped' : 'Done') : isNext ? 'Next' : '' }), el('div', { className: 'n', textContent: `${ses.name} · ${ses.minutes} min` }), el('div', { className: 's', textContent: ses.text }));
+      row.dataset.s = entry ? 'done' : isNext ? 'next' : 'todo';
+      if (isNext) row.append(el('div', { className: 'tools' }, el('button', { className: 'primary', textContent: 'Set up', onclick: () => startPlanSession(pos.slot, j) }), el('button', { textContent: 'Skip', onclick: () => trainer.skip(pos.slot, j) })));
+      box.append(row);
+    });
+    tools.append(el('button', { textContent: 'Add a week', title: 'Repeat this week before moving on', onclick: () => trainer.addWeek() }), el('button', { textContent: 'Remove a week', title: 'Skip the week after this one', onclick: () => trainer.removeWeek() }),
+      el('button', { textContent: 'End plan', onclick: () => { if (confirm('End this plan? Your walks and test results stay.')) trainer.endPlan(); } }));
+  }
+  const all = el('details', {}, el('summary', { textContent: 'The whole plan' }));
+  plan.stages.forEach((stage, slot) => {
+    const week = weekSessions(plan, stage), n = plan.done.filter(d => d.key.startsWith(slot + '.')).length;
+    all.append(el('div', { className: 'sess' }, el('div', { className: 'st', textContent: `Week ${slot + 1}` }), el('div', { className: 'n', textContent: week.map(s => s.name).join(' · ') + ` · ${week.reduce((t, s) => t + s.minutes, 0)} min` }),
+      el('div', { className: 's', textContent: `${week[0].text} · ${n} of ${plan.perWeek} done` })));
+  });
+  box.append(all, tools);
+}
+function kcalAdvice() {
+  const r = kcalProgram(Number($('kKcal').value), Number($('kMin').value));
+  $('kAdvice').textContent = r.text; $('btnKcal').disabled = !!profile.data.weightKg && !r.prog;
+  $('btnKcal').textContent = profile.data.weightKg ? 'Set up this walk' : 'Enter your weight';
+  return r;
+}
+function renderTrain() {
+  const d = trainer.data, plan = d.plan, distM = plan ? plan.distanceM : 5000;
+  $('planForm').hidden = !!plan; $('planView').hidden = !plan;
+  $('planNote').textContent = d.level ? `your level: ${d.level.kmh.toFixed(1)} km/h for 12 minutes${d.level.source === 'test' ? '' : ' (entered, not tested)'}` : 'no level yet';
+  if (plan) renderPlan(plan);
+  else {
+    if (!$('tLevel').value) { const guess = trainer.kmh || logLevel(); if (guess) { $('tLevel').value = Math.min(app.limits.max, guess).toFixed(1); levelFromLog = !trainer.kmh; } }
+    else if (trainer.kmh && levelFromLog) { $('tLevel').value = trainer.kmh.toFixed(1); levelFromLog = false; }   // a test result replaces the guess
+    planAdvice();
+  }
+  const list = $('testList'); list.textContent = '';
+  if (!d.tests.length) list.append(el('div', { className: 'empty', textContent: 'No test yet.' }));
+  for (const t of d.tests.slice(-5).reverse()) list.append(el('div', { className: 'sess' }, el('div', { className: 'st', textContent: dayMonth(new Date(t.at)) }), el('div', { className: 'n', textContent: `${t.metres.toLocaleString()} m · ${t.kmh.toFixed(1)} km/h` }),
+    el('div', { className: 's', textContent: `predicts ${kmText(distM)} in ${fmtDur(predictS(t.kmh, distM))}` + (t.kmh >= app.limits.max * 0.97 ? ' · at the pad\'s top speed' : '') })));
+  const saved = `${d.kcal.kcal}/${d.kcal.min}`, shown = `${$('kKcal').value}/${$('kMin').value}`;   // show the numbers you used last, unless you are typing others
+  if (saved !== kcalFilled && (shown === '/' || shown === kcalFilled)) { $('kKcal').value = d.kcal.kcal; $('kMin').value = d.kcal.min; kcalFilled = saved; }
+  kcalAdvice();
+}
+
 /* ---------- wiring ---------- */
+$('btnGuideStart').onclick = () => guide.begin(); $('btnGuideSkip').onclick = () => guide.skip(); $('btnGuideEnd').onclick = () => guide.finish('ended');
+$('gVoice').checked = voice.on;
+$('gVoice').onchange = e => { voice.on = e.target.checked; if (!DEMO) localStorage.setItem(VOICE_KEY, voice.on ? 'on' : 'off'); if (voice.on) voice.unlock(); else if (window.speechSynthesis) speechSynthesis.cancel(); };
+$('tLevel').oninput = () => { levelFromLog = false; };
+$('planForm').oninput = planAdvice;
+$('tWeeksDown').onclick = () => { weeksTouched = true; planWeeks = Math.max(3, planWeeks - 1); planAdvice(); };
+$('tWeeksUp').onclick = () => { weeksTouched = true; planWeeks = Math.min(30, planWeeks + 1); planAdvice(); };
+$('planForm').onsubmit = e => {
+  e.preventDefault();
+  const p = planAdvice();
+  if (!p) { $('tErr').textContent = $('tAdvice').textContent; $('tErr').hidden = false; return; }
+  weeksTouched = false; trainer.createPlan(p);
+};
+$('btnTest').onclick = setUpTest;
+$('kcalForm').oninput = kcalAdvice;
+$('kcalForm').onsubmit = e => {
+  e.preventDefault();
+  if (!profile.data.weightKg) { openProfileDialog(); return; }
+  const r = kcalAdvice();
+  if (!r.prog) return;
+  trainer.data.kcal = { kcal: Number($('kKcal').value), min: Number($('kMin').value) }; trainer.save();
+  guide.load(r.prog);
+};
 $('btnConnect').onclick = () => (app.link === 'disconnected' ? connect() : disconnect());
-$('btnStart').onclick = cmdStart; $('btnPause').onclick = cmdPause; $('btnStop').onclick = cmdStop;
+$('btnStart').onclick = () => { if (guide.state === 'ready') guide.begin(); else cmdStart(); };   // with a session set up, Start starts that session
+$('btnPause').onclick = cmdPause; $('btnStop').onclick = cmdStop;
 $('btnUp').onclick = () => nudge(app.limits.step); $('btnDown').onclick = () => nudge(-app.limits.step);
 $('btnCsv').onclick = exportCsv; $('btnBackup').onclick = exportBackup;
 $('btnRestore').onclick = () => $('fileRestore').click();
@@ -1323,7 +1820,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('online', () => sync.schedule(200));
 if (!DEMO && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the browser not to evict the log
 
-profile.load(); buildIncline(); store.load(); sync.load(); rec.recover(); buildPresets(); applyView(); renderSync();
+profile.load(); buildIncline(); store.load(); trainer.load(); sync.load(); rec.recover(); buildPresets(); applyView(); renderSync();
 sync.run().then(askDetails);   // after the first sync, so details saved on another device are not asked for again
 if (DEMO) { banner(demoBanner()); connect(); }
 else if (!navigator.bluetooth) {

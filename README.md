@@ -29,6 +29,9 @@ app with a simulated pad and sample data.
   feet settings and a weekly goal in minutes.
 - **Walk** view: today, this week against the goal, the current streak, minutes
   per day and the latest walks.
+- **Train** view: a goal plan that works up to a distance in a time, a 12-minute
+  test of your level, and a calorie target; all of them run as guided sessions
+  in which the app sets the belt speed (see below).
 - **Dashboard** view: totals for 4 weeks, 12 weeks, 12 months or all time,
   compared with the period before; a trend chart for time, distance, kcal, steps
   or speed; when you walk by weekday and by time of day; your bests; all walks.
@@ -54,6 +57,53 @@ The pad does not report its incline, so the app cannot see it. Pick the feet
 setting you use (low, middle or high) under the controls; it defaults to the
 highest one.
 
+## Train
+
+A **guided session** is a list of parts, each with a speed and a length. You
+press **Start session**; from then on the app sets the belt speed for every
+part, says each change 10 seconds ahead (spoken cues and beeps, which you can
+turn off) and stops the belt at the end. The + and − buttons, the remote and
+Stop keep working at any time, and you can skip a part or end the guidance.
+The walk is logged as usual, with the name of the session.
+
+**Goal plan.** Enter a distance, the time you want to do it in, how many
+sessions a week you can do, and your level: the speed you can hold for 12
+minutes. The app recommends a number of weeks, which you can raise or lower,
+and builds a plan:
+
+- Your level is turned into the pace you can hold over the goal distance with
+  Riegel's formula (time grows with distance to the power 1.06).
+- The recommended length assumes you get about 1.25% faster per week. That is a
+  cautious rule of thumb, not a promise; with fewer weeks the app tells you how
+  much faster per week that asks for.
+- Three sessions a week is the default (guidelines advise 3 to 5 cardio days):
+  intervals above goal-distance pace, a steady walk or run a little below it,
+  and a long easy one. With 4 or 5 sessions the extra ones are easy.
+- Every fourth week starts with the 12-minute test instead of intervals, and
+  the paces of the remaining weeks run from the new level to the goal.
+- After each session you say whether it was too easy, about right or too hard.
+  A week that was mostly too hard is repeated; after a week that was all too
+  easy the plan skips one ahead. A session you end before the halfway point
+  stays on the plan. You can also add or remove a week yourself.
+- The last week ends with the goal attempt: the distance at goal pace, timed.
+  If it falls short, the plan adds two weeks and another attempt.
+
+The pad limits what a goal can be: at its top speed of 8.0 km/h, 5 km takes
+37:30. The app tells you when a goal is faster than the belt.
+
+**12-minute test.** After a 3-minute warm-up you set the speed yourself and
+cover as much distance as you can in 12 minutes (the protocol of the Cooper
+test). The distance gives your level. At the pad's top speed the test cannot
+tell how much fitter you are; the result says so.
+
+**Calorie target.** Enter the active kcal you want to burn and the time you
+have. The app works out the speed that does it on your incline setting, with a
+2-minute cool-down inside that time, and runs it as a guided session that ends
+when the calories are burned. If the target cannot be reached in that time, it
+says what can.
+
+Your level, test results and plan are synced and backed up with the log.
+
 ## MyFitnessPal
 
 MyFitnessPal has no public API, so a web page cannot write to your diary. Each
@@ -76,7 +126,8 @@ every device:
 
 The token is stored only in that browser. The app refuses a public repository.
 Deleting or correcting a walk on one device reaches the others at their next
-sync, and so do your details (weight, incline settings, weekly goal).
+sync, and so do your details (weight, incline settings, weekly goal) and your
+training plan. The plan is kept as a whole: the device that saved it last wins.
 
 ## Run it locally on Windows
 
