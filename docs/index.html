@@ -49,7 +49,9 @@ button.primary:hover:not(:disabled), button.danger:hover:not(:disabled) { filter
 button.link { border: 0; background: none; padding: 0; color: var(--ink2); text-decoration: underline; }
 .banner { border: 1px solid var(--border); border-left: 4px solid var(--warn); background: var(--surface); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
 .banner[data-kind="crit"] { border-left-color: var(--crit); }
-.banner a { color: inherit; }
+.banner a, .banner button.link { color: inherit; }
+.alert { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--border); border-left: 4px solid var(--crit); background: var(--surface); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-weight: 600; }
+.alert b { font-variant-numeric: tabular-nums; }
 main { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
@@ -167,6 +169,15 @@ dialog label.check input, label.check input { width: auto; }
 .sess .n { grid-column: 2; grid-row: 1; }
 .sess .s { grid-column: 2; grid-row: 2; }
 .sess .tools { margin: 0; grid-column: 3; grid-row: 1 / span 2; }
+.sess.wk { grid-template-columns: minmax(0, 1fr) auto; }
+.sess.wk .n, .sess.wk .s { grid-column: 1; }
+.sess.wk .tools { grid-column: 2; }
+.part { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--hair); align-items: end; }
+.part label { margin: 0; }
+.part .pl { grid-column: 1 / span 3; }
+.part .pt { display: flex; gap: 6px; justify-content: flex-end; }
+.part .pt button { width: 38px; height: 38px; padding: 0; }
+.part input, .part select { padding: 8px; }
 .plan .charthead { margin-top: 16px; }
 .plan > .charthead:first-child { margin-top: 0; }
 dialog a { color: inherit; }
@@ -198,6 +209,7 @@ button { touch-action: manipulation; }
     <button id="btnConnect" class="primary">Connect</button>
   </header>
   <div class="banner" id="banner" hidden></div>
+  <div class="alert" id="stepWarn" role="alert" hidden><span>No steps counted. The belt stops in <b id="stepWarnLeft" aria-hidden="true">8</b> s.</span><button id="btnKeepGoing">I am still walking</button></div>
   <main id="viewWalk">
     <section class="card" aria-label="Live control">
       <div class="guide" id="guide" hidden>
@@ -281,6 +293,11 @@ button { touch-action: manipulation; }
       </form>
       <div id="planView" hidden></div>
     </div>
+    <div class="card plan">
+      <div class="charthead"><h2>My workouts</h2><span>guided sessions you build yourself</span></div>
+      <div id="workoutList"></div>
+      <div class="tools"><button id="btnWorkoutNew">New workout</button></div>
+    </div>
     <div class="cols2">
       <div class="card">
         <div class="charthead"><h2>12-minute test</h2><span>your current level</span></div>
@@ -331,6 +348,34 @@ button { touch-action: manipulation; }
   <p id="askText"></p>
   <div class="tools" id="askButtons"></div>
 </dialog>
+<dialog id="workoutDlg" class="wide">
+  <form id="workoutForm">
+    <h2 id="wkTitle">New workout</h2>
+    <label>Name<input id="wkName" maxlength="40" autocomplete="off" required></label>
+    <div class="lbl">Warm-up (0 minutes for none)</div>
+    <div class="row3 two">
+      <label>Minutes<input id="wkWarmMin" type="number" inputmode="decimal" min="0" max="60" step="0.5"></label>
+      <label>Speed (km/h)<input id="wkWarmKmh" type="number" inputmode="decimal" step="0.1"></label>
+    </div>
+    <div class="lbl">Parts, in order</div>
+    <div id="wkParts"></div>
+    <div class="tools" style="margin-top:10px"><button type="button" id="btnPartAdd">Add a part</button></div>
+    <label>Do these parts this many times<input id="wkRounds" type="number" inputmode="numeric" min="1" max="50" step="1" required></label>
+    <div class="lbl">Cool-down (0 minutes for none)</div>
+    <div class="row3 two">
+      <label>Minutes<input id="wkCoolMin" type="number" inputmode="decimal" min="0" max="60" step="0.5"></label>
+      <label>Speed (km/h)<input id="wkCoolKmh" type="number" inputmode="decimal" step="0.1"></label>
+    </div>
+    <p class="hint" id="wkSummary"></p>
+    <p class="hint">Incline: the feet can only be changed with the belt stopped. When a part names another setting than the one before it, the belt stops there and waits until you have changed the feet and press Continue session. The first setting you name holds from the start.</p>
+    <p class="err" id="wkErr" hidden></p>
+    <div class="tools">
+      <button type="submit" class="primary">Save</button>
+      <button type="button" id="btnWorkoutCancel">Cancel</button>
+      <button type="button" id="btnWorkoutDelete">Delete</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="profileDlg">
   <form id="profileForm">
     <h2>Your details</h2>
@@ -344,6 +389,10 @@ button { touch-action: manipulation; }
     </div>
     <label>Weekly goal (minutes of walking)<input id="pGoal" type="number" inputmode="numeric" min="10" max="3000" step="5" required></label>
     <label class="check" id="pRecalcRow"><input type="checkbox" id="pRecalc">Also recalculate past walks with these values</label>
+    <div class="lbl">Stepping off</div>
+    <label class="check"><input type="checkbox" id="pAuto">Stop the belt when the pad counts no steps</label>
+    <label>Seconds without steps before the warning<input id="pAutoS" type="number" inputmode="numeric" min="5" max="120" step="1" required></label>
+    <p class="hint" id="pAutoNote"></p>
     <p class="hint">Calories follow the ACSM walking equation: body weight, belt speed, incline and time. Age, height and sex are not part of it. &ldquo;Active&rdquo; kcal leave out what you would have burned at rest in the same time; that is the number to enter in MyFitnessPal.</p>
     <p class="err" id="pErr" hidden></p>
     <div class="tools">
@@ -506,7 +555,7 @@ class SimTransport {
     const goal = s.running && !s.paused && s.countdown <= 0 ? s.target : 0;
     const d = goal - s.speed;
     s.speed = +(s.speed + Math.sign(d) * Math.min(Math.abs(d), 0.5)).toFixed(1);
-    if (s.speed > 0) { s.elapsed++; s.dist += s.speed / 3.6; s.kcal += s.speed * 0.0153; s.steps += 1.1 + s.speed * 0.2; }
+    if (s.speed > 0) { s.elapsed++; s.dist += s.speed / 3.6; s.kcal += s.speed * 0.0153; if (!s.off) s.steps += 1.1 + s.speed * 0.2; }   // off: nobody on the belt, so no steps
     if (s.resetAt && !s.running && s.speed === 0 && t >= s.resetAt) { s.dist = s.kcal = s.steps = s.elapsed = 0; s.resetAt = 0; }
     const sp = Math.round(s.speed * 100), di = Math.round(s.dist), kc = Math.round(s.kcal), st = Math.round(s.steps);
     this.h.onData(DV([0x8c, 0x05, sp & 255, sp >> 8, di & 255, (di >> 8) & 255, di >> 16, 0, 0, 0, 0, kc & 255, kc >> 8, 255, 255, 255, 0, s.elapsed & 255, s.elapsed >> 8]), t);
@@ -610,6 +659,7 @@ const handlers = {
     else if (s > 0 && t - app.lastCmdAt > 6000 && t - app.stableSince >= 2000) app.target = s;   // follow changes made with the remote
     rec.onPacket(t);
     guide.onPacket(t);
+    watch.onPacket(t);
     render();
   },
   onStatus(dv) {
@@ -637,7 +687,7 @@ const handlers = {
   },
   onLink(state, range) {
     const moving = (app.live.speed || 0) > 0;
-    app.link = state;
+    app.link = state; watch.reset();
     if (state === 'connected') {
       if (range && range.max > range.min && range.step > 0) app.limits = range;
       rec.sawIdle = false; banner(DEMO ? demoBanner() : null); buildPresets();
@@ -674,14 +724,16 @@ function disconnect() { if (app.transport) { app.userDisconnect = true; app.tran
 /* ---------- your details: body weight for the calories, the incline of the feet settings, a weekly goal ---------- */
 const PROFILE_KEY = 'treadmill.profile.v1', INCLINE_KEY = 'treadmill.incline.v2', ASKED_KEY = 'treadmill.profile.asked', LEVELS = ['Low', 'Middle', 'High'];
 const profile = {
-  data: { weightKg: null, inclinePct: [0, 3, 6], goalMin: 150, updatedAt: '' },
+  data: { weightKg: null, inclinePct: [0, 3, 6], goalMin: 150, autoStop: { on: true, s: 12 }, updatedAt: '' },   // autoStop: stop the belt after s seconds without steps
   valid(p) {
     return !!p && typeof p === 'object' && Array.isArray(p.inclinePct) && p.inclinePct.length === 3 && p.inclinePct.every(v => typeof v === 'number' && v >= 0 && v <= 20)
       && (p.weightKg == null || (p.weightKg >= 30 && p.weightKg <= 250));
   },
   adopt(p) {   // take over the details from storage, a backup or another device
     if (!this.valid(p)) return false;
-    this.data = { weightKg: p.weightKg || null, inclinePct: p.inclinePct.slice(), goalMin: p.goalMin > 0 ? Math.round(p.goalMin) : 150, updatedAt: p.updatedAt || '' };
+    const auto = p.autoStop || {};
+    this.data = { weightKg: p.weightKg || null, inclinePct: p.inclinePct.slice(), goalMin: p.goalMin > 0 ? Math.round(p.goalMin) : 150,
+      autoStop: { on: auto.on !== false, s: auto.s >= 5 && auto.s <= 120 ? Math.round(auto.s) : 12 }, updatedAt: p.updatedAt || '' };
     return true;
   },
   load() {
@@ -1068,6 +1120,7 @@ function render() {
   $('kcalHint').hidden = !!kg;
   $('mini').hidden = !(ui.view !== 'walk' && connected && st !== 'idle');
   $('miniText').textContent = (guide.state === 'running' ? `${guide.part.label}: ${guide.left().text}` : STATE_TEXT[st]) + ` · ${(L.speed || 0).toFixed(1)} km/h · ${fmtDur(n.durationS)}`;
+  $('stepWarn').hidden = !(connected && watch.warnT); $('stepWarnLeft').textContent = watch.left;
   renderGuide(st, connected);
   $('sSteps').textContent = n.steps == null ? '–' : Math.round(n.steps);
   const cur = app.target != null ? app.target : L.speed || 0;
@@ -1342,6 +1395,9 @@ function openProfileDialog() {
   $('pWeight').value = p.weightKg || '';
   p.inclinePct.forEach((v, i) => { $('pInc' + (i + 1)).value = v; });
   $('pGoal').value = p.goalMin;
+  $('pAuto').checked = p.autoStop.on; $('pAutoS').value = p.autoStop.s;
+  $('pAutoNote').textContent = `After the warning you have ${STEP_WARN_S} seconds to say you are still walking. This relies on the pad's own step counter: `
+    + (watch.known ? 'this pad has reported steps on this device, so the app is watching.' : 'the app starts watching once it has seen this pad count steps.');
   $('pRecalc').checked = false;
   $('pRecalcRow').hidden = !store.list.some(w => w.weightKg != null);   // before the first save there is nothing to recalculate
   $('pErr').hidden = true;
@@ -1354,7 +1410,9 @@ function saveProfileDialog(e) {
   if (!(kg >= 30 && kg <= 250)) return fail('Enter your body weight in kg, between 30 and 250.');
   if (!inc.every(v => v >= 0 && v <= 20) || inc[0] > inc[1] || inc[1] > inc[2]) return fail('Enter the three incline settings in percent, from low to high (0 to 20).');
   if (!(goal >= 10 && goal <= 3000)) return fail('Enter a weekly goal between 10 and 3000 minutes.');
-  profile.data = { weightKg: Math.round(kg * 10) / 10, inclinePct: inc, goalMin: Math.round(goal), updatedAt: new Date().toISOString() };
+  const autoS = Number($('pAutoS').value);
+  if (!(autoS >= 5 && autoS <= 120)) return fail('Enter 5 to 120 seconds without steps before the warning.');
+  profile.data = { weightKg: Math.round(kg * 10) / 10, inclinePct: inc, goalMin: Math.round(goal), autoStop: { on: $('pAuto').checked, s: Math.round(autoS) }, updatedAt: new Date().toISOString() };
   profile.save(); buildIncline();
   const n = store.fill($('pRecalc').checked);   // walks without calories get them now; with the box ticked all walks are redone
   if (n) store.save();
@@ -1366,7 +1424,46 @@ function askDetails() {   // once, on the first visit: ask for the details the c
   localStorage.setItem(ASKED_KEY, '1');
   openProfileDialog();
 }
-function demoBanner() { return ['Demo mode: a simulated pad and sample walks. Nothing is saved. ', el('a', { href: location.pathname, textContent: 'Exit demo' })]; }
+function demoBanner() {
+  const off = el('button', { className: 'link', textContent: 'Step off the belt', onclick: () => { const s = app.transport && app.transport.s; if (!s) return; s.off = !s.off; off.textContent = s.off ? 'Step back on' : 'Step off the belt'; } });
+  return ['Demo mode: a simulated pad and sample walks. Nothing is saved. ', el('a', { href: location.pathname, textContent: 'Exit demo' }), ' · ', off];
+}
+
+/* ---------- stepping off: stop the belt when the pad's step counter stands still while the belt moves ---------- */
+const STEPS_KEY = 'treadmill.steps.seen', STEP_GRACE_S = 20, STEP_WARN_S = 8;   // no warning in the first 20 seconds of belt movement; a warning lasts 8 seconds
+const watch = {
+  known: !DEMO && localStorage.getItem(STEPS_KEY) === '1',   // only a pad that has shown it counts steps can tell that they are missing
+  rises: 0, last: null, lastT: 0, movingT: 0, prevT: 0, warnT: 0, alarms: 0, off: false, factor: 1,
+  reset() { this.movingT = 0; this.warnT = 0; this.prevT = 0; },
+  onPacket(t) {
+    const s = app.live.speed || 0, steps = app.live.steps;
+    if (!rec.a) { this.alarms = 0; this.off = false; this.factor = 1; }   // every walk starts with a clean slate
+    if (!profile.data.autoStop.on || steps == null || s <= 0 || app.paused || app.stopping) { this.reset(); return; }
+    if (this.prevT && t - this.prevT > 3000) { const gap = t - this.prevT; this.lastT += gap; this.movingT += gap; if (this.warnT) this.warnT += gap; }   // time without data from the pad does not count
+    this.prevT = t;
+    if (!this.movingT) { this.movingT = t; this.last = steps; this.lastT = t; }
+    if (steps !== this.last) {
+      if (steps > this.last && !this.known && ++this.rises >= 5) { this.known = true; if (!DEMO) localStorage.setItem(STEPS_KEY, '1'); }
+      this.last = steps; this.lastT = t;
+      if (this.warnT) { this.warnT = 0; voice.say('Steps again. The belt keeps going.'); }
+    }
+    if (!this.known || this.off) return;
+    if (!this.warnT) {
+      if (t - this.lastT >= profile.data.autoStop.s * this.factor * 1000 && t - this.movingT >= STEP_GRACE_S * 1000) { this.warnT = t; voice.beeps(3); voice.say(`No steps. The belt stops in ${STEP_WARN_S} seconds.`); }
+    } else if (t - this.warnT >= STEP_WARN_S * 1000) {
+      toast(`Belt stopped: no steps for ${Math.round((t - this.lastT) / 1000)} seconds.`, 8000);
+      this.reset(); cmdStop();
+    }
+  },
+  get left() { return Math.max(0, Math.ceil(STEP_WARN_S - (clock.now() - this.warnT) / 1000)); },
+  keepGoing() {   // the button on the warning: you are walking, so the pad missed your steps
+    if (!this.warnT) return;
+    this.warnT = 0; this.lastT = clock.now();
+    if (++this.alarms >= 2) { this.off = true; toast('Auto-stop is off for the rest of this walk: the pad missed your steps twice. Settings has a longer delay.', 9000); }
+    else { this.factor = 2; toast('OK. The next warning waits twice as long.'); }
+    render();
+  }
+};
 
 /* ---------- spoken cues and beeps for guided sessions ---------- */
 const VOICE_KEY = 'treadmill.voice';
@@ -1398,36 +1495,43 @@ const partLength = p => p.s ? (p.s % 60 ? `${p.s} seconds` : plural(p.s / 60, 'm
 const partSpeech = p => `${p.label}. ${p.speed != null ? p.speed.toFixed(1) + ' kilometres per hour' : 'You set the speed'}, ${partLength(p)}.`;
 const partShort = p => p.s ? fmtDur(p.s) : p.m ? `${+(p.m / 1000).toFixed(2)} km` : `${kcalAll(p)} kcal`;
 const guide = {
-  state: 'none',   // none | ready (loaded, waiting for Start session) | starting | running
-  prog: null, i: -1, partS: 0, partM: 0, partKcal: 0, lastT: 0, beganT: 0, applied: false, cues: {}, credit: 0, results: {}, walkId: null,
+  state: 'none',   // none | ready (loaded, waiting for Start session) | starting | running | hold (the belt is stopped so you can change the feet)
+  prog: null, i: -1, at: 0, back: 'ready', held: false, partS: 0, partM: 0, partKcal: 0, lastT: 0, beganT: 0, applied: false, cues: {}, credit: 0, results: {}, walkId: null,
   get part() { return this.prog && this.i >= 0 ? this.prog.parts[this.i] : null; },
   weight(p) { return p.s || p.w || (p.m && p.speed ? p.m / (p.speed / 3.6) : 600); },   // the planned length of a part in seconds
   minutes(parts) { return Math.round(parts.reduce((t, p) => t + this.weight(p), 0) / 60); },
   load(prog) {
-    if (this.state === 'starting' || this.state === 'running') { toast('A guided session is running. End it first.'); return; }
-    this.prog = prog; this.state = 'ready'; this.i = -1;
+    if (this.state !== 'none' && this.state !== 'ready') { toast('A guided session is running. End it first.'); return; }
+    this.prog = prog; this.state = 'ready'; this.i = -1; this.at = 0; this.credit = 0; this.results = {}; this.walkId = null;
     location.hash = '#walk'; render(); window.scrollTo(0, 0);
   },
-  begin() {   // the Start session button: the only way a session starts the belt
-    if (this.state !== 'ready' || app.link !== 'connected') return;
+  begin() {   // Start session, or Continue session after a change of the feet: the only way a session starts the belt
+    if ((this.state !== 'ready' && this.state !== 'hold') || app.link !== 'connected') return;
+    if (this.state === 'hold' && !this.held) return;   // the belt is still stopping
     voice.unlock();
-    const st = machineState(), t = clock.now();
-    if (st === 'running') this.enter(0, t);
-    else if (st === 'idle' || st === 'paused') { this.state = 'starting'; this.beganT = t; cmdStart(); }
+    const st = machineState(), t = clock.now(), feet = this.state === 'hold' ? this.prog.parts[this.at].feet : this.prog.startIncline;
+    if (feet) setIncline(feet);   // your press says the feet are set
+    if (st === 'running') this.enter(this.at, t);
+    else if (st === 'idle' || st === 'paused') { this.back = this.state; this.state = 'starting'; this.beganT = t; cmdStart(); }
     render();
   },
   enter(i, t) {
-    if (this.state !== 'running') { this.credit = 0; this.results = {}; }
     this.state = 'running'; this.i = i; this.partS = this.partM = this.partKcal = 0; this.applied = false; this.cues = {}; this.lastT = t;
     voice.say(partSpeech(this.part));
+  },
+  hold(i) {   // the feet can only be changed with the belt stopped: stop it and wait for Continue session
+    this.state = 'hold'; this.i = this.at = i; this.held = false;
+    voice.say(`The belt stops. Set the feet to the ${LEVELS[this.part.feet - 1]} setting, then press Continue.`);
+    cmdStop();
   },
   onPacket(t) {   // called for every data packet of the pad
     if (this.state === 'starting') {
       const st = machineState();
-      if (st === 'running') this.enter(0, t);
-      else if (st === 'idle' && t - this.beganT > 20000) { this.state = 'ready'; toast('The belt did not start. Press Start session again.'); }
+      if (st === 'running') this.enter(this.at, t);
+      else if (st === 'idle' && t - this.beganT > 20000) { this.state = this.back; toast(`The belt did not start. Press ${this.back === 'hold' ? 'Continue' : 'Start'} session again.`); }
       return;
     }
+    if (this.state === 'hold') { if (!rec.a && machineState() === 'idle') this.held = true; return; }   // held: the belt stands still and the walk so far is saved
     if (this.state !== 'running') return;
     const p = this.part, s = app.live.speed || 0, dt = Math.min(Math.max((t - this.lastT) / 1000, 0), 5), kg = profile.data.weightKg;
     this.lastT = t;
@@ -1436,7 +1540,7 @@ const guide = {
     if (app.paused) this.applied = false;   // after a pause the program sets its speed again
     else if (!this.applied && p.speed != null && machineState() === 'running') { setTarget(p.speed); this.applied = true; }
     const left = this.left(), next = this.prog.parts[this.i + 1], c = this.cues;
-    if (!c.pre && left.seconds <= 10 && this.weight(p) >= 30) { c.pre = true; voice.say(next ? `In 10 seconds: ${partSpeech(next)}` : 'Ten seconds to go, then the belt stops.'); }
+    if (!c.pre && left.seconds <= 10 && this.weight(p) >= 30) { c.pre = true; voice.say(!next ? 'Ten seconds to go, then the belt stops.' : this.stopsFor(next) ? 'In 10 seconds the belt stops, so you can change the feet.' : `In 10 seconds: ${partSpeech(next)}`); }
     if (!c.beep && left.seconds <= 3) { c.beep = true; voice.beeps(3); }
     if (p.s >= 240 && !c.half && left.share >= 0.5) { c.half = true; voice.say('Halfway.'); }
     if (p.s >= 240 && !c.min && left.seconds <= 60) { c.min = true; voice.say('One minute left.'); }
@@ -1454,34 +1558,47 @@ const guide = {
     this.credit += this.weight(p) * share;
     if (share === 1 && p.kind === 'test') this.results.testM = Math.round(this.partM);
     if (share === 1 && p.kind === 'goal') this.results.goalS = Math.round(this.partS);
-    if (this.i + 1 < this.prog.parts.length) this.enter(this.i + 1, t); else this.finish('done');
+    const next = this.prog.parts[this.i + 1];
+    if (!next) this.finish('done'); else if (this.stopsFor(next)) this.hold(this.i + 1); else this.enter(this.i + 1, t);
   },
+  stopsFor(p) { return !!p.feet && p.feet !== inclineLevel(); },   // this part asks for another setting of the feet than the one in use
   skip() { if (this.state === 'running') { this.advance(clock.now(), Math.min(0.99, this.left().share)); render(); } },
   finish(how) {   // 'done': every part finished, the belt stops. 'ended': you ended the guidance, the belt keeps going. 'walk': the walk itself ended first.
     if (this.state === 'none') return;
-    const prog = this.prog, started = this.state === 'running';
-    if (started && how !== 'done') this.credit += this.weight(this.part) * Math.min(0.99, this.left().share);
+    const prog = this.prog, running = this.state === 'running', started = running || this.state === 'hold' || this.credit > 0;
+    if (running && how !== 'done') this.credit += this.weight(this.part) * Math.min(0.99, this.left().share);
     const res = { ...this.results, share: started ? Math.min(1, this.credit / prog.parts.reduce((t, p) => t + this.weight(p), 0)) : 0, walkId: this.walkId };
     this.state = 'none'; this.prog = null; this.i = -1; this.walkId = null;
     if (how === 'done') { voice.say('Session complete. The belt stops.'); cmdStop(); }
     if (started && prog.onDone) prog.onDone(res);
     render();
   },
-  walkEnded() { if (this.state === 'running' || this.state === 'starting') this.finish('walk'); }
+  walkEnded() { if (this.state === 'running' || this.state === 'starting') this.finish('walk'); }   // not in a hold: there the walk ends on purpose
 };
+function setIncline(level) { $('incline').value = String(level); if (!DEMO) localStorage.setItem(INCLINE_KEY, String(level)); }
+const feetText = level => `${LEVELS[level - 1]} (${profile.data.inclinePct[level - 1]}%)`;
 function renderGuide(st, connected) {
-  const g = guide, on = g.state !== 'none', running = g.state === 'running';
+  const g = guide, on = g.state !== 'none', running = g.state === 'running', hold = g.state === 'hold';
   $('guide').hidden = !on; $('presets').hidden = running && g.part.speed != null;   // while the program sets the speed the presets make way; + and − still work
   if (!on) return;
   $('gName').textContent = g.prog.name;
-  $('btnGuideStart').hidden = g.state !== 'ready'; $('btnGuideStart').disabled = !connected || !(st === 'idle' || st === 'paused' || st === 'running');
-  $('btnGuideSkip').hidden = !running; $('btnGuideEnd').textContent = running ? 'End session' : 'Cancel';
+  $('btnGuideStart').hidden = !(g.state === 'ready' || hold); $('btnGuideStart').textContent = hold ? 'Continue session' : 'Start session';
+  $('btnGuideStart').disabled = !connected || (hold ? !g.held : !(st === 'idle' || st === 'paused' || st === 'running'));
+  $('btnGuideSkip').hidden = !running; $('btnGuideEnd').textContent = running || hold ? 'End session' : 'Cancel';
+  if (hold) {
+    const p = g.part;
+    $('gSeg').textContent = `Set the feet to ${feetText(p.feet)}`;
+    $('gLeft').textContent = g.held ? 'Belt stopped' : 'Stopping…';
+    $('gBar').style.width = '0%';
+    $('gNext').textContent = `Then press Continue session. Next: ${p.label}${p.speed != null ? ' at ' + p.speed.toFixed(1) + ' km/h' : ''}, ${partShort(p)}. Each incline gets its own walk in the log, so the calories stay right.`;
+    return;
+  }
   if (!running) {
-    const waiting = g.state === 'starting';
+    const waiting = g.state === 'starting', feet = g.prog.startIncline && g.prog.startIncline !== inclineLevel() ? `This workout starts on the ${feetText(g.prog.startIncline)} setting: set the feet first. ` : '';
     $('gSeg').textContent = waiting ? 'Starting…' : g.prog.text;
     $('gLeft').textContent = waiting ? '' : `${g.minutes(g.prog.parts)} min`;
     $('gBar').style.width = '0%';
-    $('gNext').textContent = waiting ? '' : connected ? 'Start session starts the belt. The app then sets the speeds and says each change 10 seconds ahead.' : 'Connect the pad, then press Start session.';
+    $('gNext').textContent = waiting ? '' : feet + (connected ? 'Start session starts the belt. The app then sets the speeds and says each change 10 seconds ahead.' : 'Connect the pad, then press Start session.');
     return;
   }
   const p = g.part, left = g.left(), next = g.prog.parts[g.i + 1];
@@ -1514,11 +1631,11 @@ const fastestS = distM => Math.ceil(distM / (app.limits.max / 3.6)) + RAMP_S + 5
 const goalKmh = (distM, timeS) => { const L = app.limits; return Math.min(L.max, +(Math.ceil(distM / (timeS - RAMP_S) * 3.6 / L.step - 1e-6) * L.step).toFixed(2)); };   // the belt speed for the attempt
 const trainer = {
   // level: the speed you can hold for 12 minutes. plan.stages: one entry per week, each a step of the progression (a repeated week repeats its step).
-  data: { level: null, tests: [], plan: null, kcal: { kcal: 300, min: 45 }, updatedAt: '' },
+  data: { level: null, tests: [], plan: null, workouts: [], kcal: { kcal: 300, min: 45 }, updatedAt: '' },
   valid(d) { return !!d && typeof d === 'object' && Array.isArray(d.tests) && (d.plan == null || (typeof d.plan === 'object' && Array.isArray(d.plan.stages) && Array.isArray(d.plan.done))); },
   adopt(d) {   // take over the trainer state from storage, a backup or another device
     if (!this.valid(d)) return false;
-    this.data = { level: d.level || null, tests: d.tests, plan: d.plan || null, kcal: d.kcal || { kcal: 300, min: 45 }, updatedAt: d.updatedAt || '' };
+    this.data = { level: d.level || null, tests: d.tests, plan: d.plan || null, workouts: Array.isArray(d.workouts) ? d.workouts.filter(validWorkout) : [], kcal: d.kcal || { kcal: 300, min: 45 }, updatedAt: d.updatedAt || '' };
     return true;
   },
   load() { if (DEMO) return; try { this.adopt(JSON.parse(localStorage.getItem(TRAINER_KEY) || 'null')); } catch (e) { /* keep the defaults */ } },
@@ -1655,6 +1772,100 @@ function kcalProgram(kcal, minutes) {   // the speed that burns this many active
 }
 const logLevel = () => store.list.filter(w => w.durationS >= TEST_S && Date.now() - Date.parse(w.start) < 28 * DAY_MS).reduce((b, w) => Math.max(b, Number(w.avgKmh) || 0), 0);   // a first guess: your fastest recent walk
 
+/* ---------- your own workouts: a warm-up, a set of parts done one or more times, a cool-down ---------- */
+// A workout: { id, name, warm: { min, kmh } or null, rounds, parts: [{ label, kmh, len, unit: 'min' or 'km', incline: 0 (no change) or 1-3 }], cool: { min, kmh } or null }.
+const validWorkout = w => !!w && typeof w.id === 'string' && typeof w.name === 'string' && w.rounds >= 1 && Array.isArray(w.parts) && w.parts.length > 0 && w.parts.every(p => p && p.kmh > 0 && p.len > 0);
+const newWorkout = () => ({ id: 'k' + Date.now().toString(36), name: '', warm: { min: 5, kmh: 3.5 }, rounds: 4,
+  parts: [{ label: 'Fast', kmh: 6, len: 3, unit: 'min', incline: 0 }, { label: 'Easy', kmh: 4, len: 2, unit: 'min', incline: 0 }], cool: { min: 3, kmh: 3 } });
+function workoutProgram(w) {   // the workout as a guided session, with its length, distance and calories
+  const first = (w.parts.find(p => p.incline) || {}).incline || 0, kg = profile.data.weightKg, parts = [];
+  let level = first || inclineLevel(), seconds = 0, metres = 0, kcal = 0, stops = 0;   // the first incline a part names holds from the start, warm-up included
+  const add = part => {
+    const s = guide.weight(part), m = part.m || part.speed / 3.6 * s;
+    seconds += s; metres += m; if (kg) kcal += energy(m, 0, jogShare(part.speed), kg, profile.data.inclinePct[level - 1]).active;
+    parts.push(part);
+  };
+  if (w.warm && w.warm.min > 0) add({ label: 'Warm-up', speed: quantize(w.warm.kmh), s: Math.round(w.warm.min * 60) });
+  for (let r = 1; r <= w.rounds; r++) for (const p of w.parts) {
+    const part = { label: (p.label || 'Part') + (w.rounds > 1 ? `, round ${r} of ${w.rounds}` : ''), speed: quantize(p.kmh) };
+    if (p.unit === 'km') part.m = Math.round(p.len * 1000); else part.s = Math.round(p.len * 60);
+    if (p.incline && p.incline !== level) { level = p.incline; part.feet = level; stops++; }   // the belt stops before this part, for a change of the feet
+    add(part);
+  }
+  if (w.cool && w.cool.min > 0) add({ label: 'Cool-down', speed: quantize(w.cool.kmh), s: Math.round(w.cool.min * 60) });
+  return { name: w.name, tag: w.name, text: workoutText(w), parts, startIncline: first, seconds, metres, kcal: kg ? kcal : null, stops,
+    onDone: res => toast(res.share >= 0.999 ? `${w.name}: done.` : `${w.name}: ended early.`, 7000) };
+}
+function workoutText(w) {
+  const body = w.parts.map(p => `${+p.len} ${p.unit === 'km' ? 'km' : 'min'} at ${quantize(p.kmh).toFixed(1)}` + (p.incline ? `, ${LEVELS[p.incline - 1].toLowerCase()} incline` : '')).join(' + ');
+  return [w.warm && w.warm.min > 0 ? `${+w.warm.min} min warm-up` : '', w.rounds > 1 ? `${w.rounds} × (${body})` : body, w.cool && w.cool.min > 0 ? `${+w.cool.min} min cool-down` : ''].filter(Boolean).join(' · ');
+}
+let draft = null;   // the workout in the editor
+function openWorkout(id) {
+  const w = trainer.data.workouts.find(x => x.id === id);
+  draft = JSON.parse(JSON.stringify(w || newWorkout())); draft.isNew = !w;
+  $('wkTitle').textContent = w ? 'Edit workout' : 'New workout';
+  $('wkName').value = draft.name; $('wkRounds').value = draft.rounds;
+  $('wkWarmMin').value = draft.warm ? draft.warm.min : 0; $('wkWarmKmh').value = draft.warm ? draft.warm.kmh : 3.5;
+  $('wkCoolMin').value = draft.cool ? draft.cool.min : 0; $('wkCoolKmh').value = draft.cool ? draft.cool.kmh : 3;
+  $('btnWorkoutDelete').hidden = !w; $('wkErr').hidden = true;
+  renderParts(); workoutSummary(); $('workoutDlg').showModal();
+}
+function renderParts() {   // the rows of the editor; rebuilt only when a part is added, removed or moved, so typing keeps its place
+  const box = $('wkParts'), L = app.limits, n = draft.parts.length;
+  box.textContent = '';
+  draft.parts.forEach((p, i) => {
+    const num = (key, props) => el('input', { type: 'number', inputMode: 'decimal', ...props, value: p[key], oninput: e => { p[key] = Number(e.target.value); } });
+    const unit = el('select', { oninput: e => { p.unit = e.target.value; } }, el('option', { value: 'min', textContent: 'min' }), el('option', { value: 'km', textContent: 'km' }));
+    const feet = el('select', { oninput: e => { p.incline = Number(e.target.value); } }, el('option', { value: '0', textContent: 'Same' }), ...LEVELS.map((name, k) => el('option', { value: String(k + 1), textContent: name })));
+    unit.value = p.unit === 'km' ? 'km' : 'min'; feet.value = String(p.incline || 0);
+    const move = () => { draft.parts.splice(i - 1, 0, draft.parts.splice(i, 1)[0]); renderParts(); workoutSummary(); };
+    const drop = () => { draft.parts.splice(i, 1); renderParts(); workoutSummary(); };
+    box.append(el('div', { className: 'part' },
+      el('label', { className: 'pl' }, `Part ${i + 1}`, el('input', { value: p.label || '', maxLength: 24, placeholder: 'Name, for example Fast', autocomplete: 'off', oninput: e => { p.label = e.target.value; } })),
+      el('div', { className: 'pt' }, el('button', { type: 'button', textContent: '↑', title: 'Move up', ariaLabel: `Move part ${i + 1} up`, disabled: i === 0, onclick: move }),
+        el('button', { type: 'button', textContent: '×', title: 'Remove', ariaLabel: `Remove part ${i + 1}`, disabled: n === 1, onclick: drop })),
+      el('label', {}, 'km/h', num('kmh', { min: L.min, max: L.max, step: L.step })), el('label', {}, 'Length', num('len', { min: 0.1, step: 0.1 })), el('label', {}, 'In', unit), el('label', {}, 'Incline', feet)));
+  });
+}
+function readWorkout() {   // the form into the draft; returns what is wrong with it, or '' when it is fine
+  const L = app.limits, d = draft, speedOk = v => v >= L.min - 1e-9 && v <= L.max + 1e-9, range = `${L.min.toFixed(1)} to ${L.max.toFixed(1)} km/h`;
+  d.name = $('wkName').value.trim(); d.rounds = Math.round(Number($('wkRounds').value));
+  d.warm = { min: Number($('wkWarmMin').value) || 0, kmh: Number($('wkWarmKmh').value) }; d.cool = { min: Number($('wkCoolMin').value) || 0, kmh: Number($('wkCoolKmh').value) };
+  if (!d.name) return 'Give the workout a name.';
+  for (const [what, x] of [['warm-up', d.warm], ['cool-down', d.cool]]) if (x.min < 0 || x.min > 60 || (x.min > 0 && !speedOk(x.kmh))) return `The ${what} takes 0 to 60 minutes, at ${range}.`;
+  for (const [i, p] of d.parts.entries()) {
+    if (!speedOk(p.kmh)) return `Part ${i + 1}: the pad does ${range}.`;
+    if (!(p.len > 0) || p.len > (p.unit === 'km' ? 50 : 300)) return `Part ${i + 1}: enter its length in ${p.unit === 'km' ? 'km' : 'minutes'}.`;
+    if (p.unit !== 'km' && p.len * 60 < 10) return `Part ${i + 1}: 10 seconds is the shortest a part can be.`;
+  }
+  if (!(d.rounds >= 1 && d.rounds <= 50)) return 'Enter how many times to do the parts, from 1 to 50.';
+  if (workoutProgram(d).seconds > 6 * 3600) return 'That is more than 6 hours. Use fewer rounds or shorter parts.';
+  return '';
+}
+function workoutSummary() {
+  const err = readWorkout(), p = err ? null : workoutProgram(draft);
+  $('wkSummary').textContent = err || `About ${Math.round(p.seconds / 60)} min and ${(p.metres / 1000).toFixed(2)} km` + (p.kcal != null ? `, about ${Math.round(p.kcal)} active kcal` : '')
+    + (p.stops ? `. The belt stops ${plural(p.stops, 'time')} for a change of the feet.` : '.');
+  $('wkErr').hidden = true;
+  return err;
+}
+function saveWorkout(e) {
+  e.preventDefault();
+  const err = workoutSummary(), d = draft, list = trainer.data.workouts;
+  if (err) { $('wkErr').textContent = err; $('wkErr').hidden = false; return; }
+  const w = { id: d.id, name: d.name, warm: d.warm.min > 0 ? d.warm : null, rounds: d.rounds, cool: d.cool.min > 0 ? d.cool : null,
+    parts: d.parts.map(p => ({ label: (p.label || '').trim(), kmh: p.kmh, len: p.len, unit: p.unit === 'km' ? 'km' : 'min', incline: p.incline || 0 })) };
+  const at = list.findIndex(x => x.id === w.id);
+  if (at >= 0) list[at] = w; else list.push(w);
+  $('workoutDlg').close(); trainer.save();
+}
+function deleteWorkout() {
+  if (!confirm(`Delete the workout "${draft.name}"? Walks you did with it stay in the log.`)) return;
+  trainer.data.workouts = trainer.data.workouts.filter(x => x.id !== draft.id);
+  $('workoutDlg').close(); trainer.save();
+}
+
 /* ---------- the Train tab ---------- */
 let planWeeks = 8, weeksTouched = false, levelFromLog = false, kcalFilled = '';
 function planAdvice() {   // the advice under the goal form; returns the inputs when they make a plan
@@ -1733,6 +1944,14 @@ function renderTrain() {
     else if (trainer.kmh && levelFromLog) { $('tLevel').value = trainer.kmh.toFixed(1); levelFromLog = false; }   // a test result replaces the guess
     planAdvice();
   }
+  const mine = $('workoutList'); mine.textContent = '';
+  if (!d.workouts.length) mine.append(el('div', { className: 'empty', textContent: 'No workouts yet. A workout is a warm-up, a few parts that repeat, and a cool-down.' }));
+  for (const w of d.workouts) {
+    const p = workoutProgram(w);
+    mine.append(el('div', { className: 'sess wk' }, el('div', { className: 'n', textContent: `${w.name} · ${Math.round(p.seconds / 60)} min` }),
+      el('div', { className: 's', textContent: workoutText(w) + ` · ${(p.metres / 1000).toFixed(1)} km` + (p.kcal != null ? ` · about ${Math.round(p.kcal)} kcal` : '') }),
+      el('div', { className: 'tools' }, el('button', { className: 'primary', textContent: 'Set up', onclick: () => guide.load(workoutProgram(w)) }), el('button', { textContent: 'Edit', onclick: () => openWorkout(w.id) }))));
+  }
   const list = $('testList'); list.textContent = '';
   if (!d.tests.length) list.append(el('div', { className: 'empty', textContent: 'No test yet.' }));
   for (const t of d.tests.slice(-5).reverse()) list.append(el('div', { className: 'sess' }, el('div', { className: 'st', textContent: dayMonth(new Date(t.at)) }), el('div', { className: 'n', textContent: `${t.metres.toLocaleString()} m · ${t.kmh.toFixed(1)} km/h` }),
@@ -1757,6 +1976,10 @@ $('planForm').onsubmit = e => {
   weeksTouched = false; trainer.createPlan(p);
 };
 $('btnTest').onclick = setUpTest;
+$('btnWorkoutNew').onclick = () => openWorkout(null);
+$('btnPartAdd').onclick = () => { const last = draft.parts[draft.parts.length - 1]; draft.parts.push({ label: '', kmh: last.kmh, len: last.len, unit: last.unit, incline: 0 }); renderParts(); workoutSummary(); };
+$('workoutForm').oninput = workoutSummary; $('workoutForm').onsubmit = saveWorkout;
+$('btnWorkoutCancel').onclick = () => $('workoutDlg').close(); $('btnWorkoutDelete').onclick = deleteWorkout;
 $('kcalForm').oninput = kcalAdvice;
 $('kcalForm').onsubmit = e => {
   e.preventDefault();
@@ -1766,8 +1989,9 @@ $('kcalForm').onsubmit = e => {
   trainer.data.kcal = { kcal: Number($('kKcal').value), min: Number($('kMin').value) }; trainer.save();
   guide.load(r.prog);
 };
-$('btnConnect').onclick = () => (app.link === 'disconnected' ? connect() : disconnect());
-$('btnStart').onclick = () => { if (guide.state === 'ready') guide.begin(); else cmdStart(); };   // with a session set up, Start starts that session
+$('btnConnect').onclick = () => { voice.unlock(); if (app.link === 'disconnected') connect(); else disconnect(); };   // a press is what lets the page make sound later
+$('btnStart').onclick = () => { voice.unlock(); if (guide.state === 'ready' || guide.state === 'hold') guide.begin(); else cmdStart(); };   // with a session set up, Start starts or continues that session
+$('btnKeepGoing').onclick = () => watch.keepGoing();
 $('btnPause').onclick = cmdPause; $('btnStop').onclick = cmdStop;
 $('btnUp').onclick = () => nudge(app.limits.step); $('btnDown').onclick = () => nudge(-app.limits.step);
 $('btnCsv').onclick = exportCsv; $('btnBackup').onclick = exportBackup;

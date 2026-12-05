@@ -29,9 +29,12 @@ app with a simulated pad and sample data.
   feet settings and a weekly goal in minutes.
 - **Walk** view: today, this week against the goal, the current streak, minutes
   per day and the latest walks.
-- **Train** view: a goal plan that works up to a distance in a time, a 12-minute
-  test of your level, and a calorie target; all of them run as guided sessions
-  in which the app sets the belt speed (see below).
+- **Train** view: a goal plan that works up to a distance in a time, workouts
+  you build yourself, a 12-minute test of your level, and a calorie target; all
+  of them run as guided sessions in which the app sets the belt speed (see
+  below).
+- The belt stops by itself when the pad counts no steps for a while, in case
+  you stepped off (see below).
 - **Dashboard** view: totals for 4 weeks, 12 weeks, 12 months or all time,
   compared with the period before; a trend chart for time, distance, kcal, steps
   or speed; when you walk by weekday and by time of day; your bests; all walks.
@@ -102,7 +105,33 @@ have. The app works out the speed that does it on your incline setting, with a
 when the calories are burned. If the target cannot be reached in that time, it
 says what can.
 
-Your level, test results and plan are synced and backed up with the log.
+**My workouts.** Build your own guided session: an optional warm-up, one or
+more parts that are done a number of times, and an optional cool-down. Each part
+has a name, a speed and a length in minutes or km. A part can also name an
+incline setting. The feet can only be changed with the belt stopped, so where a
+part names another setting than the one before it, the belt stops, the app
+tells you which setting to use, and the session goes on when you press
+**Continue session**. Each incline then gets its own walk in the log, which
+keeps the calories right.
+
+Your level, test results, plan and workouts are synced and backed up with the
+log.
+
+## Stepping off
+
+While the belt moves, the app watches the pad's step counter. When it stands
+still for 12 seconds (you can change that in **Settings**), the app warns with
+beeps and a message, and stops the belt 8 seconds later unless the steps come
+back or you press **I am still walking**. In the first 20 seconds after the
+belt starts there is no warning, so you have time to step on.
+
+This depends on the pad counting real footsteps. The app only starts watching
+once it has seen the pad's step count rise, and a pad that derives its steps
+from the belt speed will never trigger it. If the pad misses your steps and you
+press **I am still walking**, the next warning waits twice as long; after a
+second false alarm the watch is off for the rest of that walk. It can be
+switched off in **Settings**. Add `?demo` to the address and use *Step off the
+belt* to see it work.
 
 ## MyFitnessPal
 
