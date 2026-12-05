@@ -29,6 +29,21 @@ app with a simulated pad and sample data.
 Only one device can be connected to the pad at a time. On a phone the page has
 to stay open and on screen during the walk; it keeps the screen awake itself.
 
+## One log on all devices (optional sync)
+
+By default each browser keeps its own log. With sync turned on, the app keeps
+the log as `walks.json` in a private GitHub repository of yours and merges it on
+every device:
+
+1. Create a private repository, for example `walking-pad-log`.
+2. Create a fine-grained personal access token with access to only that
+   repository and the repository permission *Contents: Read and write*.
+3. In the app, choose **Set up sync** and enter `owner/repository` and the token.
+   Do this once per device.
+
+The token is stored only in that browser. The app refuses a public repository.
+Deleting a walk on one device removes it on the others at their next sync.
+
 ## Run it locally on Windows
 
 `Start walking pad.cmd` serves `docs/` on `http://localhost:8765/` (this

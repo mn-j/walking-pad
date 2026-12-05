@@ -100,6 +100,16 @@ td button { padding: 2px 8px; border-radius: 6px; color: var(--ink2); }
 .empty { color: var(--ink2); padding: 12px 0; }
 .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .tools button { font-size: 13px; padding: 6px 12px; }
+.sync { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--ink2); }
+.sync span { margin-right: auto; }
+.sync span[data-err="1"], .err { color: var(--ink); border-left: 3px solid var(--crit); padding-left: 8px; }
+.sync button { font-size: 13px; padding: 6px 12px; }
+dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--ink); padding: 20px; width: min(440px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog p { margin: 10px 0; font-size: 14px; }
+dialog label { display: grid; gap: 4px; margin: 12px 0; font-size: 13px; color: var(--ink2); }
+dialog input { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 9px 10px; width: 100%; }
+dialog a { color: inherit; }
 details { margin-top: 16px; font-size: 13px; color: var(--ink2); }
 details pre { max-height: 240px; overflow: auto; background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 11px; color: var(--ink); }
 #toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 10; width: max-content; max-width: calc(100vw - 32px); }
@@ -165,9 +175,29 @@ button { touch-action: manipulation; }
         <button id="btnRestore">Restore backup</button>
         <input type="file" id="fileRestore" accept=".json,application/json" hidden>
       </div>
+      <div class="sync" id="syncBar">
+        <span id="syncStatus">Sync is off: the log lives only in this browser.</span>
+        <button id="btnSyncNow" hidden>Sync now</button>
+        <button id="btnSyncSetup">Set up sync</button>
+      </div>
     </section>
   </main>
 </div>
+<dialog id="syncDlg">
+  <form id="syncForm">
+    <h2>Sync the log</h2>
+    <p>Keeps one log for all your devices as a file in a private GitHub repository. Each device needs the repository name and an access token once.</p>
+    <label>Repository<input id="syncRepo" placeholder="owner/walking-pad-log" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <label>Access token<input id="syncToken" type="password" autocomplete="off" spellcheck="false"></label>
+    <p class="hint">Make a fine-grained token on GitHub: repository access &ldquo;Only select repositories&rdquo; with just this repository, and repository permission &ldquo;Contents: Read and write&rdquo;. The token is stored only in this browser. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a></p>
+    <p class="err" id="syncErr" hidden></p>
+    <div class="tools">
+      <button type="submit" class="primary" id="btnSyncSave">Save and sync</button>
+      <button type="button" id="btnSyncCancel">Cancel</button>
+      <button type="button" id="btnSyncOff" hidden>Turn sync off</button>
+    </div>
+  </form>
+</dialog>
 <div id="toasts" aria-live="polite"></div>
 
 <script>
@@ -527,18 +557,26 @@ const rec = {
 };
 
 /* ---------- workout log storage (this browser, plus export / backup) ---------- */
-const STORE_KEY = 'treadmill.workouts.v1';
+const STORE_KEY = 'treadmill.workouts.v1', DELETED_KEY = 'treadmill.deleted.v1';
+const validWalk = w => w && typeof w.id === 'string' && !isNaN(Date.parse(w.start)) && w.durationS > 0 && w.distanceM >= 0;
+const byStart = (a, b) => a.start < b.start ? -1 : 1;
 const store = {
-  list: [],
+  list: [], deleted: {},   // deleted: walk id -> time it was deleted, so a delete also reaches the other devices
   load() {
     if (DEMO) { this.list = demoSeed(); return; }
     const raw = localStorage.getItem(STORE_KEY);
     try { this.list = raw ? JSON.parse(raw) : []; if (!Array.isArray(this.list)) throw new Error('not a list'); }
     catch (e) { localStorage.setItem(STORE_KEY + '.corrupt', raw); this.list = []; }
+    try { this.deleted = JSON.parse(localStorage.getItem(DELETED_KEY) || '{}') || {}; } catch (e) { this.deleted = {}; }
   },
-  save() { if (DEMO) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(this.list)); } catch (e) { toast('Could not save the log (browser storage full?) – make a backup.', 8000); } },
-  add(w) { this.list = this.list.filter(x => x.id !== w.id); this.list.push(w); this.list.sort((a, b) => a.start < b.start ? -1 : 1); this.save(); renderHistory(); },
-  remove(id) { this.list = this.list.filter(x => x.id !== id); this.save(); renderHistory(); }
+  save() {
+    if (DEMO) return;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(this.list)); localStorage.setItem(DELETED_KEY, JSON.stringify(this.deleted)); }
+    catch (e) { toast('Could not save the log (browser storage full?) – make a backup.', 8000); }
+  },
+  revive(w) { if (this.deleted[w.id]) { w.addedAt = new Date().toISOString(); delete this.deleted[w.id]; } },   // adding a walk again beats an older delete
+  add(w) { this.revive(w); this.list = this.list.filter(x => x.id !== w.id); this.list.push(w); this.list.sort(byStart); this.save(); renderHistory(); sync.schedule(); },
+  remove(id) { this.list = this.list.filter(x => x.id !== id); this.deleted[id] = new Date().toISOString(); this.save(); renderHistory(); sync.schedule(); }
 };
 function demoSeed() {
   let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
@@ -570,12 +608,135 @@ function exportBackup() { download(`walking-pad-backup-${dayKey(new Date())}.jso
 async function restoreBackup(file) {
   try {
     const data = JSON.parse(await file.text()), items = Array.isArray(data) ? data : data.workouts;
-    const ok = items.filter(w => w && typeof w.id === 'string' && !isNaN(Date.parse(w.start)) && w.durationS > 0 && w.distanceM >= 0);
+    const ok = items.filter(validWalk);
     const known = new Set(store.list.map(w => w.id)), fresh = ok.filter(w => !known.has(w.id));
-    store.list = store.list.concat(fresh).sort((a, b) => a.start < b.start ? -1 : 1);
-    store.save(); renderHistory();
+    fresh.forEach(w => store.revive(w));
+    store.list = store.list.concat(fresh).sort(byStart);
+    store.save(); renderHistory(); sync.schedule();
     toast(`Restored ${fresh.length} walk${fresh.length === 1 ? '' : 's'} (${ok.length - fresh.length} already in the log)`);
   } catch (e) { toast('That file is not a walking pad backup'); }
+}
+
+/* ---------- sync: one log for all your devices, kept as walks.json in a private GitHub repository ---------- */
+const SYNC_KEY = 'treadmill.sync.v1', SYNC_FILE = 'walks.json';
+function mergeLogs(a, b) {   // union of two logs; a delete wins unless the walk was added again later
+  const deleted = { ...b.deleted };
+  for (const id in a.deleted) if (!deleted[id] || a.deleted[id] > deleted[id]) deleted[id] = a.deleted[id];
+  const byId = new Map();
+  for (const w of [...b.workouts, ...a.workouts]) { const o = byId.get(w.id); if (!o || (w.addedAt || '') > (o.addedAt || '')) byId.set(w.id, w); }
+  const workouts = [...byId.values()].filter(w => !deleted[w.id] || (w.addedAt && w.addedAt > deleted[w.id])).sort(byStart);
+  for (const w of workouts) delete deleted[w.id];
+  return { workouts, deleted };
+}
+const logSig = l => l.workouts.map(w => w.id + (w.addedAt || '')).sort().join(',') + '|' + Object.keys(l.deleted).sort().map(id => id + l.deleted[id]).join(',');
+const syncProblem = status => status === 401 ? 'GitHub did not accept the access token (expired or revoked?)'
+  : status === 403 ? 'GitHub refused: the token may not write to this repository, or there were too many requests'
+  : status === 404 ? 'repository not found, or the token has no access to it'
+  : 'GitHub answered with error ' + status;
+const sync = {
+  cfg: null, busy: false, again: false, last: 0, error: '', timer: 0, api: 'https://api.github.com',
+  load() { if (DEMO) return; try { this.cfg = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) { this.cfg = null; } },
+  headers(cfg) { const h = { Accept: 'application/vnd.github+json' }; if (cfg.token) h.Authorization = 'Bearer ' + cfg.token; return h; },
+  async get(cfg, path) {
+    let r;
+    try { r = await fetch(`${this.api}/repos/${cfg.repo}${path}`, { headers: this.headers(cfg), cache: 'no-store' }); }
+    catch (e) { throw new Error('no connection to GitHub'); }
+    return r;
+  },
+  async check(cfg) {   // used when sync is set up
+    const r = await this.get(cfg, '');
+    if (!r.ok) throw new Error(syncProblem(r.status));
+    const j = await r.json();
+    if (j.private === false) throw new Error('that repository is public – everyone could read your walks. Use a private one');
+    if (j.permissions && j.permissions.push === false) throw new Error('this token can read the repository but not write to it (it needs Contents: Read and write)');
+  },
+  async pull(cfg, path = SYNC_FILE) {
+    const r = await this.get(cfg, '/contents/' + path);
+    if (r.status === 404) return { sha: null, data: {} };   // no log file yet
+    if (!r.ok) throw new Error(syncProblem(r.status));
+    const j = await r.json();
+    let b64 = j.content;
+    if (!b64 || j.encoding !== 'base64') {   // files over 1 MB come without content
+      const b = await this.get(cfg, '/git/blobs/' + j.sha);
+      if (!b.ok) throw new Error(syncProblem(b.status));
+      b64 = (await b.json()).content;
+    }
+    const text = new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+    return { sha: j.sha, data: text.trim() ? JSON.parse(text) : {} };
+  },
+  async push(cfg, data, sha) {
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    const body = { message: 'Sync walks', content: btoa(bin) };
+    if (sha) body.sha = sha;
+    let r;
+    try { r = await fetch(`${this.api}/repos/${cfg.repo}/contents/${SYNC_FILE}`, { method: 'PUT', headers: { ...this.headers(cfg), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+    catch (e) { throw new Error('no connection to GitHub'); }
+    if (r.status === 409 || r.status === 422) return false;   // another device wrote first
+    if (!r.ok) throw new Error(syncProblem(r.status));
+    return true;
+  },
+  schedule(ms = 1500) { if (DEMO || !this.cfg) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  async run() {
+    if (DEMO || !this.cfg) return;
+    if (this.busy) { this.again = true; return; }
+    this.busy = true; renderSync();
+    try {
+      for (let attempt = 0; ; attempt++) {
+        const remote = await this.pull(this.cfg);
+        const theirs = { workouts: Array.isArray(remote.data.workouts) ? remote.data.workouts.filter(validWalk) : [], deleted: remote.data.deleted || {} };
+        const mine = { workouts: store.list, deleted: store.deleted }, merged = mergeLogs(mine, theirs);
+        if (logSig(merged) !== logSig(mine)) { store.list = merged.workouts; store.deleted = merged.deleted; store.save(); renderHistory(); }
+        if (logSig(merged) === logSig(theirs)) break;
+        if (await this.push(this.cfg, { version: 1, updated: new Date().toISOString(), workouts: merged.workouts, deleted: merged.deleted }, remote.sha)) break;
+        if (attempt >= 3) throw new Error('the log kept changing on GitHub – try again');
+      }
+      this.last = Date.now(); this.error = '';
+    } catch (e) { this.error = e.message || String(e); }
+    this.busy = false; renderSync();
+    if (this.again) { this.again = false; this.run(); }
+  }
+};
+function renderSync() {
+  const on = !!sync.cfg, d = new Date(sync.last);
+  $('syncBar').hidden = DEMO;
+  $('syncStatus').textContent = !on ? 'Sync is off: the log lives only in this browser.'
+    : sync.busy ? 'Syncing…'
+    : sync.error ? `Sync problem: ${sync.error}.`
+    : sync.last ? `Synced with ${sync.cfg.repo} at ${pad2(d.getHours())}:${pad2(d.getMinutes())}.` : `Sync is on (${sync.cfg.repo}).`;
+  $('syncStatus').dataset.err = on && !sync.busy && sync.error ? '1' : '';
+  $('btnSyncNow').hidden = !on; $('btnSyncNow').disabled = sync.busy;
+  $('btnSyncSetup').textContent = on ? 'Sync settings' : 'Set up sync';
+}
+function openSyncDialog() {
+  const c = sync.cfg;
+  $('syncRepo').value = c ? c.repo : /\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/walking-pad-log' : '';
+  $('syncToken').value = ''; $('syncToken').required = !c;
+  $('syncToken').placeholder = c ? 'saved – leave empty to keep it' : 'github_pat_…';
+  $('syncErr').hidden = true; $('btnSyncOff').hidden = !c;
+  $('syncDlg').showModal();
+}
+async function saveSyncDialog(e) {
+  e.preventDefault();
+  const repo = $('syncRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
+  const token = $('syncToken').value.trim() || (sync.cfg && sync.cfg.token) || '';
+  const fail = msg => { $('syncErr').textContent = msg; $('syncErr').hidden = false; };
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return fail('Write the repository as owner/name.');
+  if (!token) return fail('Paste the access token.');
+  $('btnSyncSave').disabled = true; $('syncErr').hidden = true;
+  try {
+    await sync.check({ repo, token });
+    sync.cfg = { repo, token }; sync.error = ''; sync.last = 0;
+    localStorage.setItem(SYNC_KEY, JSON.stringify(sync.cfg));
+    $('syncDlg').close(); toast('Sync is on'); sync.run();
+  } catch (err) { fail(`Could not turn sync on: ${err.message}.`); }
+  $('btnSyncSave').disabled = false; renderSync();
+}
+function turnSyncOff() {
+  sync.cfg = null; sync.error = ''; sync.last = 0; clearTimeout(sync.timer);
+  localStorage.removeItem(SYNC_KEY);
+  $('syncDlg').close(); renderSync(); toast('Sync is off. The walks stay in this browser and on GitHub.');
 }
 
 /* ---------- keep the screen on: on a phone always while connected, on a computer only during a walk ---------- */
@@ -722,7 +883,13 @@ let resizeTimer = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderChart, 150); });
 setInterval(render, 1000);
 
-store.load(); rec.recover(); buildPresets(); render(); renderHistory();
+$('btnSyncSetup').onclick = openSyncDialog; $('btnSyncNow').onclick = () => sync.run();
+$('syncForm').onsubmit = saveSyncDialog; $('btnSyncCancel').onclick = () => $('syncDlg').close(); $('btnSyncOff').onclick = turnSyncOff;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - sync.last > 60000) sync.schedule(200); });
+window.addEventListener('online', () => sync.schedule(200));
+if (!DEMO && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the browser not to evict the log
+
+store.load(); sync.load(); rec.recover(); buildPresets(); render(); renderHistory(); renderSync(); sync.run();
 if (DEMO) { banner(demoBanner()); connect(); }
 else if (!navigator.bluetooth) {
   $('btnConnect').disabled = true;
