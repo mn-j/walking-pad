@@ -33,7 +33,8 @@ html, body { margin: 0; }
 body { background: var(--page); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .app { max-width: 1080px; margin: 0 auto; padding: 16px; }
 header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-h1 { font-size: 18px; font-weight: 600; margin: 0 auto 0 0; }
+h1 { font-size: 18px; font-weight: 600; margin: 0; }
+header .seg { margin-right: auto; }
 h2 { font-size: 15px; font-weight: 600; margin: 0; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); }
 .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--axis); }
@@ -72,22 +73,53 @@ select { font: inherit; color: var(--ink); background: var(--surface); border: 1
 .hint { font-size: 12px; color: var(--ink2); margin: 12px 0 0; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
 @media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
-.tile .l { font-size: 12px; color: var(--ink2); }
+.tiles.kpi { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 16px 12px; margin-bottom: 0; }
+.tile .l, .tile .d { font-size: 12px; color: var(--ink2); }
 .tile .v { font-size: 24px; font-weight: 600; }
 .tile .v small { font-size: 13px; font-weight: 400; color: var(--ink2); }
-.charthead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 12px; font-size: 13px; color: var(--ink2); background: none; }
+.seg button[aria-pressed="true"] { background: var(--wash); color: var(--ink); font-weight: 600; }
+.mini { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mini button { padding: 5px 12px; }
+.goal { margin: -8px 0 20px; font-size: 13px; color: var(--ink2); }
+.goal b { color: var(--ink); font-weight: 600; }
+.meter { height: 8px; border-radius: 4px; background: var(--hair); overflow: hidden; margin-top: 6px; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--series-1); }
+.charthead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .charthead span { font-size: 12px; color: var(--ink2); }
-#chart { position: relative; margin: 8px 0 20px; }
-#chart svg { display: block; }
-#chart .grid { stroke: var(--hair); stroke-width: 1; }
-#chart .axis { stroke: var(--axis); stroke-width: 1; }
-#chart .tick, #chart .xl { fill: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
-#chart .xl.today, #chart .val { fill: var(--ink); }
-#chart .val { font-size: 11px; font-weight: 600; }
-#chart .bar { fill: var(--series-1); }
-#chart .bar.hover { fill: var(--series-1-hover); }
-#chart .hit { fill: transparent; outline: none; }
-#chart .hit:focus-visible { stroke: var(--axis); stroke-width: 1; }
+.chart { position: relative; margin: 8px 0 20px; }
+.card > .chart:last-child { margin-bottom: 0; }
+.chart svg { display: block; }
+.chart .grid { stroke: var(--hair); stroke-width: 1; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; }
+.chart .tick, .chart .xl { fill: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .xl.mark, .chart .val { fill: var(--ink); }
+.chart .val { font-size: 11px; font-weight: 600; }
+.chart .bar { fill: var(--series-1); }
+.chart .bar.hover { fill: var(--series-1-hover); }
+.chart .line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+.chart .hit { fill: transparent; outline: none; }
+.chart .hit:focus-visible { stroke: var(--axis); stroke-width: 1; }
+.dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.cols2 > * { min-width: 0; }
+.filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .cols2 { grid-template-columns: minmax(0, 1fr); } }
+.records { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 12px; margin-top: 12px; }
+.records .v { font-size: 18px; font-weight: 600; }
+.records .l, .records .d { font-size: 12px; color: var(--ink2); }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; margin: 14px 0; }
+@media (max-width: 520px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+.facts .v { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.facts .l { font-size: 12px; color: var(--ink2); }
+.mfp { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
+.mfp .l { font-size: 12px; color: var(--ink2); }
+.mfp b { display: block; font-size: 18px; font-weight: 600; margin: 2px 0 4px; }
+.mfp .tools { margin-top: 8px; }
+a.btn { font-size: 13px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; }
+a.btn:hover { background: var(--wash); }
 .tip { position: absolute; pointer-events: none; transform: translate(-50%, -100%); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; box-shadow: 0 4px 16px rgba(0,0,0,.14); white-space: nowrap; font-size: 12px; color: var(--ink2); z-index: 2; }
 .tip strong { display: block; font-size: 14px; color: var(--ink); }
 .tablewrap { overflow-x: auto; }
@@ -96,7 +128,9 @@ th { text-align: right; font-weight: 400; color: var(--ink2); padding: 6px 8px; 
 td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
 td:last-child, th:last-child { padding-right: 0; width: 1%; }
-td button { padding: 2px 8px; border-radius: 6px; color: var(--ink2); }
+td button.link { color: var(--ink); text-decoration: none; font: inherit; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--wash); }
 .empty { color: var(--ink2); padding: 12px 0; }
 .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .tools button { font-size: 13px; padding: 6px 12px; }
@@ -108,15 +142,22 @@ dialog { border: 1px solid var(--border); border-radius: 16px; background: var(-
 dialog::backdrop { background: rgba(0,0,0,.45); }
 dialog p { margin: 10px 0; font-size: 14px; }
 dialog label { display: grid; gap: 4px; margin: 12px 0; font-size: 13px; color: var(--ink2); }
-dialog input { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 9px 10px; width: 100%; }
+dialog input, dialog select { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 9px 10px; width: 100%; }
+dialog label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+dialog label.check input { width: auto; }
 dialog a { color: inherit; }
+dialog.wide { width: min(600px, calc(100vw - 32px)); }
+.lbl { font-size: 13px; color: var(--ink2); margin-top: 12px; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.row3.two { grid-template-columns: 1fr 1fr; }
+.row3 label { margin: 4px 0 0; }
 details { margin-top: 16px; font-size: 13px; color: var(--ink2); }
 details pre { max-height: 240px; overflow: auto; background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 11px; color: var(--ink); }
 #toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 10; width: max-content; max-width: calc(100vw - 32px); }
 .toast { background: var(--ink); color: var(--surface); border-radius: 10px; padding: 10px 16px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
 [hidden] { display: none !important; }
 button { touch-action: manipulation; }
-@media (pointer: coarse) { .presets button { padding: 10px 0; } td button { padding: 6px 10px; } .hint.keys { display: none; } }
+@media (pointer: coarse) { .presets button { padding: 10px 0; } td { padding-top: 11px; padding-bottom: 11px; } .hint.keys { display: none; } }
 @media (pointer: fine) { .hint.touch { display: none; } }
 </style>
 </head>
@@ -124,11 +165,16 @@ button { touch-action: manipulation; }
 <div class="app">
   <header>
     <h1>Walking pad</h1>
+    <div class="seg" id="tabs" role="group" aria-label="View">
+      <button data-view="walk" aria-pressed="true">Walk</button><button data-view="dashboard" aria-pressed="false">Dashboard</button>
+    </div>
+    <span class="mini" id="mini" hidden><span id="miniText"></span><button id="btnMiniStop" class="danger">Stop</button></span>
     <span class="pill" id="pill" data-s="disconnected"><i></i><span id="pillText">Not connected</span></span>
+    <button id="btnProfile">Settings</button>
     <button id="btnConnect" class="primary">Connect</button>
   </header>
   <div class="banner" id="banner" hidden></div>
-  <main>
+  <main id="viewWalk">
     <section class="card" aria-label="Live control">
       <div class="state" id="stateText">Not connected</div>
       <div class="hero">
@@ -141,7 +187,7 @@ button { touch-action: manipulation; }
       <div class="stats">
         <div><div class="v" id="sTime">0:00</div><div class="l">Time</div></div>
         <div><div class="v" id="sDist">0.00</div><div class="l">km</div></div>
-        <div><div class="v" id="sKcal">0</div><div class="l">kcal</div></div>
+        <div><div class="v" id="sKcal">0</div><div class="l" id="sKcalLabel">kcal</div></div>
         <div><div class="v" id="sSteps">0</div><div class="l">Steps</div></div>
       </div>
       <div class="actions">
@@ -149,11 +195,10 @@ button { touch-action: manipulation; }
         <button id="btnPause" disabled>Pause</button>
         <button id="btnStop" class="danger" disabled>Stop</button>
       </div>
-      <label class="incline">Incline feet (saved with the walk)
-        <select id="incline">
-          <option value="0">Flat</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
-        </select>
+      <label class="incline">Incline setting of the feet (saved with the walk)
+        <select id="incline"></select>
       </label>
+      <p class="hint" id="kcalHint" hidden>These kcal are the pad's own guess. <button class="link" id="btnKcalHint">Enter your weight</button> for an estimate that counts your weight and the incline.</p>
       <p class="hint keys">Keys: &uarr; &darr; change speed (Shift for 0.5), Esc stops. Walks are logged automatically, also when you use the remote.</p>
       <p class="hint touch">Keep this screen open while you walk: a phone drops Bluetooth when it locks or switches apps. The screen stays on by itself while connected. Walks are logged automatically, also when you use the remote.</p>
       <details id="debug">
@@ -163,18 +208,13 @@ button { touch-action: manipulation; }
       </details>
     </section>
 
-    <section class="card" aria-label="Workout log">
+    <section class="card" aria-label="Today and this week">
       <div class="tiles" id="tiles"></div>
-      <div class="charthead"><h2>Distance per day</h2><span>km &middot; last 14 days</span></div>
-      <div id="chart"></div>
-      <h2>Walks</h2>
-      <div class="tablewrap" id="tablewrap"></div>
-      <div class="tools">
-        <button id="btnCsv">Export CSV</button>
-        <button id="btnBackup">Backup (JSON)</button>
-        <button id="btnRestore">Restore backup</button>
-        <input type="file" id="fileRestore" accept=".json,application/json" hidden>
-      </div>
+      <div class="goal" id="goal"></div>
+      <div class="charthead"><h2>Minutes per day</h2><span>last 14 days</span></div>
+      <div class="chart" id="chart"></div>
+      <div class="charthead"><h2>Latest walks</h2><button class="link" id="btnAllWalks">All walks and statistics</button></div>
+      <div class="tablewrap" id="latest"></div>
       <div class="sync" id="syncBar">
         <span id="syncStatus">Sync is off: the log lives only in this browser.</span>
         <button id="btnSyncNow" hidden>Sync now</button>
@@ -182,7 +222,75 @@ button { touch-action: manipulation; }
       </div>
     </section>
   </main>
+
+  <section class="dash" id="viewDash" aria-label="Dashboard" hidden>
+    <div class="filters"><div class="seg" id="periods" role="group" aria-label="Period"></div><span id="periodText"></span></div>
+    <div class="card"><div class="tiles kpi" id="kpis"></div></div>
+    <div class="card">
+      <div class="charthead"><h2 id="trendTitle">Trend</h2><div class="seg" id="metrics" role="group" aria-label="Show"></div></div>
+      <div class="chart" id="trend"></div>
+    </div>
+    <div class="cols2">
+      <div class="card"><div class="charthead"><h2>By weekday</h2><span>average minutes per day</span></div><div class="chart" id="byDay"></div></div>
+      <div class="card"><div class="charthead"><h2>By time of day</h2><span>minutes walked, by the hour a walk started</span></div><div class="chart" id="byHour"></div></div>
+    </div>
+    <div class="card"><div class="charthead"><h2>Bests</h2><span id="bestsText"></span></div><div class="records" id="records"></div></div>
+    <div class="card">
+      <div class="charthead"><h2>Walks</h2><span id="walkCount"></span></div>
+      <div class="tablewrap" id="tablewrap"></div>
+      <div class="tools">
+        <button id="btnCsv">Export CSV</button>
+        <button id="btnBackup">Backup (JSON)</button>
+        <button id="btnRestore">Restore backup</button>
+        <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </section>
 </div>
+<dialog id="profileDlg">
+  <form id="profileForm">
+    <h2>Your details</h2>
+    <p>Used to work out the calories of each walk. They stay in this browser, and in your private sync repository if sync is on.</p>
+    <label>Body weight (kg)<input id="pWeight" type="number" inputmode="decimal" min="30" max="250" step="0.1" required></label>
+    <div class="lbl">Incline of the pad's three feet settings (%)</div>
+    <div class="row3">
+      <label>Low<input id="pInc1" type="number" inputmode="decimal" min="0" max="20" step="0.5" required></label>
+      <label>Middle<input id="pInc2" type="number" inputmode="decimal" min="0" max="20" step="0.5" required></label>
+      <label>High<input id="pInc3" type="number" inputmode="decimal" min="0" max="20" step="0.5" required></label>
+    </div>
+    <label>Weekly goal (minutes of walking)<input id="pGoal" type="number" inputmode="numeric" min="10" max="3000" step="5" required></label>
+    <label class="check" id="pRecalcRow"><input type="checkbox" id="pRecalc">Also recalculate past walks with these values</label>
+    <p class="hint">Calories follow the ACSM walking equation: body weight, belt speed, incline and time. Age, height and sex are not part of it. &ldquo;Active&rdquo; kcal leave out what you would have burned at rest in the same time; that is the number to enter in MyFitnessPal.</p>
+    <p class="err" id="pErr" hidden></p>
+    <div class="tools">
+      <button type="submit" class="primary">Save</button>
+      <button type="button" id="btnProfileCancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="walkDlg" class="wide">
+  <div class="charthead"><h2 id="wTitle"></h2><button type="button" id="btnWalkClose">Close</button></div>
+  <div class="facts" id="wFacts"></div>
+  <div class="mfp">
+    <div class="l">For MyFitnessPal: Diary &rsaquo; Exercise &rsaquo; Cardio</div>
+    <b id="wMfpText"></b>
+    <label class="check"><input type="checkbox" id="wMfpDone">I added this walk to MyFitnessPal</label>
+    <div class="tools">
+      <button type="button" id="btnMfpCopy">Copy</button>
+      <a class="btn" href="https://www.myfitnesspal.com/exercise/diary" target="_blank" rel="noopener">Open MyFitnessPal</a>
+    </div>
+  </div>
+  <div class="lbl" id="wChartLbl">Speed during the walk (km/h)</div>
+  <div class="chart" id="wChart"></div>
+  <div class="lbl">Correct this walk (the calories follow)</div>
+  <div class="row3 two">
+    <label>Incline setting<select id="wIncline"></select></label>
+    <label>Body weight (kg)<input id="wWeight" type="number" inputmode="decimal" min="30" max="250" step="0.1"></label>
+  </div>
+  <div class="tools">
+    <button type="button" id="btnWalkDelete">Delete walk</button>
+  </div>
+</dialog>
 <dialog id="syncDlg">
   <form id="syncForm">
     <h2>Sync the log</h2>
@@ -478,6 +586,67 @@ async function connect() {
 }
 function disconnect() { if (app.transport) { app.userDisconnect = true; app.transport.disconnect(); } }
 
+/* ---------- your details: body weight for the calories, the incline of the feet settings, a weekly goal ---------- */
+const PROFILE_KEY = 'treadmill.profile.v1', INCLINE_KEY = 'treadmill.incline.v2', ASKED_KEY = 'treadmill.profile.asked', LEVELS = ['Low', 'Middle', 'High'];
+const profile = {
+  data: { weightKg: null, inclinePct: [0, 3, 6], goalMin: 150, updatedAt: '' },
+  valid(p) {
+    return !!p && typeof p === 'object' && Array.isArray(p.inclinePct) && p.inclinePct.length === 3 && p.inclinePct.every(v => typeof v === 'number' && v >= 0 && v <= 20)
+      && (p.weightKg == null || (p.weightKg >= 30 && p.weightKg <= 250));
+  },
+  adopt(p) {   // take over the details from storage, a backup or another device
+    if (!this.valid(p)) return false;
+    this.data = { weightKg: p.weightKg || null, inclinePct: p.inclinePct.slice(), goalMin: p.goalMin > 0 ? Math.round(p.goalMin) : 150, updatedAt: p.updatedAt || '' };
+    return true;
+  },
+  load() {
+    if (DEMO) { this.data.weightKg = 75; return; }
+    try { this.adopt(JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null')); } catch (e) { /* keep the defaults */ }
+  },
+  save() { if (!DEMO) localStorage.setItem(PROFILE_KEY, JSON.stringify(this.data)); },
+  get shared() { return this.data.updatedAt ? this.data : null; }   // what sync and backups carry: nothing until the details were saved once
+};
+const inclineLevel = () => Number($('incline').value) || 3;
+const inclineText = w => w.inclinePct == null ? '–' : `${LEVELS[w.incline - 1] || ''} ${w.inclinePct}%`.trim();
+function buildIncline() {
+  for (const sel of [$('incline'), $('wIncline')]) {
+    const cur = sel.value || (sel.id === 'incline' && !DEMO && localStorage.getItem(INCLINE_KEY)) || '3';   // the pad's highest setting is the default
+    sel.textContent = '';
+    profile.data.inclinePct.forEach((p, i) => sel.append(el('option', { value: String(i + 1), textContent: `${LEVELS[i]} · ${p}%` })));
+    sel.value = cur;
+  }
+}
+
+/* ---------- calories: ACSM metabolic equations (the oxygen cost of walking and running on a slope) ---------- */
+const KCAL_PER_ML_O2 = 0.005;                                         // 5 kcal per litre of oxygen
+const jogShare = kmh => Math.min(1, Math.max(0, (kmh - 6) / 2));     // 0 = walking, 1 = running, in between from 6 to 8 km/h
+function energy(distanceM, durationS, jog, kg, pct) {
+  // Walking costs 0.1 + 1.8 x grade ml of oxygen per kg for every metre, running 0.2 + 0.9 x grade; resting adds 3.5 ml per kg per minute.
+  const g = pct / 100, perM = (1 - jog) * (0.1 + 1.8 * g) + jog * (0.2 + 0.9 * g);
+  const active = perM * distanceM * kg * KCAL_PER_ML_O2;
+  return { active, total: active + 3.5 * (durationS / 60) * kg * KCAL_PER_ML_O2 };
+}
+function setEnergy(w, kg) {   // writes the calories of a walk for this body weight; true when something changed
+  if (!kg) return false;
+  const e = energy(w.distanceM, w.durationS, w.jog || 0, kg, w.inclinePct || 0), active = Math.round(e.active), total = Math.round(e.total);
+  if (w.weightKg === kg && w.kcalActive === active && w.kcalTotal === total) return false;
+  w.weightKg = kg; w.kcalActive = active; w.kcalTotal = total;
+  return true;
+}
+function fillWalk(w, redo) {   // adds incline and calories to a walk that lacks them; with redo, recalculates from the current details
+  const p = profile.data;
+  let changed = false;
+  if (w.inclinePct == null || redo) {
+    const level = w.incline >= 1 && w.incline <= 3 ? w.incline : 3;   // walks from before this setting existed: the pad stood on its highest setting
+    const pct = p.inclinePct[level - 1];
+    if (w.incline !== level || w.inclinePct !== pct) { w.incline = level; w.inclinePct = pct; changed = true; }
+  }
+  if (setEnergy(w, redo || w.weightKg == null ? p.weightKg : w.weightKg)) changed = true;
+  if (changed) w.editedAt = new Date().toISOString();
+  return changed;
+}
+const kcalOf = w => w.kcalActive != null ? w.kcalActive : w.kcal;   // active kcal once the weight is known, else the pad's own number
+
 /* ---------- workout recorder: driven by the pad's data, whoever controls it ---------- */
 const MIN_SAVE_S = 30, MIN_SAVE_M = 10, ZERO_END_S = 60, PAUSE_END_S = 900, ACTIVE_KEY = 'treadmill.active.v1';
 class Counter {   // device counter that survives the pad resetting it to zero
@@ -495,7 +664,7 @@ const rec = {
     if (joined && prov && L.elapsed != null && L.elapsed >= prov.durationS - 5) store.remove(prov.id);   // same walk, picked up again
     this.provisional = null;
     const startT = t - (joined && L.elapsed ? L.elapsed * 1000 : 0);
-    return { id: 'w' + Math.round(startT).toString(36), startT, lastT: t, lastMoveT: t, savedT: t, joined, gapS: 0, activeS: 0, calcM: 0, lastSpeed: 0, maxSpeed: 0, zeroSince: null, stop: false, samples: [],
+    return { id: 'w' + Math.round(startT).toString(36), startT, lastT: t, lastMoveT: t, savedT: t, joined, gapS: 0, activeS: 0, calcM: 0, jogM: 0, lastSpeed: 0, maxSpeed: 0, zeroSince: null, stop: false, samples: [],
       c: { distance: mk('distance'), kcal: mk('kcal'), steps: mk('steps'), elapsed: mk('elapsed') } };
   },
   onPacket(t) {
@@ -508,7 +677,7 @@ const rec = {
     const raw = (t - a.lastT) / 1000, dt = Math.min(Math.max(raw, 0), 5);
     if (raw > 5) a.gapS += raw - 5;
     a.lastT = t;
-    if (a.lastSpeed > 0) { a.activeS += dt; a.calcM += a.lastSpeed / 3.6 * dt; }
+    if (a.lastSpeed > 0) { const m = a.lastSpeed / 3.6 * dt; a.activeS += dt; a.calcM += m; a.jogM += m * jogShare(a.lastSpeed); }
     a.lastSpeed = s; if (s > a.maxSpeed) a.maxSpeed = s;
     const dropped = k => L[k] != null && a.c[k].last != null && L[k] < a.c[k].last;
     const reset = s === 0 && (dropped('elapsed') || dropped('distance'));
@@ -525,11 +694,15 @@ const rec = {
     const trust = a.joined || a.gapS > 10;
     return { durationS: Math.round(pick(a.c.elapsed.total, a.activeS, trust, 60)), distanceM: Math.round(pick(a.c.distance.total, a.calcM, trust, 200)), kcal: a.c.kcal.total, steps: a.c.steps.total };
   },
-  record(a) {
-    const n = this.numbers(a);
-    return { id: a.id, start: new Date(a.startT).toISOString(), end: new Date(a.lastMoveT).toISOString(), durationS: n.durationS, distanceM: n.distanceM,
+  jog(a) { return a.calcM > 0 ? +(a.jogM / a.calcM).toFixed(3) : 0; },   // share of the distance covered at running speed
+  record(a) {   // kcal is the pad's own number; kcalActive and kcalTotal are worked out from weight, speed and incline
+    const n = this.numbers(a), level = inclineLevel();
+    const w = { id: a.id, start: new Date(a.startT).toISOString(), end: new Date(a.lastMoveT).toISOString(), durationS: n.durationS, distanceM: n.distanceM,
       kcal: n.kcal == null ? null : Math.round(n.kcal), steps: n.steps == null ? null : Math.round(n.steps),
-      avgKmh: n.durationS ? +(n.distanceM / n.durationS * 3.6).toFixed(2) : 0, maxKmh: +a.maxSpeed.toFixed(1), incline: Number($('incline').value) || 0, samples: a.samples };
+      avgKmh: n.durationS ? +(n.distanceM / n.durationS * 3.6).toFixed(2) : 0, maxKmh: +a.maxSpeed.toFixed(1),
+      incline: level, inclinePct: profile.data.inclinePct[level - 1], jog: this.jog(a), samples: a.samples };
+    setEnergy(w, profile.data.weightKg);
+    return w;
   },
   checkpoint() { if (DEMO || !this.a) return; try { localStorage.setItem(ACTIVE_KEY, JSON.stringify({ ...this.record(this.a), updated: Date.now() })); } catch (e) { /* storage full */ } },
   finish(t, linkLost) {
@@ -540,7 +713,7 @@ const rec = {
     if (w.durationS >= MIN_SAVE_S && w.distanceM >= MIN_SAVE_M) {
       store.add(w);
       if (linkLost) this.provisional = { id: w.id, durationS: w.durationS };
-      toast(`Walk saved: ${fmtKm(w.distanceM)} km in ${fmtDur(w.durationS)}`);
+      toast(`Walk saved: ${fmtKm(w.distanceM)} km in ${fmtDur(w.durationS)}` + (w.kcalActive != null ? ` · ${w.kcalActive} kcal` : ''));
     } else toast('Walk shorter than 30 seconds – not saved');
   },
   recover() {   // a walk that was still running when the page was closed
@@ -563,31 +736,38 @@ const byStart = (a, b) => a.start < b.start ? -1 : 1;
 const store = {
   list: [], deleted: {},   // deleted: walk id -> time it was deleted, so a delete also reaches the other devices
   load() {
-    if (DEMO) { this.list = demoSeed(); return; }
+    if (DEMO) { this.list = demoSeed(); this.fill(); return; }
     const raw = localStorage.getItem(STORE_KEY);
     try { this.list = raw ? JSON.parse(raw) : []; if (!Array.isArray(this.list)) throw new Error('not a list'); }
     catch (e) { localStorage.setItem(STORE_KEY + '.corrupt', raw); this.list = []; }
     try { this.deleted = JSON.parse(localStorage.getItem(DELETED_KEY) || '{}') || {}; } catch (e) { this.deleted = {}; }
+    if (this.fill()) this.save();
   },
+  fill(redo) { let n = 0; for (const w of this.list) if (fillWalk(w, redo)) n++; return n; },   // number of walks that changed
+  snapshot() { return { workouts: this.list, deleted: this.deleted, profile: profile.shared }; },
+  touch(w) { w.editedAt = new Date().toISOString(); this.save(); renderHistory(); sync.schedule(); },   // after editing a walk
   save() {
     if (DEMO) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(this.list)); localStorage.setItem(DELETED_KEY, JSON.stringify(this.deleted)); }
     catch (e) { toast('Could not save the log (browser storage full?) – make a backup.', 8000); }
   },
   revive(w) { if (this.deleted[w.id]) { w.addedAt = new Date().toISOString(); delete this.deleted[w.id]; } },   // adding a walk again beats an older delete
-  add(w) { this.revive(w); this.list = this.list.filter(x => x.id !== w.id); this.list.push(w); this.list.sort(byStart); this.save(); renderHistory(); sync.schedule(); },
+  add(w) { this.revive(w); fillWalk(w); this.list = this.list.filter(x => x.id !== w.id); this.list.push(w); this.list.sort(byStart); this.save(); renderHistory(); sync.schedule(); },
   remove(id) { this.list = this.list.filter(x => x.id !== id); this.deleted[id] = new Date().toISOString(); this.save(); renderHistory(); sync.schedule(); }
 };
 function demoSeed() {
   let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
   const out = [], today = new Date(); today.setHours(0, 0, 0, 0);
-  for (let d = 13; d >= 1; d--) {
-    if (rnd() < 0.25) continue;
+  for (let d = 200; d >= 1; d--) {
+    if (rnd() < (d > 90 ? 0.55 : 0.3)) continue;
     const n = rnd() < 0.3 ? 2 : 1;
     for (let i = 0; i < n; i++) {
-      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - d, 9 + i * 5, Math.floor(rnd() * 60));
-      const durationS = Math.round((20 + rnd() * 50) * 60), avg = 2.8 + rnd() * 1.6, distanceM = Math.round(durationS * avg / 3.6);
-      out.push({ id: `demo${d}${i}`, start: start.toISOString(), end: new Date(+start + durationS * 1000).toISOString(), durationS, distanceM, kcal: Math.round(distanceM * 0.055), steps: Math.round(distanceM / 0.68), avgKmh: +avg.toFixed(2), maxKmh: +(avg + 0.6).toFixed(1), incline: 0, samples: [] });
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - d, (rnd() < 0.6 ? 9 : 13) + i * 5, Math.floor(rnd() * 60));
+      const durationS = Math.round((20 + rnd() * 50) * 60), avg = 2.8 + rnd() * 1.6, distanceM = Math.round(durationS * avg / 3.6), level = rnd() < 0.75 ? 3 : 2;
+      const at = (share, v) => [Math.round(durationS * share), +v.toFixed(1)];
+      out.push({ id: `demo${d}${i}`, start: start.toISOString(), end: new Date(+start + durationS * 1000).toISOString(), durationS, distanceM, kcal: Math.round(distanceM * 0.055), steps: Math.round(distanceM / 0.68),
+        avgKmh: +avg.toFixed(2), maxKmh: +(avg + 0.6).toFixed(1), incline: level, inclinePct: profile.data.inclinePct[level - 1],
+        samples: [[0, 1], at(0.02, avg - 0.6), at(0.2, avg), at(0.55, avg + 0.6), at(0.8, avg - 0.2), at(0.99, avg - 0.2), [durationS, 0]] });
     }
   }
   return out;
@@ -597,14 +777,16 @@ function download(name, text, type) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function exportCsv() {
-  const rows = [['date', 'start', 'end', 'duration_min', 'distance_km', 'avg_kmh', 'max_kmh', 'kcal', 'steps', 'incline_level']];
+  const rows = [['date', 'start', 'end', 'duration_min', 'distance_km', 'avg_kmh', 'max_kmh', 'steps', 'incline_setting', 'incline_pct', 'weight_kg', 'kcal_active', 'kcal_total', 'kcal_pad', 'in_myfitnesspal']];
+  const v = x => x == null ? '' : x;
   for (const w of store.list) {
     const s = new Date(w.start), e = new Date(w.end);
-    rows.push([dayKey(s), `${pad2(s.getHours())}:${pad2(s.getMinutes())}`, `${pad2(e.getHours())}:${pad2(e.getMinutes())}`, (w.durationS / 60).toFixed(1), fmtKm(w.distanceM), w.avgKmh, w.maxKmh, w.kcal == null ? '' : w.kcal, w.steps == null ? '' : w.steps, w.incline || 0]);
+    rows.push([dayKey(s), `${pad2(s.getHours())}:${pad2(s.getMinutes())}`, `${pad2(e.getHours())}:${pad2(e.getMinutes())}`, (w.durationS / 60).toFixed(1), fmtKm(w.distanceM), w.avgKmh, w.maxKmh, v(w.steps),
+      v(w.incline), v(w.inclinePct), v(w.weightKg), v(w.kcalActive), v(w.kcalTotal), v(w.kcal), w.mfp ? 'yes' : 'no']);
   }
   download(`walking-pad-log-${dayKey(new Date())}.csv`, rows.map(r => r.join(',')).join('\r\n'), 'text/csv');
 }
-function exportBackup() { download(`walking-pad-backup-${dayKey(new Date())}.json`, JSON.stringify({ version: 1, exported: new Date().toISOString(), workouts: store.list }, null, 1), 'application/json'); }
+function exportBackup() { download(`walking-pad-backup-${dayKey(new Date())}.json`, JSON.stringify({ version: 2, exported: new Date().toISOString(), profile: profile.shared, workouts: store.list }, null, 1), 'application/json'); }
 async function restoreBackup(file) {
   try {
     const data = JSON.parse(await file.text()), items = Array.isArray(data) ? data : data.workouts;
@@ -612,23 +794,26 @@ async function restoreBackup(file) {
     const known = new Set(store.list.map(w => w.id)), fresh = ok.filter(w => !known.has(w.id));
     fresh.forEach(w => store.revive(w));
     store.list = store.list.concat(fresh).sort(byStart);
-    store.save(); renderHistory(); sync.schedule();
+    if (!profile.data.updatedAt && profile.adopt(data.profile)) { profile.save(); buildIncline(); }   // your details too, if this browser has none yet
+    store.fill(); store.save(); renderHistory(); render(); sync.schedule();
     toast(`Restored ${fresh.length} walk${fresh.length === 1 ? '' : 's'} (${ok.length - fresh.length} already in the log)`);
   } catch (e) { toast('That file is not a walking pad backup'); }
 }
 
 /* ---------- sync: one log for all your devices, kept as walks.json in a private GitHub repository ---------- */
 const SYNC_KEY = 'treadmill.sync.v1', SYNC_FILE = 'walks.json';
-function mergeLogs(a, b) {   // union of two logs; a delete wins unless the walk was added again later
+const stamp = w => (w.editedAt || '') > (w.addedAt || '') ? w.editedAt : (w.addedAt || '');   // when a walk was last edited or added again
+function mergeLogs(a, b) {   // union of two logs; the latest edit of a walk wins; a delete wins unless the walk was added again later
   const deleted = { ...b.deleted };
   for (const id in a.deleted) if (!deleted[id] || a.deleted[id] > deleted[id]) deleted[id] = a.deleted[id];
   const byId = new Map();
-  for (const w of [...b.workouts, ...a.workouts]) { const o = byId.get(w.id); if (!o || (w.addedAt || '') > (o.addedAt || '')) byId.set(w.id, w); }
+  for (const w of [...b.workouts, ...a.workouts]) { const o = byId.get(w.id); if (!o || stamp(w) > stamp(o)) byId.set(w.id, w); }
   const workouts = [...byId.values()].filter(w => !deleted[w.id] || (w.addedAt && w.addedAt > deleted[w.id])).sort(byStart);
   for (const w of workouts) delete deleted[w.id];
-  return { workouts, deleted };
+  const pa = a.profile, pb = b.profile;   // your details: the copy that was saved last
+  return { workouts, deleted, profile: (!pa ? pb : !pb ? pa : pa.updatedAt >= pb.updatedAt ? pa : pb) || null };
 }
-const logSig = l => l.workouts.map(w => w.id + (w.addedAt || '')).sort().join(',') + '|' + Object.keys(l.deleted).sort().map(id => id + l.deleted[id]).join(',');
+const logSig = l => l.workouts.map(w => w.id + (w.addedAt || '') + (w.editedAt || '')).sort().join(',') + '|' + Object.keys(l.deleted).sort().map(id => id + l.deleted[id]).join(',') + '|' + ((l.profile && l.profile.updatedAt) || '');
 const syncProblem = status => status === 401 ? 'GitHub did not accept the access token (expired or revoked?)'
   : status === 403 ? 'GitHub refused: the token may not write to this repository, or there were too many requests'
   : status === 404 ? 'repository not found, or the token has no access to it'
@@ -685,11 +870,18 @@ const sync = {
     try {
       for (let attempt = 0; ; attempt++) {
         const remote = await this.pull(this.cfg);
-        const theirs = { workouts: Array.isArray(remote.data.workouts) ? remote.data.workouts.filter(validWalk) : [], deleted: remote.data.deleted || {} };
-        const mine = { workouts: store.list, deleted: store.deleted }, merged = mergeLogs(mine, theirs);
-        if (logSig(merged) !== logSig(mine)) { store.list = merged.workouts; store.deleted = merged.deleted; store.save(); renderHistory(); }
-        if (logSig(merged) === logSig(theirs)) break;
-        if (await this.push(this.cfg, { version: 1, updated: new Date().toISOString(), workouts: merged.workouts, deleted: merged.deleted }, remote.sha)) break;
+        const theirs = { workouts: Array.isArray(remote.data.workouts) ? remote.data.workouts.filter(validWalk) : [], deleted: remote.data.deleted || {}, profile: profile.valid(remote.data.profile) && remote.data.profile.updatedAt ? remote.data.profile : null };
+        const mine = store.snapshot(), merged = mergeLogs(mine, theirs), theirSig = logSig(theirs);
+        let changed = logSig(merged) !== logSig(mine);
+        if (changed) {
+          store.list = merged.workouts; store.deleted = merged.deleted;
+          if (merged.profile && merged.profile !== mine.profile && profile.adopt(merged.profile)) { profile.save(); buildIncline(); }
+        }
+        if (store.fill()) changed = true;   // walks from before calories were stored, or from a device without your details
+        if (changed) { store.save(); renderHistory(); render(); }
+        const now = store.snapshot();
+        if (logSig(now) === theirSig) break;
+        if (await this.push(this.cfg, { version: 2, updated: new Date().toISOString(), profile: now.profile, workouts: now.workouts, deleted: now.deleted }, remote.sha)) break;
         if (attempt >= 3) throw new Error('the log kept changing on GitHub – try again');
       }
       this.last = Date.now(); this.error = '';
@@ -778,7 +970,13 @@ function render() {
   $('target').textContent = showTarget ? `going to ${app.target.toFixed(1)} km/h` : connected ? `${app.limits.min.toFixed(1)}–${app.limits.max.toFixed(1)} km/h` : ' ';
   $('sTime').textContent = fmtDur(n.durationS);
   $('sDist').textContent = fmtKm(n.distanceM);
-  $('sKcal').textContent = n.kcal == null ? '–' : Math.round(n.kcal);
+  const kg = profile.data.weightKg;   // with a body weight: active kcal from distance, speed and incline; without: the pad's own number
+  const kcal = kg ? energy(n.distanceM, n.durationS, a ? rec.jog(a) : 0, kg, profile.data.inclinePct[inclineLevel() - 1]).active : n.kcal;
+  $('sKcal').textContent = kcal == null ? '–' : Math.round(kcal);
+  $('sKcalLabel').textContent = kg ? 'Active kcal' : 'kcal';
+  $('kcalHint').hidden = !!kg;
+  $('mini').hidden = !(ui.view === 'dashboard' && connected && st !== 'idle');
+  $('miniText').textContent = `${STATE_TEXT[st]} · ${(L.speed || 0).toFixed(1)} km/h · ${fmtDur(n.durationS)}`;
   $('sSteps').textContent = n.steps == null ? '–' : Math.round(n.steps);
   const cur = app.target != null ? app.target : L.speed || 0;
   $('btnDown').disabled = st !== 'running' || cur <= app.limits.min;
@@ -792,72 +990,282 @@ function render() {
 }
 
 const S = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
-function dayBuckets(n) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = [], idx = {};
-  for (let i = n - 1; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i); idx[dayKey(d)] = days.length; days.push({ date: d, m: 0, s: 0, n: 0, today: i === 0 }); }
-  for (const w of store.list) { const i = idx[dayKey(new Date(w.start))]; if (i !== undefined) { days[i].m += w.distanceM; days[i].s += w.durationS; days[i].n++; } }
-  return days;
+/* ---------- charts ---------- */
+function niceScale(max) {   // an axis of at most four round steps that covers max
+  const pow = 10 ** Math.floor(Math.log10(max / 4));
+  for (const f of [1, 2, 5, 10]) { const step = f * pow; if (max / step <= 4 + 1e-9) return { step, ticks: Math.max(1, Math.ceil(max / step - 1e-9)) }; }
 }
-function niceScale(max) {
-  for (const step of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]) if (max / step <= 4) return { step, ticks: Math.max(1, Math.ceil(max / step - 1e-9)) };
-  return { step: 100, ticks: Math.ceil(max / 100) };
-}
-function renderChart() {
-  const box = $('chart'); box.textContent = '';
-  const days = dayBuckets(14), W = Math.max(260, box.clientWidth), H = 190, m = { l: 30, r: 4, t: 20, b: 34 };
-  const pw = W - m.l - m.r, ph = H - m.t - m.b, band = pw / days.length, bw = Math.min(24, band - 2);
-  const maxM = Math.max(...days.map(d => d.m)), { step, ticks } = niceScale(maxM / 1000 || 1), top = step * ticks;
-  const y = km => m.t + ph - km / top * ph;
-  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Distance walked per day over the last 14 days' });
-  for (let i = 1; i <= ticks; i++) svg.append(S('line', { x1: m.l, x2: W - m.r, y1: y(i * step), y2: y(i * step), class: 'grid' }));
-  for (let i = 0; i <= ticks; i++) { const t = S('text', { x: m.l - 6, y: y(i * step) + 4, 'text-anchor': 'end', class: 'tick' }); t.textContent = step < 1 ? (i * step).toFixed(1) : String(i * step); svg.append(t); }
+const tickText = (v, step) => step < 0.1 ? v.toFixed(2) : step < 1 ? v.toFixed(1) : v >= 10000 ? Math.round(v / 100) / 10 + 'k' : String(Math.round(v));
+function chartTip(box) {
   const tip = el('div', { className: 'tip', hidden: true }, el('strong'), el('span'));
-  const maxIdx = maxM > 0 ? days.findIndex(d => d.m === maxM) : -1, every = band >= 24 ? 1 : 2;
-  days.forEach((d, i) => {
-    const cx = m.l + band * (i + 0.5), x = cx - bw / 2, km = d.m / 1000, yt = y(km), h = m.t + ph - yt, r = Math.min(4, h);
+  tip.show = (title, detail, cx, top, W) => { tip.firstChild.textContent = title; tip.lastChild.textContent = detail; tip.hidden = false; const half = tip.offsetWidth / 2; tip.style.left = Math.min(W - half, Math.max(half, cx)) + 'px'; tip.style.top = Math.max(44, top) + 'px'; };
+  return tip;
+}
+// One bar per item: { v, x: [line 1, line 2] or null, title, detail, mark }. The highest bar and marked bars get their value written on top.
+function barChart(box, items, o) {
+  box.textContent = '';
+  const max = Math.max(0, ...items.map(d => d.v)), { step, ticks } = niceScale(max || 1), top = step * ticks;
+  const two = items.some(d => d.x && d.x[1] != null);
+  const W = Math.max(240, box.clientWidth), H = o.height || 190, m = { l: 12 + 6 * tickText(top, step).length, r: 4, t: 20, b: two ? 34 : 21 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, band = pw / items.length, bw = Math.max(1, Math.min(24, band - 2)), base = m.t + ph;
+  const y = v => base - v / top * ph;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': o.label });
+  for (let i = 1; i <= ticks; i++) svg.append(S('line', { x1: m.l, x2: W - m.r, y1: y(i * step), y2: y(i * step), class: 'grid' }));
+  for (let i = 0; i <= ticks; i++) { const t = S('text', { x: m.l - 6, y: y(i * step) + 4, 'text-anchor': 'end', class: 'tick' }); t.textContent = tickText(i * step, step); svg.append(t); }
+  const tip = chartTip(box), hits = [];
+  const maxIdx = max > 0 ? items.findIndex(d => d.v === max) : -1, every = o.thin === false ? 1 : Math.max(1, Math.ceil(24 / band));
+  items.forEach((d, i) => {
+    const cx = m.l + band * (i + 0.5), x = cx - bw / 2, yt = y(d.v), h = base - yt, r = Math.min(4, h, bw / 2);
     let bar = null;
-    if (h > 0.5) { bar = S('path', { class: 'bar', d: `M${x},${m.t + ph}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + bw - r}Q${x + bw},${yt} ${x + bw},${yt + r}V${m.t + ph}Z` }); svg.append(bar); }
-    if (d.m > 0 && (i === maxIdx || d.today)) { const v = S('text', { x: cx, y: yt - 5, 'text-anchor': 'middle', class: 'val' }); v.textContent = km.toFixed(km < 1 ? 2 : 1); svg.append(v); }
-    if ((days.length - 1 - i) % every === 0) {
-      const wd = S('text', { x: cx, y: H - 19, 'text-anchor': 'middle', class: 'xl' + (d.today ? ' today' : '') }); wd.textContent = d.date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
-      const dn = S('text', { x: cx, y: H - 6, 'text-anchor': 'middle', class: 'xl' + (d.today ? ' today' : '') }); dn.textContent = d.date.getDate();
-      svg.append(wd, dn);
-    }
-    const label = d.date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-    const detail = d.n ? `${label} · ${fmtMin(d.s)} · ${d.n} walk${d.n === 1 ? '' : 's'}` : `${label} · no walks`;
-    const hit = S('rect', { class: 'hit', x: cx - band / 2, y: m.t - 10, width: band, height: ph + 10 + m.b, tabindex: 0, 'aria-label': `${km.toFixed(2)} km, ${detail}` });
-    const show = () => { tip.firstChild.textContent = `${km.toFixed(2)} km`; tip.lastChild.textContent = detail; tip.hidden = false; const half = tip.offsetWidth / 2; tip.style.left = Math.min(W - half, Math.max(half, cx)) + 'px'; tip.style.top = Math.max(44, yt - 8) + 'px'; if (bar) bar.classList.add('hover'); };
+    if (h > 0.5) { bar = S('path', { class: 'bar', d: `M${x},${base}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + bw - r}Q${x + bw},${yt} ${x + bw},${yt + r}V${base}Z` }); svg.append(bar); }
+    if (d.v > 0 && (i === maxIdx || d.mark)) { const v = S('text', { x: Math.min(W - 14, cx), y: yt - 5, 'text-anchor': 'middle', class: 'val' }); v.textContent = o.val(d.v); svg.append(v); }
+    if (d.x && (items.length - 1 - i) % every === 0) d.x.forEach((line, k) => {
+      if (line == null || line === '') return;
+      const t = S('text', { x: cx, y: base + 15 + k * 13, 'text-anchor': 'middle', class: 'xl' + (d.mark ? ' mark' : '') }); t.textContent = line; svg.append(t);
+    });
+    const hit = S('rect', { class: 'hit', x: cx - band / 2, y: m.t - 10, width: band, height: ph + 10 + m.b, tabindex: 0, 'aria-label': `${d.title}, ${d.detail}` });
+    const show = () => { tip.show(d.title, d.detail, cx, yt - 8, W); if (bar) bar.classList.add('hover'); };
     const hide = () => { tip.hidden = true; if (bar) bar.classList.remove('hover'); };
     hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide); hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
-    svg.append(hit);
+    hits.push(hit);
   });
-  svg.insertBefore(S('line', { x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph, class: 'axis' }), svg.querySelector('.hit'));
+  svg.append(S('line', { x1: m.l, x2: W - m.r, y1: base, y2: base, class: 'axis' }), ...hits);
   box.append(svg, tip);
 }
-function renderHistory() {
-  const now = new Date(), monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
-  const week = store.list.filter(w => new Date(w.start) >= monday), sum = (l, k) => l.reduce((t, w) => t + (w[k] || 0), 0);
-  const tiles = $('tiles'); tiles.textContent = '';
-  const tile = (label, value, unit) => tiles.append(el('div', { className: 'tile' }, el('div', { className: 'l', textContent: label }), el('div', { className: 'v' }, value, unit ? el('small', { textContent: ' ' + unit }) : '')));
-  tile('This week', (sum(week, 'distanceM') / 1000).toFixed(1), 'km');
-  tile('Time this week', fmtMin(sum(week, 'durationS')));
-  tile('Walks this week', String(week.length));
-  tile('All time', (sum(store.list, 'distanceM') / 1000).toFixed(1), 'km');
-  renderChart();
-  const wrap = $('tablewrap'); wrap.textContent = '';
-  if (!store.list.length) { wrap.append(el('div', { className: 'empty', textContent: 'No walks yet. Connect the pad and start walking – the log fills itself, also when you use the remote.' })); return; }
-  const table = el('table'), head = el('tr');
-  for (const h of ['Date', 'Start', 'Time', 'km', 'Avg km/h', 'kcal', 'Steps', 'Incline', '']) head.append(el('th', { textContent: h }));
-  table.append(el('thead', {}, head));
-  const body = el('tbody');
-  for (const w of store.list.slice().reverse()) {
-    const s = new Date(w.start), date = s.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-    const del = el('button', { textContent: 'Delete', title: 'Delete this walk', onclick: () => { if (confirm(`Delete the walk of ${date} (${fmtKm(w.distanceM)} km)?`)) store.remove(w.id); } });
-    const cells = [date, `${pad2(s.getHours())}:${pad2(s.getMinutes())}`, fmtDur(w.durationS), fmtKm(w.distanceM), Number(w.avgKmh).toFixed(1), w.kcal == null ? '–' : w.kcal, w.steps == null ? '–' : w.steps, w.incline ? `Level ${w.incline}` : 'Flat'];
-    const tr = el('tr'); for (const c of cells) tr.append(el('td', { textContent: c })); tr.append(el('td', {}, del)); body.append(tr);
+function speedChart(box, w) {   // the speed during one walk, from the samples saved with it
+  box.textContent = '';
+  const pts = (w.samples || []).filter(p => Array.isArray(p) && p.length >= 2);
+  box.hidden = pts.length < 3;
+  if (box.hidden) return;
+  const W = Math.max(240, box.clientWidth), H = 150, m = { l: 24, r: 8, t: 12, b: 22 }, base = H - m.b;
+  const tMax = Math.max(pts[pts.length - 1][0], 60), { step, ticks } = niceScale(Math.max(...pts.map(p => p[1]), 1)), top = step * ticks;
+  const x = t => m.l + t / tMax * (W - m.l - m.r), y = v => base - v / top * (base - m.t);
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `Speed during the walk: average ${Number(w.avgKmh).toFixed(1)} km/h, highest ${Number(w.maxKmh).toFixed(1)} km/h` });
+  for (let i = 1; i <= ticks; i++) svg.append(S('line', { x1: m.l, x2: W - m.r, y1: y(i * step), y2: y(i * step), class: 'grid' }));
+  for (let i = 0; i <= ticks; i++) { const t = S('text', { x: m.l - 6, y: y(i * step) + 4, 'text-anchor': 'end', class: 'tick' }); t.textContent = tickText(i * step, step); svg.append(t); }
+  const minStep = [1, 2, 5, 10, 15, 20, 30, 60].find(s => tMax / 60 / s <= 5) || 120;
+  for (let t = 0; t <= tMax / 60; t += minStep) {
+    const far = x(t * 60) > W - 26, e = S('text', { x: far ? W - m.r : x(t * 60), y: H - 6, 'text-anchor': far ? 'end' : 'middle', class: 'xl' });
+    e.textContent = t ? `${t} min` : '0'; svg.append(e);
   }
-  table.append(body); wrap.append(table);
+  svg.append(S('line', { x1: m.l, x2: W - m.r, y1: base, y2: base, class: 'axis' }));
+  svg.append(S('path', { class: 'line', d: 'M' + pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L') }));
+  const dot = S('circle', { r: 4, class: 'dot', visibility: 'hidden' }), tip = chartTip(box);
+  const hit = S('rect', { class: 'hit', x: m.l, y: 0, width: W - m.l - m.r, height: H });
+  hit.addEventListener('pointermove', e => {
+    const px = e.clientX - svg.getBoundingClientRect().left, p = pts.reduce((b, q) => Math.abs(x(q[0]) - px) < Math.abs(x(b[0]) - px) ? q : b);
+    dot.setAttribute('cx', x(p[0])); dot.setAttribute('cy', y(p[1])); dot.setAttribute('visibility', 'visible');
+    tip.show(`${p[1].toFixed(1)} km/h`, `after ${fmtDur(p[0])}`, x(p[0]), y(p[1]) - 10, W);
+  });
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; dot.setAttribute('visibility', 'hidden'); });
+  svg.append(dot, hit);
+  box.append(svg, tip);
+}
+
+/* ---------- numbers behind the overview and the dashboard ---------- */
+const DAY_MS = 86400000;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7));
+const between = (from, to) => store.list.filter(w => { const t = new Date(w.start); return t >= from && t < to; });
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const dayMonth = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const walkDate = w => { const d = new Date(w.start); return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
+const clockTime = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function totals(list) {
+  const t = { n: list.length, s: 0, m: 0, kcal: 0, steps: 0, days: new Set() };
+  for (const w of list) { t.s += w.durationS; t.m += w.distanceM; t.kcal += kcalOf(w) || 0; t.steps += w.steps || 0; t.days.add(dayKey(new Date(w.start))); }
+  t.kmh = t.s ? t.m / t.s * 3.6 : 0;
+  return t;
+}
+function streaks(list) {   // runs of days in a row with a walk; the current one still counts if you walked yesterday
+  const days = [...new Set(list.map(w => dayKey(new Date(w.start))))].sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of days) { const d = new Date(k + 'T00:00'); run = prev && Math.round((d - prev) / DAY_MS) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  return { best, current: prev && Math.round((startOfDay(new Date()) - prev) / DAY_MS) <= 1 ? run : 0 };
+}
+const METRICS = {
+  time: { label: 'Time', title: 'Minutes', of: t => t.s / 60, val: v => String(Math.round(v)), text: v => fmtMin(v * 60) },
+  km: { label: 'Distance', title: 'Kilometres', of: t => t.m / 1000, val: v => v.toFixed(v < 10 ? 1 : 0), text: v => `${v.toFixed(2)} km` },
+  kcal: { label: 'kcal', title: 'kcal', of: t => t.kcal, val: v => String(Math.round(v)), text: v => `${Math.round(v)} kcal` },
+  steps: { label: 'Steps', title: 'Steps', of: t => t.steps, val: v => v >= 10000 ? Math.round(v / 100) / 10 + 'k' : String(Math.round(v)), text: v => `${Math.round(v).toLocaleString()} steps` },
+  kmh: { label: 'Speed', title: 'Average km/h', of: t => t.kmh, val: v => v.toFixed(1), text: v => `${v.toFixed(1)} km/h` }
+};
+const PERIODS = [['4w', '4 weeks'], ['12w', '12 weeks'], ['1y', '12 months'], ['all', 'All time']];
+function periodOf(key) {   // the bars of the trend chart, the dates the period covers, and where the period before it starts
+  const today = startOfDay(new Date()), b = [];
+  if (key === '4w') {
+    for (let i = 27; i >= 0; i--) { const d = addDays(today, -i); b.push({ from: d, to: addDays(d, 1), x: [d.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2), String(d.getDate())], name: d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }), mark: i === 0 }); }
+    return { unit: 'day', buckets: b, from: b[0].from, to: addDays(today, 1), prevFrom: addDays(today, -55) };
+  }
+  if (key === '12w') {
+    const mon = mondayOf(today);
+    for (let i = 11; i >= 0; i--) { const d = addDays(mon, -7 * i); b.push({ from: d, to: addDays(d, 7), x: [String(d.getDate()), d.toLocaleDateString(undefined, { month: 'short' })], name: `Week of ${dayMonth(d)}`, mark: i === 0 }); }
+    return { unit: 'week', buckets: b, from: b[0].from, to: addDays(mon, 7), prevFrom: addDays(b[0].from, -84) };
+  }
+  const first = store.list.length ? new Date(store.list[0].start) : today;
+  const n = key === '1y' ? 12 : Math.max(6, (today.getFullYear() - first.getFullYear()) * 12 + today.getMonth() - first.getMonth() + 1);
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+    b.push({ from: d, to: new Date(d.getFullYear(), d.getMonth() + 1, 1), x: [d.toLocaleDateString(undefined, { month: 'short' }), d.getMonth() === 0 || i === n - 1 ? String(d.getFullYear()) : ''], name: d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), mark: i === 0 });
+  }
+  return { unit: 'month', buckets: b, from: key === 'all' ? new Date(0) : b[0].from, to: b[n - 1].to, prevFrom: key === 'all' ? null : new Date(b[0].from.getFullYear() - 1, b[0].from.getMonth(), 1) };
+}
+
+/* ---------- the overview next to the controls, and the dashboard ---------- */
+const ui = { view: 'walk', period: '4w', metric: 'time', walkId: null };
+function seg(box, options, current, pick) {
+  box.textContent = '';
+  for (const [key, label] of options) { const b = el('button', { type: 'button', textContent: label, onclick: () => pick(key) }); b.setAttribute('aria-pressed', String(key === current)); box.append(b); }
+}
+function tile(box, label, value, unit, note) {
+  box.append(el('div', { className: 'tile' }, el('div', { className: 'l', textContent: label }), el('div', { className: 'v' }, String(value), unit ? el('small', { textContent: ' ' + unit }) : ''), el('div', { className: 'd', textContent: note || '' })));
+}
+const COLS = {
+  date: ['Date', walkDate], start: ['Start', w => clockTime(new Date(w.start))], time: ['Time', w => fmtDur(w.durationS)], km: ['km', w => fmtKm(w.distanceM)],
+  kmh: ['Avg km/h', w => Number(w.avgKmh).toFixed(1)], kcal: ['kcal', w => kcalOf(w) == null ? '–' : kcalOf(w)], steps: ['Steps', w => w.steps == null ? '–' : w.steps],
+  incline: ['Incline', inclineText], mfp: ['MyFitnessPal', w => w.mfp ? 'added' : '–']
+};
+function walkTable(box, list, cols, empty) {   // newest first; a row opens the walk
+  box.textContent = '';
+  if (!list.length) { box.append(el('div', { className: 'empty', textContent: empty })); return; }
+  const head = el('tr'), body = el('tbody');
+  for (const c of cols) head.append(el('th', { textContent: COLS[c][0] }));
+  for (const w of list.slice().reverse()) {
+    const tr = el('tr', { onclick: () => openWalk(w.id) });
+    cols.forEach((c, i) => tr.append(el('td', {}, i ? String(COLS[c][1](w)) : el('button', { className: 'link', textContent: COLS[c][1](w), title: 'Open this walk' }))));
+    body.append(tr);
+  }
+  box.append(el('table', {}, el('thead', {}, head), body));
+}
+function renderOverview() {
+  const today = startOfDay(new Date()), mon = mondayOf(today), kcalNote = profile.data.weightKg ? 'active kcal' : 'kcal (pad)';
+  const day = totals(between(today, addDays(today, 1))), week = totals(between(mon, addDays(mon, 7))), st = streaks(store.list), goal = profile.data.goalMin;
+  const tiles = $('tiles'); tiles.textContent = '';
+  tile(tiles, 'Today', fmtMin(day.s), '', `${(day.m / 1000).toFixed(2)} km · ${Math.round(day.kcal)} ${kcalNote}`);
+  tile(tiles, 'This week', fmtMin(week.s), '', `${(week.m / 1000).toFixed(1)} km · ${plural(week.n, 'walk')}`);
+  tile(tiles, 'kcal this week', Math.round(week.kcal).toLocaleString(), '', kcalNote);
+  tile(tiles, 'Streak', st.current, st.current === 1 ? 'day' : 'days', `longest ${plural(st.best, 'day')}`);
+  const min = Math.round(week.s / 60), left = goal - min, g = $('goal'); g.textContent = '';
+  g.append(el('b', { textContent: `${min} of ${goal} min` }), ` this week · ${left > 0 ? `${left} min to go` : 'goal reached'}`,
+    el('div', { className: 'meter', role: 'meter', ariaValueMin: 0, ariaValueMax: goal, ariaValueNow: Math.min(min, goal), ariaLabel: 'Weekly goal' }, el('i', { style: `width:${Math.min(100, min / goal * 100)}%` })));
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = addDays(today, -i), t = totals(between(d, addDays(d, 1))), name = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    days.push({ v: t.s / 60, x: [d.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2), String(d.getDate())], mark: i === 0, title: fmtMin(t.s), detail: t.n ? `${name} · ${(t.m / 1000).toFixed(2)} km · ${Math.round(t.kcal)} kcal · ${plural(t.n, 'walk')}` : `${name} · no walks` });
+  }
+  barChart($('chart'), days, { label: 'Minutes walked per day over the last 14 days', val: v => String(Math.round(v)) });
+  walkTable($('latest'), store.list.slice(-5), ['date', 'start', 'time', 'km', 'kcal', 'mfp'], 'No walks yet. Connect the pad and start walking – the log fills itself, also when you use the remote.');
+}
+function renderDash() {
+  const P = periodOf(ui.period), list = between(P.from, P.to), t = totals(list), prev = P.prevFrom ? totals(between(P.prevFrom, P.from)) : null;
+  const first = store.list.length ? startOfDay(new Date(store.list[0].start)) : null, name = PERIODS.find(p => p[0] === ui.period)[1];
+  seg($('periods'), PERIODS, ui.period, k => { ui.period = k; renderDash(); });
+  $('periodText').textContent = (P.prevFrom ? `${dayMonth(P.from)} – ${dayMonth(addDays(P.to, -1))}` : first ? `since ${dayMonth(first)} ${first.getFullYear()}` : '') + (prev && prev.n ? ` · arrows compare with the ${name} before` : '');
+  const delta = (cur, old) => !prev || !prev.n || !old ? '' : `${cur >= old ? '▲' : '▼'} ${Math.abs((cur - old) / old * 100).toFixed(0)}%`;
+  const k = $('kpis'); k.textContent = '';
+  tile(k, 'Time', fmtMin(t.s), '', delta(t.s, prev && prev.s));
+  tile(k, 'Distance', (t.m / 1000).toFixed(1), 'km', delta(t.m, prev && prev.m));
+  tile(k, profile.data.weightKg ? 'Active kcal' : 'kcal (pad)', Math.round(t.kcal).toLocaleString(), '', delta(t.kcal, prev && prev.kcal));
+  tile(k, 'Steps', t.steps.toLocaleString(), '', delta(t.steps, prev && prev.steps));
+  tile(k, 'Walks', t.n, '', `on ${plural(t.days.size, 'day')}`);
+  tile(k, 'Average speed', t.kmh.toFixed(1), 'km/h', delta(t.kmh, prev && prev.kmh));
+
+  const M = METRICS[ui.metric];
+  seg($('metrics'), Object.keys(METRICS).map(key => [key, METRICS[key].label]), ui.metric, key => { ui.metric = key; renderDash(); });
+  $('trendTitle').textContent = `${M.title} per ${P.unit}`;
+  barChart($('trend'), P.buckets.map(b => { const tb = totals(between(b.from, b.to)); return { v: M.of(tb), x: b.x, mark: b.mark, title: M.text(M.of(tb)), detail: tb.n ? `${b.name} · ${fmtMin(tb.s)} · ${plural(tb.n, 'walk')}` : `${b.name} · no walks` }; }),
+    { label: `${M.title} per ${P.unit}, ${name.toLowerCase()}`, val: M.val, height: 220 });
+
+  const tomorrow = addDays(startOfDay(new Date()), 1), from = first && first > P.from ? first : P.from, wd = Array.from({ length: 7 }, () => ({ s: 0, n: 0, days: 0 })), hours = Array.from({ length: 24 }, () => ({ s: 0, n: 0 }));
+  if (first) for (let d = from; d < P.to && d < tomorrow; d = addDays(d, 1)) wd[(d.getDay() + 6) % 7].days++;   // how often each weekday came by, counted from your first walk
+  for (const w of list) { const d = new Date(w.start), a = wd[(d.getDay() + 6) % 7], h = hours[d.getHours()]; a.s += w.durationS; a.n++; h.s += w.durationS; h.n++; }
+  barChart($('byDay'), wd.map((a, i) => { const dn = new Date(2024, 0, 1 + i), v = a.days ? a.s / 60 / a.days : 0; return { v, x: [dn.toLocaleDateString(undefined, { weekday: 'short' })], title: `${Math.round(v)} min on average`, detail: `${dn.toLocaleDateString(undefined, { weekday: 'long' })} · ${plural(a.n, 'walk')} on ${plural(a.days, 'day')}` }; }),
+    { label: 'Average minutes walked per weekday', val: v => String(Math.round(v)), height: 170 });
+  barChart($('byHour'), hours.map((h, i) => ({ v: h.s / 60, x: i % 3 ? null : [pad2(i)], title: fmtMin(h.s), detail: `walks that started between ${pad2(i)}:00 and ${pad2((i + 1) % 24)}:00 · ${plural(h.n, 'walk')}` })),
+    { label: 'Minutes walked by the hour of day a walk started', val: v => String(Math.round(v)), height: 170, thin: false });
+
+  const r = $('records'); r.textContent = '';
+  const record = (label, value, w, note) => r.append(el('div', {}, el('div', { className: 'l', textContent: label }), el('div', { className: 'v', textContent: value }),
+    el('div', { className: 'd' }, w ? el('button', { className: 'link', textContent: walkDate(w), onclick: () => openWalk(w.id) }) : note || '')));
+  const best = (f, ok) => list.filter(ok || (() => true)).reduce((b, w) => !b || f(w) > f(b) ? w : b, null);
+  $('bestsText').textContent = list.length ? name.toLowerCase() : '';
+  if (!list.length) r.append(el('div', { className: 'empty', textContent: 'No walks in this period.' }));
+  else {
+    const long = best(w => w.durationS), far = best(w => w.distanceM), fast = best(w => w.avgKmh, w => w.durationS >= 600), hot = best(w => kcalOf(w) || 0), perDay = {};
+    for (const w of list) { const key = dayKey(new Date(w.start)); perDay[key] = (perDay[key] || 0) + w.durationS; }
+    const topDay = Object.keys(perDay).reduce((b, key) => perDay[key] > perDay[b] ? key : b);
+    record('Longest walk', fmtDur(long.durationS), long);
+    record('Farthest walk', `${fmtKm(far.distanceM)} km`, far);
+    if (fast) record('Fastest walk (10 min or more)', `${Number(fast.avgKmh).toFixed(1)} km/h`, fast);
+    if (kcalOf(hot) != null) record('Most kcal in a walk', `${kcalOf(hot)} kcal`, hot);
+    record('Most active day', fmtMin(perDay[topDay]), null, new Date(topDay + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }));
+    record('Longest streak', plural(streaks(list).best, 'day'), null, 'days in a row with a walk');
+  }
+  $('walkCount').textContent = list.length ? `${plural(list.length, 'walk')} · tap a walk for its details` : '';
+  walkTable($('tablewrap'), list, ['date', 'start', 'time', 'km', 'kmh', 'kcal', 'steps', 'incline', 'mfp'], 'No walks in this period.');
+}
+function renderHistory() {
+  if (ui.view === 'dashboard') renderDash(); else renderOverview();
+  if ($('walkDlg').open) renderWalk();
+}
+function applyView() {   // the address decides the view, so the browser's back button works
+  ui.view = location.hash === '#dashboard' ? 'dashboard' : 'walk';
+  $('viewWalk').hidden = ui.view !== 'walk'; $('viewDash').hidden = ui.view !== 'dashboard';
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', String(b.dataset.view === ui.view));
+  renderHistory(); render();
+}
+
+/* ---------- one walk: details, corrections, and the numbers for MyFitnessPal ---------- */
+function openWalk(id) { ui.walkId = id; if (!$('walkDlg').open) $('walkDlg').showModal(); renderWalk(); }
+function renderWalk() {
+  const w = store.list.find(x => x.id === ui.walkId);
+  if (!w) { $('walkDlg').close(); return; }
+  $('wTitle').textContent = `${walkDate(w)} · ${clockTime(new Date(w.start))}–${clockTime(new Date(w.end))}`;
+  const f = $('wFacts'); f.textContent = '';
+  const fact = (label, value) => f.append(el('div', {}, el('div', { className: 'v', textContent: value == null ? '–' : value }), el('div', { className: 'l', textContent: label })));
+  fact('Time', fmtDur(w.durationS)); fact('Distance (km)', fmtKm(w.distanceM)); fact('Average km/h', Number(w.avgKmh).toFixed(1)); fact('Highest km/h', Number(w.maxKmh).toFixed(1));
+  fact('Steps', w.steps); fact('Active kcal', w.kcalActive); fact('Total kcal', w.kcalTotal); fact("Pad's kcal", w.kcal);
+  speedChart($('wChart'), w);
+  $('wChartLbl').hidden = $('wChart').hidden;
+  $('wIncline').value = String(w.incline >= 1 && w.incline <= 3 ? w.incline : 3);
+  $('wWeight').value = w.weightKg || '';
+  $('wMfpText').textContent = mfpText(w);
+  $('wMfpDone').checked = !!w.mfp;
+}
+const mfpText = w => `Walking · ${Math.max(1, Math.round(w.durationS / 60))} min · ${kcalOf(w) == null ? '?' : kcalOf(w)} kcal` + (w.kcalActive == null ? ' (the pad\'s guess: enter your weight in Settings)' : '');
+function editWalk(change) {
+  const w = store.list.find(x => x.id === ui.walkId);
+  if (w) { change(w); store.touch(w); }
+}
+function openProfileDialog() {
+  const p = profile.data;
+  $('pWeight').value = p.weightKg || '';
+  p.inclinePct.forEach((v, i) => { $('pInc' + (i + 1)).value = v; });
+  $('pGoal').value = p.goalMin;
+  $('pRecalc').checked = false;
+  $('pRecalcRow').hidden = !store.list.some(w => w.weightKg != null);   // before the first save there is nothing to recalculate
+  $('pErr').hidden = true;
+  $('profileDlg').showModal();
+}
+function saveProfileDialog(e) {
+  e.preventDefault();
+  const kg = Number($('pWeight').value), inc = [1, 2, 3].map(i => Number($('pInc' + i).value)), goal = Number($('pGoal').value);
+  const fail = msg => { $('pErr').textContent = msg; $('pErr').hidden = false; };
+  if (!(kg >= 30 && kg <= 250)) return fail('Enter your body weight in kg, between 30 and 250.');
+  if (!inc.every(v => v >= 0 && v <= 20) || inc[0] > inc[1] || inc[1] > inc[2]) return fail('Enter the three incline settings in percent, from low to high (0 to 20).');
+  if (!(goal >= 10 && goal <= 3000)) return fail('Enter a weekly goal between 10 and 3000 minutes.');
+  profile.data = { weightKg: Math.round(kg * 10) / 10, inclinePct: inc, goalMin: Math.round(goal), updatedAt: new Date().toISOString() };
+  profile.save(); buildIncline();
+  const n = store.fill($('pRecalc').checked);   // walks without calories get them now; with the box ticked all walks are redone
+  if (n) store.save();
+  $('profileDlg').close(); renderHistory(); render(); sync.schedule(200);
+  toast(n ? `Saved. Calories worked out for ${plural(n, 'walk')}.` : 'Saved');
+}
+function askDetails() {   // once, on the first visit: ask for the details the calories need
+  if (DEMO || profile.data.weightKg || localStorage.getItem(ASKED_KEY) || document.querySelector('dialog[open]')) return;
+  localStorage.setItem(ASKED_KEY, '1');
+  openProfileDialog();
 }
 function demoBanner() { return ['Demo mode: a simulated pad and sample walks. Nothing is saved. ', el('a', { href: location.pathname, textContent: 'Exit demo' })]; }
 
@@ -870,18 +1278,44 @@ $('btnRestore').onclick = () => $('fileRestore').click();
 $('fileRestore').onchange = e => { if (e.target.files[0]) restoreBackup(e.target.files[0]); e.target.value = ''; };
 $('debug').ontoggle = () => { $('log').textContent = logLines.join('\n'); };
 $('btnCopyLog').onclick = () => navigator.clipboard.writeText(logLines.join('\n')).then(() => toast('Log copied'), () => toast('Could not copy'));
-$('incline').value = (!DEMO && localStorage.getItem('treadmill.incline')) || '0';
-$('incline').onchange = e => { if (!DEMO) localStorage.setItem('treadmill.incline', e.target.value); };
+$('incline').onchange = e => { if (!DEMO) localStorage.setItem(INCLINE_KEY, e.target.value); render(); };
+for (const b of $('tabs').children) b.onclick = () => { location.hash = '#' + b.dataset.view; };
+$('btnAllWalks').onclick = () => { location.hash = '#dashboard'; };
+window.addEventListener('hashchange', () => { applyView(); window.scrollTo(0, 0); });
+$('btnMiniStop').onclick = cmdStop;
+$('btnProfile').onclick = openProfileDialog; $('btnKcalHint').onclick = openProfileDialog;
+$('profileForm').onsubmit = saveProfileDialog; $('btnProfileCancel').onclick = () => $('profileDlg').close();
+$('btnWalkClose').onclick = () => $('walkDlg').close();
+$('btnWalkDelete').onclick = () => {
+  const w = store.list.find(x => x.id === ui.walkId);
+  if (w && confirm(`Delete the walk of ${walkDate(w)} (${fmtKm(w.distanceM)} km)?`)) { $('walkDlg').close(); store.remove(w.id); }
+};
+$('wIncline').onchange = e => editWalk(w => { w.incline = Number(e.target.value); w.inclinePct = profile.data.inclinePct[w.incline - 1]; setEnergy(w, w.weightKg || profile.data.weightKg); });
+$('wWeight').onchange = e => {
+  if (!e.target.value || !e.target.checkValidity()) { e.target.reportValidity(); return; }
+  editWalk(w => { setEnergy(w, Math.round(Number(e.target.value) * 10) / 10); });
+};
+$('wMfpDone').onchange = e => editWalk(w => { if (e.target.checked) w.mfp = true; else delete w.mfp; });
+$('btnMfpCopy').onclick = e => {
+  const w = store.list.find(x => x.id === ui.walkId), b = e.target;
+  if (w) navigator.clipboard.writeText(mfpText(w).replace(/ · /g, ', ')).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Could not copy'; }).then(() => setTimeout(() => { b.textContent = 'Copy'; }, 1500));
+};
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape') cmdStop();
   else if (e.key === 'ArrowUp') { e.preventDefault(); nudge(e.shiftKey ? 0.5 : app.limits.step); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); nudge(e.shiftKey ? -0.5 : -app.limits.step); }
 });
 window.addEventListener('pagehide', () => rec.checkpoint());
-let resizeTimer = 0;
-window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderChart, 150); });
-setInterval(render, 1000);
+let resizeTimer = 0, shownWidth = 0;   // the charts are drawn to fit, so draw them again when the page gets wider or narrower
+new ResizeObserver(entries => {
+  const w = Math.round(entries[0].contentRect.width);
+  if (w === shownWidth) return;
+  const first = !shownWidth; shownWidth = w;
+  if (!first) { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderHistory, 150); }
+}).observe(document.querySelector('.app'));
+let shownDay = dayKey(new Date());
+setInterval(() => { render(); const k = dayKey(new Date()); if (k !== shownDay) { shownDay = k; renderHistory(); } }, 1000);   // at midnight "today" moves on
 
 $('btnSyncSetup').onclick = openSyncDialog; $('btnSyncNow').onclick = () => sync.run();
 $('syncForm').onsubmit = saveSyncDialog; $('btnSyncCancel').onclick = () => $('syncDlg').close(); $('btnSyncOff').onclick = turnSyncOff;
@@ -889,7 +1323,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('online', () => sync.schedule(200));
 if (!DEMO && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the browser not to evict the log
 
-store.load(); sync.load(); rec.recover(); buildPresets(); render(); renderHistory(); renderSync(); sync.run();
+profile.load(); buildIncline(); store.load(); sync.load(); rec.recover(); buildPresets(); applyView(); renderSync();
+sync.run().then(askDetails);   // after the first sync, so details saved on another device are not asked for again
 if (DEMO) { banner(demoBanner()); connect(); }
 else if (!navigator.bluetooth) {
   $('btnConnect').disabled = true;
