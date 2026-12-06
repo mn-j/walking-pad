@@ -42,6 +42,16 @@ app with a simulated pad and sample data.
   of the last 12 months; milestones; a virtual route; all walks.
 - **Immersive view**: real footage of the route on the full screen, played as
   fast as you walk (see below).
+- **Race**: during a walk the app says how far ahead or behind you are against
+  an earlier walk (see below).
+- **Place cards**: when you reach a place on your route, a photo and a few
+  lines about it from Wikipedia (see below).
+- **Floating window**: the speed and the buttons in a small window that stays
+  on top of your other windows (see below).
+- A reminder to lubricate the belt after a number of hours of walking, which
+  you set in **Settings**.
+- The app opens without an internet connection once you have opened it online
+  (see below).
 - Tap a walk for its speed curve, to correct its incline setting or weight, or
   to delete it.
 - CSV export, JSON backup and restore (restore merges, so it also moves walks
@@ -127,8 +137,35 @@ tells you which setting to use, and the session goes on when you press
 **Continue session**. Each incline then gets its own walk in the log, which
 keeps the calories right.
 
+**Calendar file.** A plan with session days has **Download calendar file**: the
+sessions that are left as events at the time of day you pick, each with a
+reminder 30 minutes ahead. Open the file on your phone or computer to import it
+into your calendar; a web page cannot remind you when it is closed, and a
+calendar can. The file is a snapshot. When the plan moves (a missed session, a
+repeated week), download it again: the events keep their identity, so a
+calendar that supports it updates them instead of adding them twice.
+
 Your level, test results, plan, workouts and virtual route are synced and
 backed up with the log.
+
+## Race
+
+During a walk a line under the numbers says how you stand against an earlier
+walk at the same time into the walk: *120 m ahead of your walk of 2 Dec*. The
+same line is under the footage in the immersive view and in the floating
+window, and when the walk is saved the app says how the race ended.
+
+- **Which walk.** By default your fastest walk of 10 minutes or more.
+  **Settings** changes that to your last walk, or to nothing. A walk in the log
+  has **Race against this walk**, which pins that one. In a guided session you
+  race your fastest go at the same session, if there is one.
+- **How it is compared.** The earlier walk's speed curve gives the distance it
+  had covered after each second of walking; time the belt stood still is left
+  out on both sides. The curve is saved as a sketch (a point every 15 seconds
+  or at a change of speed), so the gap can be some metres off during the walk.
+  The walk's total time and distance are exact.
+- When you walk longer than the earlier walk lasted, the line says how far you
+  are past its end.
 
 ## Year calendar and milestones
 
@@ -162,6 +199,24 @@ the app says so when you reach a place.
 | Camino Francés, France and Spain | 780 km | 546 km |
 | Your own distance | any | none |
 
+**City walks** are routes too. Each is one long walking tour, filmed at walking
+pace, so the footage plays at about normal speed when you walk 4 km/h:
+
+| City walk | Length | Places |
+|---|---|---|
+| Tokyo: Asakusa, Akihabara, Shibuya, Harajuku, Shinjuku, Ginza | 14.2 km | 14 |
+| Rome: Spanish Steps to the Colosseum | 15.4 km | 12 |
+| Central Park, New York: the ten-mile loop | 16.1 km | 14 |
+| London: the Tower, West End, Westminster, the parks, Camden, the City | 18.9 km | 19 |
+| Amsterdam: the old centre from Centraal station and back | 21.6 km | 13 |
+| Paris: Rue Mouffetard to the Eiffel Tower | 22.6 km | 15 |
+
+The makers of these videos give no distance, except for Central Park. For the
+others the length is my estimate: the video's running time at 4 km/h. The
+places are chapters of the video, at the kilometre that goes with their time in
+it. The Tokyo and London tours jump between districts, so they are a string of
+walks more than one line on the map.
+
 *Footage* is what the immersive view can show of the route itself (see below).
 
 The distances to the places are rounded to whole kilometres, from the routes'
@@ -193,6 +248,12 @@ The makers:
 | Marathon | Virtual Runner's High, Rotterdam Marathon 2026 | running, in the race |
 | Dam tot Damloop | Dutch Nature Running, the 2025 race | running, in the race |
 | Dune trail | Virtual Runner's High | running |
+| Tokyo | HP Walking Tours, 3.5 hours | walking |
+| Rome | Prowalk Tours, 3.8 hours | walking |
+| Central Park | Prowalk Tours, 3.8 hours | walking |
+| London | HP Walking Tours, 4.7 hours | walking |
+| Amsterdam | Prowalk Tours, 5.4 hours | walking |
+| Paris | Prowalk Tours, 5.6 hours | walking |
 
 - **How fast it plays.** The app knows how many kilometres each video covers
   and how long it lasts, and sets the playing speed to yours. YouTube plays
@@ -220,7 +281,52 @@ The makers:
 
 Leave the view with the × or by leaving full screen. To add or replace footage,
 edit `FILMS` in `docs/index.html`: per route the stages, each with its videos
-and their lengths in seconds.
+and their lengths in seconds. `ROUTES` has the places: kilometre, name and
+Wikipedia article.
+
+## Place cards
+
+When your kilometres reach a place on your route, the app shows a card with a
+photo and the first two sentences of the place's article on the English
+Wikipedia. On the Walk view the card stays until you close it; in the immersive
+view it sits under the footage for a minute and a half. The list of places on
+the route card has **About** for every place with an article.
+
+- The app asks Wikipedia for the article when you reach the place, so Wikipedia
+  sees that request. Answers are kept in the browser for two months, which also
+  makes them work without a connection the second time.
+- **Settings** turns the cards off, and can have the lines read aloud.
+- I matched every place to its article by hand and checked that each one
+  exists. A few have none and get no card: Inveroran, Swolgen, Strabeek, the
+  end of the Central Park loop, and the *Halfway* and kilometre marks.
+  Wikipedia can change or move an article; a card that fails is skipped.
+
+## Floating window
+
+**Floating window** (under the controls, in Chrome and Edge on a computer)
+opens a small window that stays on top of everything else: the speed, time,
+distance and calories, +, −, Start, Pause and Stop, the part of a guided
+session you are in, the race, and the stepping-off warning. The arrow keys and
+Esc work in it. The page itself has to stay open; it may be behind other
+windows or minimised. Phones and other browsers do not have this kind of
+window, and the button is hidden there.
+
+## Belt care
+
+A walking pad's belt needs silicone oil now and then. The app adds up the hours
+you walk and, after the number you set in **Settings**, shows *Time to
+lubricate the belt* on the Walk view until you press **Done**. The count starts
+at the first walk in the log, or at the day you last pressed Done. The default
+of 30 hours is a common figure for small pads and not from this pad's manual,
+which I could not find online: put in what your manual says.
+
+## Without internet
+
+After one visit with a connection the browser keeps a copy of the app, so it
+opens, connects to the pad and logs walks without internet. Online it always
+loads the newest version first. What does need a connection: the footage of the
+immersive view, new place cards, and sync, which catches up when you are back
+online.
 
 ## Stepping off
 
@@ -260,8 +366,8 @@ every device:
 
 The token is stored only in that browser. The app refuses a public repository.
 Deleting or correcting a walk on one device reaches the others at their next
-sync, and so do your details (weight, incline settings, weekly goal) and your
-training plan. The plan is kept as a whole: the device that saved it last wins.
+sync, and so do your details and settings (weight, incline settings, weekly
+goal, race, place cards, belt care) and your training plan. The plan is kept as a whole: the device that saved it last wins.
 
 ## Run it locally on Windows
 
@@ -270,7 +376,8 @@ computer only) and opens it in Edge or Chrome.
 
 ## How it works
 
-Everything is in `docs/index.html`.
+Everything is in `docs/index.html`, except `docs/sw.js`, the few lines that
+keep the copy for use without internet.
 
 | FTMS characteristic | Use |
 |---|---|
