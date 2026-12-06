@@ -28,16 +28,20 @@ app with a simulated pad and sample data.
   **Settings** changes it later, together with the incline of the pad's three
   feet settings and a weekly goal in minutes.
 - **Walk** view: today, this week against the goal, the current streak, minutes
-  per day and the latest walks.
-- **Train** view: a goal plan that works up to a distance in a time, workouts
-  you build yourself, a 12-minute test of your level, and a calorie target; all
-  of them run as guided sessions in which the app sets the belt speed (see
-  below).
+  per day and the latest walks; the plan session that is due, and where you are
+  on your virtual route.
+- **Train** view: a goal plan that works up to a distance in a time on the
+  weekdays you pick, workouts you build yourself, a 12-minute test of your
+  level with a chart of the results, and a calorie target; all of them run as
+  guided sessions in which the app sets the belt speed (see below).
 - The belt stops by itself when the pad counts no steps for a while, in case
   you stepped off (see below).
 - **Dashboard** view: totals for 4 weeks, 12 weeks, 12 months or all time,
   compared with the period before; a trend chart for time, distance, kcal, steps
-  or speed; when you walk by weekday and by time of day; your bests; all walks.
+  or speed; when you walk by weekday and by time of day; your bests; a calendar
+  of the last 12 months; milestones; a virtual route; all walks.
+- **Immersive view**: a full-screen landscape that moves as fast as you walk
+  (see below).
 - Tap a walk for its speed curve, to correct its incline setting or weight, or
   to delete it.
 - CSV export, JSON backup and restore (restore merges, so it also moves walks
@@ -69,10 +73,17 @@ turn off) and stops the belt at the end. The + and − buttons, the remote and
 Stop keep working at any time, and you can skip a part or end the guidance.
 The walk is logged as usual, with the name of the session.
 
-**Goal plan.** Enter a distance, the time you want to do it in, how many
-sessions a week you can do, and your level: the speed you can hold for 12
-minutes. The app recommends a number of weeks, which you can raise or lower,
-and builds a plan:
+**Goal plan.** Enter a distance, the time you want to do it in, the weekdays
+you train on (2 to 5), and your level: the speed you can hold for 12 minutes.
+The app recommends a number of weeks, which you can raise or lower, and builds
+a plan:
+
+- Every session is planned for one of your session days: the first one after
+  the last session you did. The plan and the Walk view say when the next one is
+  due (*Today*, *Tomorrow*, *Wed*) and flag one you missed (*Missed Wed*). A
+  missed session stays next and the ones behind it move along, and a session
+  you do early does not pull the next one forward. You can change the days of a
+  running plan.
 
 - Your level is turned into the pace you can hold over the goal distance with
   Riegel's formula (time grows with distance to the power 1.06).
@@ -97,7 +108,9 @@ The pad limits what a goal can be: at its top speed of 8.0 km/h, 5 km takes
 **12-minute test.** After a 3-minute warm-up you set the speed yourself and
 cover as much distance as you can in 12 minutes (the protocol of the Cooper
 test). The distance gives your level. At the pad's top speed the test cannot
-tell how much fitter you are; the result says so.
+tell how much fitter you are; the result says so. From the second test on, a
+chart shows your level over time, with a dashed line at the level your goal
+asks for.
 
 **Calorie target.** Enter the active kcal you want to burn and the time you
 have. The app works out the speed that does it on your incline setting, with a
@@ -114,8 +127,55 @@ tells you which setting to use, and the session goes on when you press
 **Continue session**. Each incline then gets its own walk in the log, which
 keeps the calories right.
 
-Your level, test results, plan and workouts are synced and backed up with the
-log.
+Your level, test results, plan, workouts and virtual route are synced and
+backed up with the log.
+
+## Year calendar and milestones
+
+The **Dashboard** has a calendar of the last 12 months: one square per day, a
+column per week, in a stronger colour for more minutes (1, 20, 40 and 60 minutes
+are the steps). Hover or tap a square for the day's numbers.
+
+**Milestones** are round numbers you have passed, with the walk that got you
+there: kilometres, hours, walks and days in a row, plus finished routes and a
+reached goal. Under them is the next one of each kind and how far along you are.
+
+## Virtual routes
+
+Pick a long route on the Dashboard and your logged kilometres move along it.
+You choose the date from which walks count, so earlier walks can count too. The
+card shows the route as a line with its places, the next place and how far it
+is, and when you get to the end at the pace of your last 4 weeks. During a walk
+the app says so when you reach a place.
+
+| Route | Length |
+|---|---|
+| Marathon | 42.2 km |
+| Hadrian's Wall Path, England | 135 km |
+| West Highland Way, Scotland | 154 km |
+| Vierdaagse of Nijmegen, 4 days of 40 km | 160 km |
+| Elfstedentocht, Friesland | 199 km |
+| Pieterpad, Netherlands | 506 km |
+| Camino Francés, France and Spain | 780 km |
+| Your own distance | any |
+
+The distances to the places are rounded to whole kilometres, from the routes'
+own stage tables where they publish them (Pieterpad, West Highland Way,
+Hadrian's Wall Path). Other sources differ by a few kilometres; the Camino in
+particular is quoted between about 765 and 800 km.
+
+## Immersive view
+
+**Immersive view** (on the Walk view and on the route card) fills the screen
+with a landscape that scrolls at your belt speed: hills, trees, a post every
+100 m and a sign every kilometre. On a route you walk towards its places: each
+one has houses and a name sign, and the end has a finish flag. The sky follows
+the time of day. Speed, time, distance and calories stay on screen with +, −,
+Start and Stop, and so do the guided-session cues and the stepping-off warning.
+
+The picture is drawn by the page itself; it is not video or a map. Leave it
+with the × or by leaving full screen. If your device is set to reduce motion,
+the picture steps along once a second instead of moving all the time.
 
 ## Stepping off
 

@@ -17,6 +17,7 @@
   --btn: #1b64be; --btn-ink: #ffffff;
   --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d;
   --series-1: #257de0; --series-1-hover: #519ced;
+  --seq-1: #b6d5f8; --seq-2: #6aabf1; --seq-3: #257de0; --seq-4: #0f4a96;   /* one hue, more is darker */
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -26,6 +27,7 @@
     --wash: rgba(51,140,237,.16);
     --btn: #338ced; --btn-ink: #0b0b0b;
     --series-1: #338ced; --series-1-hover: #6aabf1;
+    --seq-1: #0f4a96; --seq-2: #2370cd; --seq-3: #519ced; --seq-4: #b6d5f8;   /* on a dark surface more is lighter */
   }
 }
 * { box-sizing: border-box; }
@@ -104,12 +106,49 @@ select { font: inherit; color: var(--ink); background: var(--surface); border: 1
 .chart .dot { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
 .chart .hit { fill: transparent; outline: none; }
 .chart .hit:focus-visible { stroke: var(--axis); stroke-width: 1; }
+.chart .ref { stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart .scroll { overflow-x: auto; }
+.chart .cell, .legend i { fill: var(--hair); background: var(--hair); }
+.chart .cell[data-l="1"], .legend i[data-l="1"] { fill: var(--seq-1); background: var(--seq-1); }
+.chart .cell[data-l="2"], .legend i[data-l="2"] { fill: var(--seq-2); background: var(--seq-2); }
+.chart .cell[data-l="3"], .legend i[data-l="3"] { fill: var(--seq-3); background: var(--seq-3); }
+.chart .cell[data-l="4"], .legend i[data-l="4"] { fill: var(--seq-4); background: var(--seq-4); }
+.chart .cell:hover { stroke: var(--ink); stroke-width: 1; }
+.chart .track { stroke: var(--hair); stroke-width: 6; stroke-linecap: round; }
+.chart .done { stroke: var(--series-1); stroke-width: 6; stroke-linecap: round; }
+.chart .stop { fill: var(--surface); stroke: var(--axis); stroke-width: 1.5; }
+.chart .stop.past { stroke: var(--series-1); }
+.legend { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-left: 6px; }
+.seg.days { margin: 4px 0 12px; }
+.seg.days button { padding: 8px 10px; }
+#imm { position: fixed; inset: 0; z-index: 5; background: #0b1026; color: #fff; font-variant-numeric: tabular-nums; }
+#imm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#imm .pane { background: rgba(8,12,20,.6); border-radius: 14px; padding: 10px 14px; }
+#imm .stack { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: grid; gap: 8px; max-width: 560px; }
+#imm .top { margin-right: 56px; }
+#imm .top b { display: block; font-size: 16px; }
+#imm .top span, #imm #immGuide { font-size: 14px; }
+#imm .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); margin-top: 8px; overflow: hidden; }
+#imm .bar i { display: block; height: 100%; border-radius: 3px; background: #6aabf1; }
+#imm .alert { color: var(--ink); margin: 0; }
+#imm .x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; background: rgba(8,12,20,.6); color: #fff; font-size: 22px; }
+#imm .hud { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+#imm .hud .sp { text-align: center; min-width: 150px; }
+#imm .hud .sp b { font-size: 46px; font-weight: 600; line-height: 1; }
+#imm .hud .sp span { font-size: 13px; opacity: .85; margin-left: 4px; }
+#imm .hud .sp div { font-size: 13px; opacity: .9; margin-top: 2px; }
+#imm .hud .round { width: 52px; height: 52px; padding: 0; border-radius: 50%; font-size: 24px; }
+#imm .hud .tools { margin: 0; }
+#imm .hud .tools button { font-size: 15px; padding: 12px 20px; }
+body.immersive #toasts { bottom: auto; top: 34%; }   /* clear of the controls */
 .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .cols2 > * { min-width: 0; }
 .filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 800px) { .cols2 { grid-template-columns: minmax(0, 1fr); } }
 .records { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 12px; margin-top: 12px; }
+.records.tight { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
 .records .v { font-size: 18px; font-weight: 600; }
 .records .l, .records .d { font-size: 12px; color: var(--ink2); }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; margin: 14px 0; }
@@ -261,6 +300,7 @@ button { touch-action: manipulation; }
       <div class="tiles" id="tiles"></div>
       <div class="goal" id="goal"></div>
       <div id="planNext" hidden></div>
+      <div id="routeNext"></div>
       <div class="charthead"><h2>Minutes per day</h2><span>last 14 days</span></div>
       <div class="chart" id="chart"></div>
       <div class="charthead"><h2>Latest walks</h2><button class="link" id="btnAllWalks">All walks and statistics</button></div>
@@ -278,11 +318,12 @@ button { touch-action: manipulation; }
     <div class="card plan">
       <div class="charthead"><h2>Goal plan</h2><span id="planNote"></span></div>
       <form id="planForm" class="form">
-        <div class="row3">
+        <div class="row3 two">
           <label>Distance (km)<input id="tDist" type="number" inputmode="decimal" min="0.5" max="42.2" step="0.1" value="5" required></label>
           <label>Goal time (min:sec)<input id="tTime" inputmode="numeric" placeholder="45:00" autocomplete="off" required></label>
-          <label>Sessions a week<select id="tPerWeek"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
         </div>
+        <div class="lbl">Session days (pick 2 to 5)</div>
+        <div class="seg days" id="tDays" role="group" aria-label="Session days"></div>
         <label>Speed you can hold for 12 minutes right now (km/h)<input id="tLevel" type="number" inputmode="decimal" min="1" max="25" step="0.1" required></label>
         <div class="lbl">Weeks to get there</div>
         <div class="stepper"><button type="button" id="tWeeksDown" aria-label="One week less">&minus;</button><output id="tWeeks">8</output><button type="button" id="tWeeksUp" aria-label="One week more">+</button><span class="lbl" id="tWeeksNote" style="margin:0"></span></div>
@@ -302,6 +343,8 @@ button { touch-action: manipulation; }
       <div class="card">
         <div class="charthead"><h2>12-minute test</h2><span>your current level</span></div>
         <p class="hint">After a 3-minute warm-up you set the speed yourself and cover as much distance as you can in 12 minutes, at a pace you can hold to the end. The result sets the paces of your plan. Repeat it every 4 weeks or so; a plan schedules it for you.</p>
+        <div class="lbl" id="levelCap" hidden>Your level over time: km/h held for 12 minutes</div>
+        <div class="chart" id="levelChart" hidden></div>
         <div id="testList"></div>
         <div class="tools"><button id="btnTest">Set up the test</button></div>
       </div>
@@ -332,6 +375,34 @@ button { touch-action: manipulation; }
     </div>
     <div class="card"><div class="charthead"><h2>Bests</h2><span id="bestsText"></span></div><div class="records" id="records"></div></div>
     <div class="card">
+      <div class="charthead"><h2>The last 12 months</h2><span class="legend">minutes a day <i></i>0 <i data-l="1"></i>1+ <i data-l="2"></i>20+ <i data-l="3"></i>40+ <i data-l="4"></i>60+</span></div>
+      <div class="chart" id="year"></div>
+      <div class="lbl" id="yearText" style="margin-top:-8px"></div>
+    </div>
+    <div class="card">
+      <div class="charthead"><h2>Milestones</h2><span>all time</span></div>
+      <div class="records tight" id="milestones"></div>
+      <div id="milestonesNext"></div>
+    </div>
+    <div class="card plan" id="routeCard">
+      <div class="charthead"><h2>Virtual route</h2><span id="routeNote"></span></div>
+      <div id="routeView"></div>
+      <form id="routeForm" class="form" hidden>
+        <div class="row3 two">
+          <label>Route<select id="rPick"></select></label>
+          <label>Count walks from<input id="rFrom" type="date" required></label>
+        </div>
+        <div class="row3 two" id="rOwn" hidden>
+          <label>Name<input id="rName" maxlength="40" autocomplete="off" placeholder="My route"></label>
+          <label>Distance (km)<input id="rKm" type="number" inputmode="decimal" min="1" max="50000" step="0.1"></label>
+        </div>
+        <p class="hint" id="rAdvice"></p>
+        <p class="err" id="rErr" hidden></p>
+        <div class="tools"><button type="submit" class="primary">Start this route</button><button type="button" id="btnRouteCancel" hidden>Keep the current route</button></div>
+      </form>
+      <div id="routeDone"></div>
+    </div>
+    <div class="card">
       <div class="charthead"><h2>Walks</h2><span id="walkCount"></span></div>
       <div class="tablewrap" id="tablewrap"></div>
       <div class="tools">
@@ -342,6 +413,22 @@ button { touch-action: manipulation; }
       </div>
     </div>
   </section>
+</div>
+<div id="imm" hidden>
+  <canvas id="immCanvas" role="img" aria-label="A landscape that moves as fast as you walk"></canvas>
+  <div class="stack">
+    <div class="pane top"><b id="immRoute"></b><span id="immWhere"></span><div class="bar"><i id="immBar"></i></div></div>
+    <div class="alert" id="immBanner" role="alert" hidden></div>
+    <div class="alert" id="immWarn" role="alert" hidden><span>No steps counted. The belt stops in <b id="immWarnLeft" aria-hidden="true">8</b> s.</span><button id="btnImmKeep">I am still walking</button></div>
+    <div class="pane" id="immGuide" hidden></div>
+  </div>
+  <button class="x" id="btnImmExit" aria-label="Leave the immersive view">&times;</button>
+  <div class="pane hud">
+    <button id="btnImmDown" class="round" aria-label="Slower">&minus;</button>
+    <div class="sp"><b id="immSpeed">0.0</b><span>km/h</span><div id="immStats"></div></div>
+    <button id="btnImmUp" class="round" aria-label="Faster">+</button>
+    <div class="tools"><button id="btnImmStart" class="primary">Start</button><button id="btnImmStop" class="danger">Stop</button></div>
+  </div>
 </div>
 <dialog id="askDlg">
   <h2 id="askTitle"></h2>
@@ -660,6 +747,7 @@ const handlers = {
     rec.onPacket(t);
     guide.onPacket(t);
     watch.onPacket(t);
+    journeyTick();
     render();
   },
   onStatus(dv) {
@@ -1131,6 +1219,7 @@ function render() {
   $('btnStart').textContent = st === 'paused' ? 'Resume' : 'Start';
   $('btnPause').disabled = st !== 'running';
   $('btnStop').disabled = !connected;
+  immSync(st, n, kcal, connected);
   syncWakeLock();
 }
 
@@ -1143,7 +1232,7 @@ function niceScale(max) {   // an axis of at most four round steps that covers m
 const tickText = (v, step) => step < 0.1 ? v.toFixed(2) : step < 1 ? v.toFixed(1) : v >= 10000 ? Math.round(v / 100) / 10 + 'k' : String(Math.round(v));
 function chartTip(box) {
   const tip = el('div', { className: 'tip', hidden: true }, el('strong'), el('span'));
-  tip.show = (title, detail, cx, top, W) => { tip.firstChild.textContent = title; tip.lastChild.textContent = detail; tip.hidden = false; const half = tip.offsetWidth / 2; tip.style.left = Math.min(W - half, Math.max(half, cx)) + 'px'; tip.style.top = Math.max(44, top) + 'px'; };
+  tip.show = (title, detail, cx, top, W, minTop = 44) => { tip.firstChild.textContent = title; tip.lastChild.textContent = detail; tip.hidden = false; const half = tip.offsetWidth / 2; tip.style.left = Math.min(W - half, Math.max(half, cx)) + 'px'; tip.style.top = Math.max(minTop, top) + 'px'; };
   return tip;
 }
 // One bar per item: { v, x: [line 1, line 2] or null, title, detail, mark }. The highest bar and marked bars get their value written on top.
@@ -1204,6 +1293,88 @@ function speedChart(box, w) {   // the speed during one walk, from the samples s
   });
   hit.addEventListener('pointerleave', () => { tip.hidden = true; dot.setAttribute('visibility', 'hidden'); });
   svg.append(dot, hit);
+  box.append(svg, tip);
+}
+// One point per item: { t, v, title, detail }, oldest first. The value axis covers only the range of the values, as its labels show.
+// o.ref draws a dashed line at a value, with a text.
+function lineChart(box, pts, o) {
+  box.textContent = '';
+  const vs = pts.map(p => p.v).concat(o.ref ? [o.ref.v] : []), min = Math.min(...vs), max = Math.max(...vs);
+  const step = [0.1, 0.2, 0.5, 1, 2, 5].find(s => (max - min) / s <= 3) || 10, lo = Math.floor(min / step + 1e-9) * step, hi = Math.max(lo + step, Math.ceil(max / step - 1e-9) * step), ticks = Math.round((hi - lo) / step);
+  const W = Math.max(240, box.clientWidth), H = o.height || 180, m = { l: 34, r: 40, t: 18, b: 24 }, base = H - m.b, t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const x = t => t1 > t0 ? m.l + 12 + (t - t0) / (t1 - t0) * (W - m.l - m.r - 24) : (m.l + W - m.r) / 2, y = v => base - (v - lo) / (hi - lo) * (base - m.t);
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': o.label });
+  for (let i = 0; i <= ticks; i++) {
+    const v = lo + i * step, t = S('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' });
+    t.textContent = v.toFixed(step < 1 ? 1 : 0); svg.append(S('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'grid' }), t);
+  }
+  if (o.ref) { const t = S('text', { x: m.l + 4, y: y(o.ref.v) - 5, class: 'xl' }); t.textContent = o.ref.text; svg.append(S('line', { x1: m.l, x2: W - m.r, y1: y(o.ref.v), y2: y(o.ref.v), class: 'ref' }), t); }
+  const dateText = t => { const d = new Date(t); return dayMonth(d) + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()); };
+  for (const [t, at, anchor] of t1 > t0 ? [[t0, m.l, 'start'], [t1, W - m.r, 'end']] : [[t0, x(t0), 'middle']]) { const e = S('text', { x: at, y: H - 6, 'text-anchor': anchor, class: 'xl' }); e.textContent = dateText(t); svg.append(e); }
+  if (pts.length > 1) svg.append(S('path', { class: 'line', d: 'M' + pts.map(p => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('L') }));
+  const tip = chartTip(box), hits = [], last = pts[pts.length - 1];
+  pts.forEach((p, i) => {
+    const cx = x(p.t), cy = y(p.v), dot = S('circle', { class: 'dot', cx, cy, r: 4 });
+    const l = i ? (x(pts[i - 1].t) + cx) / 2 : 0, r = i < pts.length - 1 ? (cx + x(pts[i + 1].t)) / 2 : W;
+    const hit = S('rect', { class: 'hit', x: l, y: 0, width: Math.max(1, r - l), height: H, tabindex: 0, 'aria-label': `${p.title}, ${p.detail}` });
+    const show = () => { tip.show(p.title, p.detail, cx, cy - 10, W); dot.setAttribute('r', 5.5); }, hide = () => { tip.hidden = true; dot.setAttribute('r', 4); };
+    hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide); hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
+    svg.append(dot); hits.push(hit);
+  });
+  const v = S('text', { x: x(last.t) + 9, y: y(last.v) + 4, class: 'val' }); v.textContent = o.val(last.v);
+  svg.append(v, ...hits);
+  box.append(svg, tip);
+}
+// One square per day of the last 53 weeks, a column per week from Monday (top) to Sunday; more minutes is a stronger colour.
+function calendarChart(box, list) {
+  box.textContent = '';
+  const today = startOfDay(new Date()), weeks = 53, first = addDays(mondayOf(today), -(weeks - 1) * 7), perDay = {}, left = 30, top = 18;
+  for (const w of list) { const k = dayKey(new Date(w.start)), a = perDay[k] || (perDay[k] = { s: 0, m: 0, n: 0 }); a.s += w.durationS; a.m += w.distanceM; a.n++; }
+  const fit = Math.floor((box.clientWidth - left - 2) / weeks), pitch = fit >= 10 ? Math.min(16, fit) : 12, cell = pitch - 2, W = weeks * pitch, H = top + 7 * pitch;   // squares of 8 to 14 px when the year fits; else it scrolls sideways
+  const names = S('svg', { viewBox: `0 0 ${left} ${H}`, width: left, height: H, 'aria-hidden': 'true', style: 'flex:none' });
+  for (const r of [0, 2, 4]) { const t = S('text', { x: 0, y: top + r * pitch + cell - 1, class: 'tick' }); t.textContent = dayName(WEEK[r]); names.append(t); }
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img' }), tip = chartTip(box), sc = el('div', { className: 'scroll', style: 'flex:1;min-width:0' }, svg);
+  let active = 0, topDay = null, monthX = -99;
+  for (let c = 0; c < weeks; c++) for (let r = 0; r < 7; r++) {
+    const d = addDays(first, c * 7 + r);
+    if (d > today) break;
+    const a = perDay[dayKey(d)], min = a ? a.s / 60 : 0, x = c * pitch, y = top + r * pitch;
+    if (a) { active++; if (!topDay || a.s > topDay.s) topDay = { s: a.s, d }; }
+    if (d.getDate() === 1 && x - monthX >= 30) { const far = x > W - 26, t = S('text', { x: far ? W : x, y: 11, 'text-anchor': far ? 'end' : 'start', class: 'xl' }); t.textContent = d.toLocaleDateString(undefined, { month: 'short' }); svg.append(t); monthX = x; }
+    const rect = S('rect', { class: 'cell', 'data-l': !a ? 0 : min >= 60 ? 4 : min >= 40 ? 3 : min >= 20 ? 2 : 1, x, y, width: cell, height: cell, rx: 2 });
+    rect.addEventListener('pointerenter', () => {
+      tip.firstChild.textContent = a ? fmtMin(a.s) : 'No walk';
+      tip.lastChild.textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (a ? ` · ${(a.m / 1000).toFixed(2)} km · ${plural(a.n, 'walk')}` : '');
+      tip.hidden = false;
+      const half = tip.offsetWidth / 2, h = tip.offsetHeight, cx = left + x + cell / 2 - sc.scrollLeft;
+      tip.style.left = Math.min(box.clientWidth - half, Math.max(half, cx)) + 'px'; tip.style.top = (y - 6 >= h ? y - 6 : y + cell + 6 + h) + 'px';   // above the square, or below it in the top rows
+    });
+    rect.addEventListener('pointerleave', () => { tip.hidden = true; });
+    svg.append(rect);
+  }
+  svg.setAttribute('aria-label', `Minutes walked on each day of the last 12 months: ${plural(active, 'day')} with a walk. The walks table below lists them.`);
+  box.append(el('div', { style: 'display:flex' }, names, sc), tip);
+  sc.scrollLeft = sc.scrollWidth;   // a narrow screen starts at this week
+  return { active, days: Math.round((today - first) / DAY_MS) + 1, topDay };
+}
+// A route as a line: the part you have walked, the places along it, and where you are now.
+function routeChart(box, r, pos, dates) {
+  box.textContent = '';
+  const W = Math.max(240, box.clientWidth), H = 54, x0 = 10, x1 = W - 10, yL = 18, x = km => x0 + km / r.km * (x1 - x0);
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${r.name}: ${pos.km.toFixed(1)} of ${kmNum(r.km)} km walked` }), tip = chartTip(box), hits = [];
+  svg.append(S('line', { class: 'track', x1: x0, x2: x1, y1: yL, y2: yL }));
+  if (pos.km > 0) svg.append(S('line', { class: 'done', x1: x0, x2: x(pos.km), y1: yL, y2: yL }));
+  r.stops.forEach((s, i) => {
+    const cx = x(s[0]), past = s[0] <= pos.km + 1e-9, l = i ? (x(r.stops[i - 1][0]) + cx) / 2 : 0, rt = i < r.stops.length - 1 ? (cx + x(r.stops[i + 1][0])) / 2 : W;
+    const detail = `${kmNum(s[0])} km from the start · ` + (past ? (dates[i] ? `reached ${dayMonth(new Date(dates[i]))}` : 'reached') : `${(s[0] - pos.km).toFixed(1)} km to go`);
+    const hit = S('rect', { class: 'hit', x: l, y: 0, width: Math.max(1, rt - l), height: 36, tabindex: 0, 'aria-label': `${s[1]}, ${detail}` });
+    const show = () => tip.show(s[1], detail, cx, yL - 10, W, -200), hide = () => { tip.hidden = true; };
+    hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide); hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
+    svg.append(S('circle', { class: 'stop' + (past ? ' past' : ''), cx, cy: yL, r: 4 })); hits.push(hit);
+  });
+  svg.append(S('circle', { class: 'dot', cx: x(pos.km), cy: yL, r: 6 }));
+  for (const [s, at, anchor] of [[r.stops[0], 0, 'start'], [r.stops[r.stops.length - 1], W, 'end']]) { const t = S('text', { x: at, y: H - 8, 'text-anchor': anchor, class: 'xl' }); t.textContent = s[1]; svg.append(t); }
+  svg.append(...hits);
   box.append(svg, tip);
 }
 
@@ -1304,10 +1475,13 @@ function renderOverview() {
   const plan = trainer.data.plan, pos = plan && !plan.reachedAt && trainer.pos(plan), up = $('planNext');   // the next session of your goal plan
   up.hidden = !pos; up.textContent = '';
   if (pos) {
-    const ses = weekSessions(plan, plan.stages[pos.slot])[pos.j];
-    up.append(el('div', { className: 'sess', style: 'margin:-8px 0 16px' }, el('div', { className: 'st', textContent: 'Plan' }), el('div', { className: 'n', textContent: `${ses.name} · ${ses.minutes} min` }),
-      el('div', { className: 's', textContent: `week ${pos.slot + 1} of ${plan.stages.length} · ${ses.text}` }), el('div', { className: 'tools' }, el('button', { textContent: 'Set up', onclick: () => startPlanSession(pos.slot, pos.j) }))));
+    const ses = weekSessions(plan, plan.stages[pos.slot])[pos.j], due = planDue(plan), row = el('div', { className: 'sess', style: 'margin:-8px 0 16px' });
+    if (due && due <= today) row.dataset.s = 'next';   // planned for today, or missed: the label stands out
+    row.append(el('div', { className: 'st', textContent: due ? dueLabel(due) : 'Plan' }), el('div', { className: 'n', textContent: `${ses.name} · ${ses.minutes} min` }),
+      el('div', { className: 's', textContent: `week ${pos.slot + 1} of ${plan.stages.length} · ${ses.text}` }), el('div', { className: 'tools' }, el('button', { textContent: 'Set up', onclick: () => startPlanSession(pos.slot, pos.j) })));
+    up.append(row);
   }
+  renderRouteRow();
 }
 function renderDash() {
   const P = periodOf(ui.period), list = between(P.from, P.to), t = totals(list), prev = P.prevFrom ? totals(between(P.prevFrom, P.from)) : null;
@@ -1354,10 +1528,26 @@ function renderDash() {
     record('Most active day', fmtMin(perDay[topDay]), null, new Date(topDay + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }));
     record('Longest streak', plural(streaks(list).best, 'day'), null, 'days in a row with a walk');
   }
+  const yr = calendarChart($('year'), store.list);
+  $('yearText').textContent = `${plural(yr.active, 'day')} with a walk out of the last ${yr.days}` + (yr.topDay ? ` · most on ${yr.topDay.d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}: ${fmtMin(yr.topDay.s)}` : '') + '. Weeks run from Monday at the top to Sunday.';
+  const ms = milestones(store.list), mb = $('milestones'), mn = $('milestonesNext'); mb.textContent = ''; mn.textContent = '';
+  const stone = g => el('div', {}, el('div', { className: 'l', textContent: g.l }), el('div', { className: 'v', textContent: g.v }),
+    el('div', { className: 'd' }, g.w ? el('button', { className: 'link', textContent: walkDate(g.w), onclick: () => openWalk(g.w.id) }) : new Date(g.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })));
+  if (!ms.got.length) mb.append(el('div', { className: 'empty', textContent: 'None yet. The first ones are 10 km, 5 hours, 10 walks and 3 days in a row.' }));
+  for (const g of ms.got.slice(0, 6)) mb.append(stone(g));
+  if (ms.next.length) {
+    const grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px' });
+    for (const n of ms.next) grid.append(el('div', { className: 'goal', style: 'margin:12px 0 0' }, el('b', { textContent: n.goal }), ` · ${n.now}`,
+      el('div', { className: 'meter', role: 'meter', ariaValueMin: 0, ariaValueMax: 100, ariaValueNow: Math.round(Math.min(1, n.share) * 100), ariaLabel: n.goal }, el('i', { style: `width:${Math.min(100, n.share * 100)}%` }))));
+    mn.append(el('div', { className: 'lbl', style: 'margin-top:16px', textContent: 'Next' }), grid);
+  }
+  if (ms.got.length > 6) { const all = el('details', {}, el('summary', { textContent: `All ${ms.got.length} milestones` })), g = el('div', { className: 'records tight' }); for (const x of ms.got.slice(6)) g.append(stone(x)); all.append(g); mn.append(all); }
+  renderRoute();
   $('walkCount').textContent = list.length ? `${plural(list.length, 'walk')} · tap a walk for its details` : '';
   walkTable($('tablewrap'), list, ['date', 'start', 'time', 'km', 'kmh', 'kcal', 'steps', 'incline', 'mfp'], 'No walks in this period.');
 }
 function renderHistory() {
+  journeyCheck();
   if (ui.view === 'dashboard') renderDash(); else if (ui.view === 'train') renderTrain(); else renderOverview();
   if ($('walkDlg').open) renderWalk();
 }
@@ -1626,19 +1816,32 @@ const parseTime = text => { const m = /^\s*(\d{1,3})(?::([0-5]?\d))?\s*$/.exec(t
 // it gives the speed you can hold over another distance.
 const raceKmh = (kmh12, distM) => distM / 1000 / (12 * (distM / (kmh12 * 200)) ** 1.06 / 60);
 const predictS = (kmh12, distM) => distM / (raceKmh(kmh12, distM) / 3.6);
+const levelFor = (distM, timeS) => distM / 200 / (distM / (200 * distM / timeS * 3.6)) ** (1 / 1.06);   // the other way round: the 12-minute speed that predicts this time
 const RAMP_S = 10;   // a goal attempt starts from the warm-up speed, so the belt needs a moment to get up to pace
 const fastestS = distM => Math.ceil(distM / (app.limits.max / 3.6)) + RAMP_S + 5;   // the shortest goal time this pad can make
 const goalKmh = (distM, timeS) => { const L = app.limits; return Math.min(L.max, +(Math.ceil(distM / (timeS - RAMP_S) * 3.6 / L.step - 1e-6) * L.step).toFixed(2)); };   // the belt speed for the attempt
 const trainer = {
   // level: the speed you can hold for 12 minutes. plan.stages: one entry per week, each a step of the progression (a repeated week repeats its step).
-  data: { level: null, tests: [], plan: null, workouts: [], kcal: { kcal: 300, min: 45 }, updatedAt: '' },
+  // journey: the virtual route you are on, { id, name, km, startAt, doneAt }; journeys: the ones you finished.
+  data: { level: null, tests: [], plan: null, workouts: [], kcal: { kcal: 300, min: 45 }, journey: null, journeys: [], updatedAt: '' },
   valid(d) { return !!d && typeof d === 'object' && Array.isArray(d.tests) && (d.plan == null || (typeof d.plan === 'object' && Array.isArray(d.plan.stages) && Array.isArray(d.plan.done))); },
   adopt(d) {   // take over the trainer state from storage, a backup or another device
     if (!this.valid(d)) return false;
-    this.data = { level: d.level || null, tests: d.tests, plan: d.plan || null, workouts: Array.isArray(d.workouts) ? d.workouts.filter(validWorkout) : [], kcal: d.kcal || { kcal: 300, min: 45 }, updatedAt: d.updatedAt || '' };
+    const j = d.journey, okRoute = x => !!x && typeof x === 'object' && typeof x.id === 'string' && x.km > 0 && !isNaN(Date.parse(x.startAt));
+    this.data = { level: d.level || null, tests: d.tests, plan: d.plan || null, workouts: Array.isArray(d.workouts) ? d.workouts.filter(validWorkout) : [], kcal: d.kcal || { kcal: 300, min: 45 },
+      journey: okRoute(j) ? j : null, journeys: Array.isArray(d.journeys) ? d.journeys.filter(okRoute) : [], updatedAt: d.updatedAt || '' };
     return true;
   },
-  load() { if (DEMO) return; try { this.adopt(JSON.parse(localStorage.getItem(TRAINER_KEY) || 'null')); } catch (e) { /* keep the defaults */ } },
+  load() {
+    if (DEMO) {   // sample test results and a route under way, so the demo has something to show
+      const ago = n => new Date(Date.now() - n * DAY_MS).toISOString();
+      this.data.tests = [[110, 5.1], [82, 5.4], [54, 5.3], [26, 5.8], [3, 6.1]].map(([n, kmh]) => ({ at: ago(n), metres: Math.round(kmh * 200), kmh }));
+      this.data.level = { kmh: 6.1, at: ago(3), source: 'test' };
+      this.data.journey = { id: 'pieterpad', name: 'Pieterpad', km: 506, startAt: startOfDay(new Date(Date.now() - 200 * DAY_MS)).toISOString() };
+      return;
+    }
+    try { this.adopt(JSON.parse(localStorage.getItem(TRAINER_KEY) || 'null')); } catch (e) { /* keep the defaults */ }
+  },
   keep() { if (!DEMO) localStorage.setItem(TRAINER_KEY, JSON.stringify(this.data)); },
   save() { this.data.updatedAt = new Date().toISOString(); this.keep(); renderHistory(); sync.schedule(); },
   get shared() { return this.data.updatedAt ? this.data : null; },
@@ -1649,7 +1852,7 @@ const trainer = {
   },
   createPlan(p) {
     if (this.kmh == null || Math.abs(this.kmh - p.kmh) > 0.001) this.data.level = { kmh: p.kmh, at: new Date().toISOString(), source: 'entered' };
-    this.data.plan = { id: 'p' + Date.now().toString(36), createdAt: new Date().toISOString(), distanceM: p.distM, timeS: p.timeS, perWeek: p.perWeek, n: p.weeks, stages: Array.from({ length: p.weeks }, (_, i) => i), done: [], settled: [], startKmh: p.kmh, base: { stage: 0, kmh: p.kmh } };
+    this.data.plan = { id: 'p' + Date.now().toString(36), createdAt: new Date().toISOString(), distanceM: p.distM, timeS: p.timeS, perWeek: p.perWeek, days: p.days, n: p.weeks, stages: Array.from({ length: p.weeks }, (_, i) => i), done: [], settled: [], startKmh: p.kmh, base: { stage: 0, kmh: p.kmh } };
     this.save();
   },
   endPlan() { this.data.plan = null; this.save(); },
@@ -1666,7 +1869,8 @@ const trainer = {
     const plan = this.data.plan, key = `${slot}.${j}`, at = new Date().toISOString();
     if (ses.kind === 'test' && res.testM) this.addTest(res.testM, res.walkId);
     if (!plan || plan.id !== planId || plan.done.some(d => d.key === key)) { this.save(); return; }
-    const entry = { key, at, walkId: res.walkId, kind: ses.kind, share: +res.share.toFixed(2) };
+    const entry = { key, at, walkId: res.walkId, kind: ses.kind, share: +res.share.toFixed(2) }, due = planDue(plan);
+    if (due) entry.due = dayKey(due);   // the day it was planned for, so a session done early does not pull the next one forward
     if (ses.kind === 'goal') {
       if (!res.goalS) { toast('Goal attempt not finished. It stays next on your plan.', 7000); return; }
       entry.resultS = res.goalS; plan.done.push(entry);
@@ -1694,7 +1898,9 @@ const trainer = {
   },
   skip(slot, j) {
     const plan = this.data.plan; if (!plan) return;
-    plan.done.push({ key: `${slot}.${j}`, at: new Date().toISOString(), skipped: true }); this.afterWeek(plan, slot); this.save();
+    const due = planDue(plan), entry = { key: `${slot}.${j}`, at: new Date().toISOString(), skipped: true };
+    if (due) entry.due = dayKey(due);
+    plan.done.push(entry); this.afterWeek(plan, slot); this.save();
   },
   afterWeek(plan, slot) {   // when a week is complete: repeat it if it was too hard, skip one ahead if it was all too easy
     const mine = plan.done.filter(d => d.key.startsWith(slot + '.'));
@@ -1719,6 +1925,37 @@ const trainer = {
     plan.stages.splice(pos.slot + 1, 1); this.save();
   }
 };
+// Session days: the weekdays you train on. The next session is planned for the first of them after the last session, so the plan
+// follows what you actually did; a session you missed stays next and the ones behind it move along.
+const WEEK = [1, 2, 3, 4, 5, 6, 0];   // Monday first; the numbers are those of Date.getDay()
+const dayName = (d, long) => new Date(2024, 0, 7 + d).toLocaleDateString(undefined, { weekday: long ? 'long' : 'short' });   // 7 January 2024 was a Sunday
+const daysText = days => WEEK.filter(d => days.includes(d)).map(d => dayName(d)).join(', ');
+function dayPicker(box, days, toggle) {   // one button per weekday; the pressed ones are session days
+  box.textContent = '';
+  for (const d of WEEK) {
+    const b = el('button', { type: 'button', textContent: dayName(d), title: dayName(d, true), onclick: () => toggle(days.includes(d) ? days.filter(x => x !== d) : days.concat(d).sort()) });
+    b.setAttribute('aria-pressed', String(days.includes(d))); box.append(b);
+  }
+}
+function planDue(plan) {   // the day the next session of the plan is planned for; null for a plan without session days
+  const days = plan.days, last = plan.done[plan.done.length - 1];
+  if (!Array.isArray(days) || !days.length) return null;
+  let d = startOfDay(new Date(plan.createdAt));
+  if (last) { const done = startOfDay(new Date(last.at)), due = last.due ? new Date(last.due + 'T00:00') : done; d = addDays(done > due ? done : due, 1); }
+  while (!days.includes(d.getDay())) d = addDays(d, 1);
+  return d;
+}
+function planDates(plan, n) {   // the days of the next n sessions; one you missed is done today at the earliest
+  const first = planDue(plan), today = startOfDay(new Date());
+  if (!first || n < 1) return [];
+  const out = [first];
+  for (let d = first < today ? today : first; out.length < n;) { do d = addDays(d, 1); while (!plan.days.includes(d.getDay())); out.push(d); }
+  return out;
+}
+function dueLabel(due) {   // when a session is planned, seen from today
+  const n = Math.round((due - startOfDay(new Date())) / DAY_MS), wd = dayName(due.getDay());
+  return n < 0 ? `Missed ${wd}` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 7 ? wd : `${wd} ${dayMonth(due)}`;
+}
 function testSession() {
   const warm = quantize(trainer.kmh ? trainer.kmh * 0.7 : 3.5);
   return { kind: 'test', name: '12-minute test', text: '3 min warm-up, then 12 minutes as far as you can at a pace you can hold. You set the speed.',
@@ -1867,9 +2104,9 @@ function deleteWorkout() {
 }
 
 /* ---------- the Train tab ---------- */
-let planWeeks = 8, weeksTouched = false, levelFromLog = false, kcalFilled = '';
+let planWeeks = 8, weeksTouched = false, levelFromLog = false, kcalFilled = '', pickDays = [1, 3, 6], editDays = null;   // editDays: session days being changed on a running plan
 function planAdvice() {   // the advice under the goal form; returns the inputs when they make a plan
-  const distM = Math.round(Number($('tDist').value) * 1000), timeS = parseTime($('tTime').value), kmh = Number($('tLevel').value), perWeek = Number($('tPerWeek').value), max = app.limits.max;
+  const distM = Math.round(Number($('tDist').value) * 1000), timeS = parseTime($('tTime').value), kmh = Number($('tLevel').value), perWeek = pickDays.length, max = app.limits.max;
   let text, ok = false;
   if (!(distM >= 500) || !(timeS > 0)) text = 'Enter a distance and the time you want to do it in, for example 5 km in 45:00.';
   else {
@@ -1878,6 +2115,7 @@ function planAdvice() {   // the advice under the goal form; returns the inputs 
     if (timeS < fastestS(distM)) text += `This pad tops out at ${max.toFixed(1)} km/h: ${kmText(distM)} takes it ${fmtDur(Math.ceil(distM / (max / 3.6)))} at full speed, so with getting up to speed the fastest goal is ${fmtDur(fastestS(distM))}.`;
     else if (!(kmh >= 1)) text += 'Enter the speed you can hold for 12 minutes, or take the 12-minute test first.';
     else if (kmh > max + 1e-6) text += `Your level cannot be above the pad's top speed of ${max.toFixed(1)} km/h.`;
+    else if (perWeek < 2 || perWeek > 5) text += `Pick 2 to 5 session days: ${perWeek} chosen now.`;
     else {
       const vc = raceKmh(kmh, distM), gap = Math.max(0, vg / vc - 1), need = Math.ceil(gap / 0.0125) + 1, advised = Math.min(24, Math.max(4, need));
       if (!weeksTouched) planWeeks = advised;
@@ -1889,8 +2127,8 @@ function planAdvice() {   // the advice under the goal form; returns the inputs 
     }
   }
   $('tAdvice').textContent = text; $('tWeeks').textContent = planWeeks; $('tErr').hidden = true;
-  $('tWeeksNote').textContent = ok ? `${plural(planWeeks * perWeek, 'session')} in all` : '';
-  return ok ? { distM, timeS, kmh, perWeek, weeks: planWeeks } : null;
+  $('tWeeksNote').textContent = ok ? `${plural(planWeeks * perWeek, 'session')} in all, ${perWeek} a week` : '';
+  return ok ? { distM, timeS, kmh, perWeek, days: pickDays.slice(), weeks: planWeeks } : null;
 }
 function renderPlan(plan) {
   const box = $('planView'), pos = trainer.pos(plan), total = plan.stages.length * plan.perWeek, done = plan.done.length;
@@ -1908,15 +2146,20 @@ function renderPlan(plan) {
     box.append(el('p', {}, plan.reachedAt ? `Goal reached on ${date(plan.reachedAt)}: ${kmText(plan.distanceM)} in ${fmtDur(plan.resultS)}.` : 'Every session of this plan is done.'));
     tools.append(el('button', { className: 'primary', textContent: 'Set a new goal', onclick: () => trainer.endPlan() }));
   } else {
-    const finish = new Date(Date.now() + (total - done) / plan.perWeek * 7 * DAY_MS);
-    box.append(el('div', { className: 'charthead' }, el('h2', { textContent: `Week ${pos.slot + 1} of ${plan.stages.length}` }), el('span', { textContent: `${done} of ${total} sessions done · at ${plan.perWeek} a week you finish around ${dayMonth(finish)}` })));
+    const dates = planDates(plan, total - done), due = dates[0], finish = dates.length ? dates[dates.length - 1] : new Date(Date.now() + (total - done) / plan.perWeek * 7 * DAY_MS);
+    box.append(el('div', { className: 'charthead' }, el('h2', { textContent: `Week ${pos.slot + 1} of ${plan.stages.length}` }),
+      el('span', { textContent: `${done} of ${total} sessions done · ${due ? 'on ' + daysText(plan.days) : `at ${plan.perWeek} a week`} you finish around ${dayMonth(finish)}` })));
+    if (due && due < startOfDay(new Date())) box.append(el('p', { className: 'hint', style: 'margin:4px 0 0', textContent: `The session of ${dayName(due.getDay(), true)} ${dayMonth(due)} is still open. Do it when you can, or skip it: the sessions after it move along.` }));
     weekSessions(plan, plan.stages[pos.slot]).forEach((ses, j) => {
-      const entry = plan.done.find(d => d.key === `${pos.slot}.${j}`), isNext = j === pos.j;
-      const row = el('div', { className: 'sess' }, el('div', { className: 'st', textContent: entry ? (entry.skipped ? 'Skipped' : 'Done') : isNext ? 'Next' : '' }), el('div', { className: 'n', textContent: `${ses.name} · ${ses.minutes} min` }), el('div', { className: 's', textContent: ses.text }));
+      const entry = plan.done.find(d => d.key === `${pos.slot}.${j}`), isNext = j === pos.j, when = !entry && dates[j - pos.j];
+      const row = el('div', { className: 'sess' }, el('div', { className: 'st', textContent: entry ? (entry.skipped ? 'Skipped' : 'Done') : when ? dueLabel(when) : isNext ? 'Next' : '' }), el('div', { className: 'n', textContent: `${ses.name} · ${ses.minutes} min` }), el('div', { className: 's', textContent: ses.text }));
       row.dataset.s = entry ? 'done' : isNext ? 'next' : 'todo';
       if (isNext) row.append(el('div', { className: 'tools' }, el('button', { className: 'primary', textContent: 'Set up', onclick: () => startPlanSession(pos.slot, j) }), el('button', { textContent: 'Skip', onclick: () => trainer.skip(pos.slot, j) })));
       box.append(row);
     });
+    const chosen = editDays || plan.days || [], pick = el('div', { className: 'seg days', role: 'group', ariaLabel: 'Session days' });
+    dayPicker(pick, chosen, next => { if (next.length === plan.perWeek) { plan.days = next; editDays = null; trainer.save(); } else { editDays = next; renderTrain(); } });   // saved once the number of days fits the plan
+    box.append(el('div', { className: 'lbl', textContent: chosen.length === plan.perWeek ? 'Session days' : `Session days: pick ${plan.perWeek}, ${chosen.length} chosen now` + (plan.days ? ` (still on ${daysText(plan.days)})` : '') }), pick);
     tools.append(el('button', { textContent: 'Add a week', title: 'Repeat this week before moving on', onclick: () => trainer.addWeek() }), el('button', { textContent: 'Remove a week', title: 'Skip the week after this one', onclick: () => trainer.removeWeek() }),
       el('button', { textContent: 'End plan', onclick: () => { if (confirm('End this plan? Your walks and test results stay.')) trainer.endPlan(); } }));
   }
@@ -1942,8 +2185,10 @@ function renderTrain() {
   else {
     if (!$('tLevel').value) { const guess = trainer.kmh || logLevel(); if (guess) { $('tLevel').value = Math.min(app.limits.max, guess).toFixed(1); levelFromLog = !trainer.kmh; } }
     else if (trainer.kmh && levelFromLog) { $('tLevel').value = trainer.kmh.toFixed(1); levelFromLog = false; }   // a test result replaces the guess
+    dayPicker($('tDays'), pickDays, next => { pickDays = next; renderTrain(); });
     planAdvice();
   }
+  if (!plan || plan.reachedAt) editDays = null;
   const mine = $('workoutList'); mine.textContent = '';
   if (!d.workouts.length) mine.append(el('div', { className: 'empty', textContent: 'No workouts yet. A workout is a warm-up, a few parts that repeat, and a cool-down.' }));
   for (const w of d.workouts) {
@@ -1952,6 +2197,10 @@ function renderTrain() {
       el('div', { className: 's', textContent: workoutText(w) + ` · ${(p.metres / 1000).toFixed(1)} km` + (p.kcal != null ? ` · about ${Math.round(p.kcal)} kcal` : '') }),
       el('div', { className: 'tools' }, el('button', { className: 'primary', textContent: 'Set up', onclick: () => guide.load(workoutProgram(w)) }), el('button', { textContent: 'Edit', onclick: () => openWorkout(w.id) }))));
   }
+  const lc = $('levelChart'), need = plan && !plan.reachedAt ? levelFor(plan.distanceM, plan.timeS) : 0;
+  lc.hidden = $('levelCap').hidden = d.tests.length < 2;
+  if (!lc.hidden) lineChart(lc, d.tests.map(t => ({ t: Date.parse(t.at), v: t.kmh, title: `${t.kmh.toFixed(1)} km/h`, detail: `${new Date(t.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t.metres.toLocaleString()} m in 12 minutes` })),
+    { label: `Your level in ${d.tests.length} tests: from ${d.tests[0].kmh.toFixed(1)} to ${d.tests[d.tests.length - 1].kmh.toFixed(1)} km/h held for 12 minutes`, val: v => v.toFixed(1), ref: need && need <= app.limits.max ? { v: need, text: `your goal needs ${need.toFixed(1)}` } : null });
   const list = $('testList'); list.textContent = '';
   if (!d.tests.length) list.append(el('div', { className: 'empty', textContent: 'No test yet.' }));
   for (const t of d.tests.slice(-5).reverse()) list.append(el('div', { className: 'sess' }, el('div', { className: 'st', textContent: dayMonth(new Date(t.at)) }), el('div', { className: 'n', textContent: `${t.metres.toLocaleString()} m · ${t.kmh.toFixed(1)} km/h` }),
@@ -1959,6 +2208,319 @@ function renderTrain() {
   const saved = `${d.kcal.kcal}/${d.kcal.min}`, shown = `${$('kKcal').value}/${$('kMin').value}`;   // show the numbers you used last, unless you are typing others
   if (saved !== kcalFilled && (shown === '/' || shown === kcalFilled)) { $('kKcal').value = d.kcal.kcal; $('kMin').value = d.kcal.min; kcalFilled = saved; }
   kcalAdvice();
+}
+
+/* ---------- milestones: round numbers you have passed, with the day you got there ---------- */
+const MILES = [
+  { steps: [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000], of: t => t.m / 1000, text: v => `${v.toLocaleString()} km`, label: 'walked in all', now: v => `${v.toFixed(1)} km now` },
+  { steps: [5, 10, 25, 50, 100, 250, 500, 1000, 2500], of: t => t.s / 3600, text: v => `${v.toLocaleString()} hours`, label: 'on the belt', now: v => `${v.toFixed(1)} hours now` },
+  { steps: [10, 25, 50, 100, 250, 500, 1000, 2500], of: t => t.n, text: v => `${v.toLocaleString()} walks`, label: 'in the log', now: v => `${v} now` }
+], STREAKS = [3, 7, 14, 30, 60, 100, 200, 365];
+function milestones(list) {   // got: what you reached, newest first; next: the first one ahead in each kind
+  const got = [], next = [], run = { m: 0, s: 0, n: 0 }, at = MILES.map(() => 0);
+  let streak = 0, si = 0, prev = null;
+  for (const w of list) {
+    run.m += w.distanceM; run.s += w.durationS; run.n++;
+    MILES.forEach((M, i) => { while (at[i] < M.steps.length && M.of(run) >= M.steps[at[i]]) got.push({ v: M.text(M.steps[at[i]++]), l: M.label, t: w.start, w }); });
+    const d = startOfDay(new Date(w.start)), gap = prev ? Math.round((d - prev) / DAY_MS) : -1;
+    if (gap === 0) continue;   // a second walk on the same day
+    streak = gap === 1 ? streak + 1 : 1; prev = d;
+    while (si < STREAKS.length && streak >= STREAKS[si]) got.push({ v: `${STREAKS[si++]} days in a row`, l: 'streak', t: w.start, w });
+  }
+  MILES.forEach((M, i) => { if (at[i] < M.steps.length) next.push({ goal: M.text(M.steps[at[i]]), now: M.now(M.of(run)), share: M.of(run) / M.steps[at[i]] }); });
+  const cur = streaks(list).current;
+  if (si < STREAKS.length) next.push({ goal: `${STREAKS[si]} days in a row`, now: `${cur} now`, share: cur / STREAKS[si] });
+  for (const j of trainer.data.journeys) got.push({ v: j.name, l: `route finished · ${kmNum(j.km)} km`, t: j.doneAt || j.startAt });
+  const plan = trainer.data.plan;
+  if (plan && plan.reachedAt) got.push({ v: `${kmText(plan.distanceM)} in ${fmtDur(plan.resultS)}`, l: 'goal reached', t: plan.reachedAt });
+  got.sort((a, b) => a.t < b.t ? 1 : -1);
+  return { got, next };
+}
+
+/* ---------- virtual routes: your kilometres laid along a long-distance route ---------- */
+// Each stop is [km from the start, place]. Rounded distances from the routes' own stage tables where they publish them; other sources differ by a few km.
+const ROUTES = [
+  { id: 'marathon', name: 'Marathon', where: 'the classic distance', km: 42.195, stops: [[0, 'Start'], [10, '10 km'], [21.1, 'Halfway'], [30, '30 km'], [42.195, 'Finish']] },
+  { id: 'hadrian', name: 'Hadrian\'s Wall Path', where: 'Wallsend to Bowness-on-Solway, England', km: 135, stops: [[0, 'Wallsend'], [24, 'Heddon-on-the-Wall'], [49, 'Chollerford'], [68, 'Steel Rigg'], [94, 'Walton'], [112, 'Carlisle'], [135, 'Bowness-on-Solway']] },
+  { id: 'whw', name: 'West Highland Way', where: 'Milngavie to Fort William, Scotland', km: 154, stops: [[0, 'Milngavie'], [19, 'Drymen'], [43, 'Rowardennan'], [66, 'Inverarnan'], [85, 'Tyndrum'], [100, 'Inveroran'], [116, 'Kingshouse'], [130, 'Kinlochleven'], [154, 'Fort William']] },
+  { id: 'vierdaagse', name: 'Vierdaagse', where: 'the four days of Nijmegen, 40 km a day, Netherlands', km: 160, stops: [[0, 'Nijmegen'], [40, 'End of day 1, the day of Elst'], [80, 'End of day 2, the day of Wijchen'], [120, 'End of day 3, the day of Groesbeek'], [160, 'Via Gladiola, Nijmegen']] },
+  { id: 'elfsteden', name: 'Elfstedentocht', where: 'the eleven Frisian cities, from and to Leeuwarden, Netherlands', km: 199, stops: [[0, 'Leeuwarden'], [22, 'Sneek'], [26, 'IJlst'], [40, 'Sloten'], [66, 'Stavoren'], [77, 'Hindeloopen'], [86, 'Workum'], [99, 'Bolsward'], [116, 'Harlingen'], [129, 'Franeker'], [174, 'Dokkum'], [199, 'Leeuwarden']] },
+  { id: 'pieterpad', name: 'Pieterpad', where: 'Pieterburen to the Sint-Pietersberg in Maastricht, Netherlands', km: 506, stops: [[0, 'Pieterburen'], [12, 'Winsum'], [34, 'Groningen'], [55, 'Zuidlaren'], [72, 'Rolde'], [90, 'Schoonloo'], [113, 'Sleen'], [134, 'Coevorden'], [153, 'Hardenberg'], [175, 'Ommen'],
+    [195, 'Hellendoorn'], [211, 'Holten'], [226, 'Laren'], [240, 'Vorden'], [257, 'Zelhem'], [274, 'Braamt'], [299, 'Millingen aan de Rijn'], [319, 'Groesbeek'], [334, 'Gennep'], [353, 'Vierlingsbeek'], [377, 'Swolgen'], [398, 'Venlo'], [421, 'Swalmen'], [443, 'Montfort'], [467, 'Sittard'], [489, 'Strabeek'], [506, 'Sint-Pietersberg']] },
+  { id: 'camino', name: 'Camino Francés', where: 'Saint-Jean-Pied-de-Port to Santiago de Compostela, France and Spain', km: 780, stops: [[0, 'Saint-Jean-Pied-de-Port'], [25, 'Roncesvalles'], [67, 'Pamplona'], [114, 'Estella'], [164, 'Logroño'], [288, 'Burgos'], [374, 'Carrión de los Condes'], [414, 'Sahagún'], [470, 'León'], [519, 'Astorga'], [573, 'Ponferrada'], [625, 'O Cebreiro'], [665, 'Sarria'], [780, 'Santiago de Compostela']] }
+];
+const kmNum = km => String(+Number(km).toFixed(1));
+const nearText = km => km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+const routeOf = j => ROUTES.find(r => r.id === j.id) || { id: j.id, name: j.name || 'My route', where: 'your own distance', km: j.km, stops: [[0, 'Start'], [+(j.km / 2).toFixed(1), 'Halfway'], [j.km, 'Finish']] };
+function routePos(r, km) {   // where a number of kilometres puts you on a route
+  km = Math.min(r.km, Math.max(0, km));
+  let i = 0; while (i + 1 < r.stops.length && r.stops[i + 1][0] <= km + 1e-9) i++;
+  const next = r.stops[i + 1] || null;
+  return { km, i, at: r.stops[i], next, toNext: next ? next[0] - km : 0, done: km >= r.km - 1e-9 };
+}
+const route = { baseM: 0, allM: 0, key: '', i: 0 };   // baseM: the metres of the saved walks that count for your route; allM: every metre in the log
+const routeWalks = j => { const from = Date.parse(j.startAt); return store.list.filter(w => Date.parse(w.start) >= from); };
+const liveM = j => rec.a && rec.a.startT >= Date.parse(j.startAt) ? rec.numbers(rec.a).distanceM : 0;   // the walk you are on counts too
+const weekKm = () => { const today = startOfDay(new Date()); return totals(between(addDays(today, -27), addDays(today, 1))).m / 4000; };   // km a week over the last 4 weeks
+function journeyCheck() {   // after every change of the log or the route: add up, and notice a route that is finished
+  const j = trainer.data.journey;
+  route.allM = store.list.reduce((t, w) => t + w.distanceM, 0);
+  route.baseM = j ? routeWalks(j).reduce((t, w) => t + w.distanceM, 0) : 0;
+  if (!j || j.doneAt) return;
+  const r = routeOf(j);
+  if (route.baseM / 1000 < r.km) return;
+  let m = 0; const last = routeWalks(j).find(w => (m += w.distanceM) / 1000 >= r.km - 1e-9) || store.list[store.list.length - 1];
+  j.doneAt = last.end || last.start;
+  trainer.data.journeys.push({ id: j.id, name: r.name, km: r.km, startAt: j.startAt, doneAt: j.doneAt });
+  toast(`Route finished: ${r.name}, ${kmNum(r.km)} km.`, 9000);
+  trainer.save();
+}
+function journeyDates(j, r) {   // the day you reached each place of the route, or null
+  const out = r.stops.map(() => null); let m = 0, i = 0;
+  while (i < out.length && r.stops[i][0] <= 0) out[i++] = j.startAt;
+  for (const w of routeWalks(j)) { m += w.distanceM; while (i < out.length && r.stops[i][0] * 1000 <= m + 0.5) out[i++] = w.start; }
+  return out;
+}
+function journeyTick() {   // during a walk: say so when you pass a place on your route
+  const j = trainer.data.journey;
+  if (!j || j.doneAt || !rec.a) { route.key = ''; return; }
+  const r = routeOf(j), p = routePos(r, (route.baseM + liveM(j)) / 1000), key = j.id + j.startAt + rec.a.id;
+  if (route.key !== key) { route.key = key; route.i = p.i; return; }
+  if (p.i <= route.i) return;
+  route.i = p.i;
+  const msg = p.next ? `You have reached ${p.at[1]}. ${nearText(p.toNext)} to ${p.next[1]}.` : `You have reached ${p.at[1]}: the end of the ${r.name}.`;
+  toast(msg, 9000); voice.say(msg);
+}
+let routePicking = false;   // choosing another route while one is under way
+function routeAdvice() {   // the text under the route form; returns the route to start when the form is complete
+  const id = $('rPick').value, own = id === 'own', r = own ? null : ROUTES.find(x => x.id === id), km = own ? Number($('rKm').value) : r.km, from = $('rFrom').value, t0 = from ? new Date(from + 'T00:00') : null;
+  $('rOwn').hidden = !own; $('rErr').hidden = true;
+  let text = own ? 'Your own distance: a name and a number of kilometres.' : `${kmNum(r.km)} km, ${r.where}, with ${r.stops.length - 2} places on the way.`;
+  const ok = !!t0 && t0 <= new Date() && (!own || (km >= 1 && !!$('rName').value.trim()));
+  if (t0 && t0 > new Date()) text += ' The start date cannot be in the future.';
+  else if (t0 && km > 0) {
+    const had = store.list.filter(w => new Date(w.start) >= t0).reduce((t, w) => t + w.distanceM, 0) / 1000, wk = weekKm();
+    if (had > 0) text += ` Since ${dayMonth(t0)} you have walked ${had.toFixed(1)} km, which counts.`;
+    if (had >= km) text += ' That is the whole route already: pick a later date to walk it from the start.';
+    else if (wk > 0) text += ` At your ${wk.toFixed(1)} km a week of the last 4 weeks, the rest takes about ${plural(Math.ceil((km - had) / wk), 'week')}.`;
+  }
+  $('rAdvice').textContent = text;
+  return ok ? { id: own ? 'own' : r.id, name: own ? $('rName').value.trim() : r.name, km: own ? Math.round(km * 10) / 10 : r.km, startAt: t0.toISOString() } : null;
+}
+function renderRoute() {   // the route card on the dashboard
+  const j = trainer.data.journey, view = $('routeView'), picking = !j || routePicking, date = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  view.textContent = ''; view.hidden = picking; $('routeForm').hidden = !picking; $('btnRouteCancel').hidden = !j;
+  $('routeNote').textContent = picking ? 'your kilometres along a long-distance route' : 'your kilometres along it';
+  if (picking) {
+    if (!$('rPick').options.length) { for (const r of ROUTES) $('rPick').append(el('option', { value: r.id, textContent: `${r.name} · ${kmNum(r.km)} km` })); $('rPick').append(el('option', { value: 'own', textContent: 'Your own distance' })); }
+    if (!$('rFrom').value) $('rFrom').value = dayKey(new Date());
+    $('rFrom').max = dayKey(new Date());
+    routeAdvice();
+  } else {
+    const r = routeOf(j), pos = routePos(r, route.baseM / 1000), dates = journeyDates(j, r), wk = weekKm(), left = r.km - pos.km, chart = el('div', { className: 'chart', style: 'margin:4px 0 12px' });
+    view.append(el('div', { className: 'big', textContent: r.name }), el('div', { className: 'sub', textContent: `${r.where} · walks count from ${date(j.startAt)}` }), chart);
+    routeChart(chart, r, pos, dates);
+    const facts = el('div', { className: 'records tight', style: 'margin-top:0' }), fact = (l, v, d) => facts.append(el('div', {}, el('div', { className: 'l', textContent: l }), el('div', { className: 'v', textContent: v }), el('div', { className: 'd', textContent: d })));
+    fact('Walked', `${pos.km.toFixed(1)} km`, `${Math.floor(pos.km / r.km * 100)}% of ${kmNum(r.km)} km`);
+    if (pos.done) fact('Finished', date(j.doneAt || Date.now()), `started ${date(j.startAt)}`);
+    else {
+      fact('Next place', pos.next[1], `in ${pos.toNext.toFixed(1)} km`);
+      fact('To the finish', `${left.toFixed(1)} km`, r.stops[r.stops.length - 1][1]);
+      fact('Arrival', wk > 0 ? `around ${dayMonth(new Date(Date.now() + left / wk * 7 * DAY_MS))}` : '–', wk > 0 ? `at ${wk.toFixed(1)} km a week, as in your last 4 weeks` : 'walk a little for an estimate');
+    }
+    const all = el('details', {}, el('summary', { textContent: `All ${r.stops.length} places` }));
+    r.stops.forEach((s, i) => all.append(el('div', { className: 'sess' }, el('div', { className: 'st', textContent: `${kmNum(s[0])} km` }), el('div', { className: 'n', textContent: s[1] }),
+      el('div', { className: 's', textContent: s[0] <= pos.km + 1e-9 ? (dates[i] ? `reached ${date(dates[i])}` : 'reached') : `in ${(s[0] - pos.km).toFixed(1)} km` }))));
+    view.append(facts, all, el('div', { className: 'tools' }, el('button', { className: 'primary', textContent: 'Immersive view', onclick: openImm }), el('button', { textContent: pos.done ? 'Pick the next route' : 'Change route', onclick: () => { routePicking = true; renderRoute(); } })));
+  }
+  const fin = $('routeDone'), old = trainer.data.journeys; fin.textContent = '';
+  if (old.length) fin.append(el('div', { className: 'lbl', style: 'margin-top:16px', textContent: 'Finished routes' }));
+  for (const f of old.slice().reverse()) fin.append(el('div', { className: 'sess wk' }, el('div', { className: 'n', textContent: `${f.name} · ${kmNum(f.km)} km` }),
+    el('div', { className: 's', textContent: `${date(f.startAt)} – ${date(f.doneAt || f.startAt)}` })));
+}
+function renderRouteRow() {   // the route on the Walk tab, with the way into the immersive view
+  const j = trainer.data.journey, box = $('routeNext'), row = el('div', { className: 'sess', style: 'margin:-8px 0 16px' }), go = el('button', { textContent: 'Immersive view', onclick: openImm });
+  box.textContent = '';
+  if (j) {
+    const r = routeOf(j), pos = routePos(r, route.baseM / 1000);
+    row.append(el('div', { className: 'st', textContent: 'Route' }), el('div', { className: 'n', textContent: `${r.name} · ${pos.km.toFixed(1)} of ${kmNum(r.km)} km` }),
+      el('div', { className: 's', textContent: pos.done ? 'Finished. The Dashboard has the next route.' : `next: ${pos.next[1]} in ${pos.toNext.toFixed(1)} km` }), el('div', { className: 'tools' }, go));
+  } else row.append(el('div', { className: 'st', textContent: 'Route' }), el('div', { className: 'n', textContent: 'No virtual route yet' }),
+    el('div', { className: 's' }, el('button', { className: 'link', textContent: 'Pick a long route', onclick: () => { location.hash = '#dashboard'; setTimeout(() => $('routeCard').scrollIntoView(), 0); } }), ' and see your kilometres move along it.'), el('div', { className: 'tools' }, go));
+  box.append(row);
+}
+
+/* ---------- immersive view: a full-screen landscape that moves as fast as you walk ---------- */
+const imm = { open: false, fs: false, shown: 0, target: 0, gait: 0, lastF: 0, raf: 0, w: 0, h: 0, dpr: 1, floor: 0, places: [], unit: '', sky: null, skyT: 0, drawn: NaN, dirty: true,
+  calm: matchMedia('(prefers-reduced-motion: reduce)').matches };   // calm: the picture steps along with the pad's numbers instead of moving all the time
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // a fixed "random" number between 0 and 1 for every n, so the landscape is the same each time
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const SKY = {   // colours per time of day; light dims the things that have no colour of their own here
+  night: { top: [9, 14, 36], low: [27, 42, 74], far: [22, 32, 60], mid: [16, 26, 48], near: [12, 22, 38], grass: [14, 30, 28], path: [58, 60, 70], edge: [40, 42, 52], tree: [8, 18, 24], light: 0 },
+  dawn: { top: [60, 78, 130], low: [246, 172, 128], far: [118, 110, 150], mid: [84, 96, 122], near: [58, 86, 88], grass: [62, 98, 66], path: [168, 150, 128], edge: [130, 114, 96], tree: [34, 62, 52], light: 0.6 },
+  day: { top: [64, 140, 220], low: [200, 228, 250], far: [138, 170, 205], mid: [104, 150, 150], near: [80, 140, 100], grass: [96, 160, 84], path: [196, 178, 148], edge: [160, 142, 112], tree: [44, 100, 62], light: 1 },
+  dusk: { top: [44, 52, 100], low: [244, 146, 96], far: [108, 92, 136], mid: [76, 78, 112], near: [52, 70, 84], grass: [50, 82, 62], path: [150, 130, 116], edge: [116, 98, 88], tree: [28, 50, 48], light: 0.5 }
+}, SKY_AT = [[0, 'night'], [5.5, 'night'], [7, 'dawn'], [9, 'day'], [16, 'day'], [18, 'dusk'], [20, 'night'], [24, 'night']];
+function skyNow() {   // the colours of this hour of your day, blended between the two keys around it
+  const d = new Date(), hr = d.getHours() + d.getMinutes() / 60, out = { hr };
+  let i = 0; while (SKY_AT[i + 1][0] <= hr) i++;
+  const a = SKY[SKY_AT[i][1]], b = SKY[SKY_AT[i + 1][1]], p = (hr - SKY_AT[i][0]) / (SKY_AT[i + 1][0] - SKY_AT[i][0]);
+  for (const k in a) out[k] = Array.isArray(a[k]) ? a[k].map((v, n) => Math.round(v + (b[k][n] - v) * p)) : a[k] + (b[k] - a[k]) * p;
+  return out;
+}
+function immWhere() {   // what the view shows: your route, or without one every kilometre in the log
+  const j = trainer.data.journey;
+  return { r: j ? routeOf(j) : null, m: j ? route.baseM + liveM(j) : route.allM + (rec.a ? rec.numbers(rec.a).distanceM : 0) };
+}
+function immSize() {
+  if (!imm.open) return;
+  const c = $('immCanvas');
+  imm.dpr = Math.min(2, window.devicePixelRatio || 1); imm.w = c.clientWidth; imm.h = c.clientHeight;
+  c.width = Math.round(imm.w * imm.dpr); c.height = Math.round(imm.h * imm.dpr); imm.dirty = true;
+}
+function openImm() {
+  if (imm.open) return;
+  const root = document.documentElement;
+  imm.open = true; $('imm').hidden = false; document.querySelector('.app').inert = true; document.body.style.overflow = 'hidden'; document.body.classList.add('immersive');
+  if (root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});   // where full screen is refused, the view still fills the window
+  immSize(); imm.shown = imm.target = immWhere().m; imm.lastF = 0; imm.gait = 0; imm.sky = null;
+  render(); imm.raf = requestAnimationFrame(immFrame); $('btnImmExit').focus();
+}
+function closeImm() {
+  if (!imm.open) return;
+  imm.open = false; $('imm').hidden = true; document.querySelector('.app').inert = false; document.body.style.overflow = ''; document.body.classList.remove('immersive'); cancelAnimationFrame(imm.raf);
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  renderHistory();
+}
+function immSync(st, n, kcal, connected) {   // the numbers and buttons on top of the landscape; called with every render
+  if (!imm.open) return;
+  const { r, m } = immWhere(), L = app.live, g = guide, cur = app.target != null ? app.target : L.speed || 0, unit = r ? r.id + r.km : '';
+  imm.target = m;
+  if (imm.unit !== unit) { imm.unit = unit; imm.places = r ? r.stops.map(s => [s[0] * 1000, s[1]]) : []; imm.shown = m; imm.dirty = true; }
+  $('immSpeed').textContent = (L.speed || 0).toFixed(1);
+  $('immStats').textContent = connected ? `${fmtDur(n.durationS)} · ${fmtKm(n.distanceM)} km` + (kcal == null ? '' : ` · ${Math.round(kcal)} kcal`) : 'Not connected. Leave this view to connect the pad.';
+  $('immBar').parentNode.hidden = !r;
+  if (r) {
+    const pos = routePos(r, m / 1000);
+    $('immRoute').textContent = r.name;
+    $('immWhere').textContent = pos.done ? `Finished: ${kmNum(r.km)} km. The Dashboard has the next route.` : `${pos.km.toFixed(2)} of ${kmNum(r.km)} km · ${pos.next[1]} in ${nearText(pos.toNext)}`;
+    $('immBar').style.width = pos.km / r.km * 100 + '%';
+  } else { $('immRoute').textContent = 'Open road'; $('immWhere').textContent = `${(m / 1000).toFixed(2)} km walked in all. Pick a route on the Dashboard to walk towards a place.`; }
+  const gl = $('immGuide'), next = g.state === 'running' ? g.prog.parts[g.i + 1] : null, lost = !$('banner').hidden && (!connected || $('banner').dataset.kind === 'crit');
+  gl.hidden = g.state === 'none';
+  gl.textContent = g.state === 'running' ? `${g.part.label} · ${g.left().text} · ` + (next ? `next: ${next.label}${next.speed != null ? ' at ' + next.speed.toFixed(1) + ' km/h' : ''}` : 'then the belt stops')
+    : g.state === 'hold' ? (g.held ? `Set the feet to ${feetText(g.part.feet)}, then press Continue session.` : 'The belt stops for a change of the feet.')
+    : g.state === 'ready' ? `${g.prog.name}: ${g.prog.text}` : g.state === 'starting' ? 'Starting…' : '';
+  $('immBanner').hidden = !lost; $('immBanner').textContent = lost ? $('banner').textContent : '';   // a lost connection has to be seen here too
+  $('immWarn').hidden = !(connected && watch.warnT); $('immWarnLeft').textContent = watch.left;
+  const bs = $('btnImmStart');
+  bs.textContent = g.state === 'hold' ? 'Continue session' : g.state === 'ready' ? 'Start session' : st === 'paused' ? 'Resume' : 'Start';
+  bs.disabled = !connected || (g.state === 'hold' ? !g.held : g.state === 'ready' ? !(st === 'idle' || st === 'paused' || st === 'running') : !(st === 'idle' || st === 'paused'));
+  $('btnImmStop').disabled = !connected;
+  $('btnImmDown').disabled = st !== 'running' || cur <= app.limits.min; $('btnImmUp').disabled = st !== 'running' || cur >= app.limits.max;
+  const floor = $('imm').querySelector('.hud').getBoundingClientRect().top - 14;   // the ground ends above the controls
+  if (Math.abs(floor - imm.floor) > 1) { imm.floor = floor; imm.dirty = true; }
+}
+function immFrame(ts) {   // every screen refresh: move on at the belt speed, and steer gently towards the distance the pad reports
+  if (!imm.open) return;
+  imm.raf = requestAnimationFrame(immFrame);
+  const dt = imm.lastF ? Math.min(0.1, (ts - imm.lastF) / 1000) : 0, st = machineState(), v = st === 'running' || st === 'stopping' ? (app.live.speed || 0) / 3.6 * SIM_RATE : 0, gap = imm.target - imm.shown;
+  imm.lastF = ts;
+  if (!imm.sky || ts - imm.skyT > 30000) { imm.sky = skyNow(); imm.skyT = ts; imm.dirty = true; }
+  if (imm.calm || Math.abs(gap) > 40 + v * 3) imm.shown = imm.target;
+  else imm.shown += Math.max(0, v * dt + gap * Math.min(1, dt * 1.5));
+  imm.gait = imm.calm ? 0 : imm.gait + ((v > 0 ? 1 : 0) - imm.gait) * Math.min(1, dt * 4);
+  if (imm.shown === imm.drawn && !imm.dirty && (imm.gait < 0.01 || imm.gait > 0.99)) return;   // nothing moved
+  imm.drawn = imm.shown; imm.dirty = false;
+  immDraw();
+}
+function immDraw() {
+  const c = $('immCanvas'), g = c.getContext('2d'), w = imm.w, h = imm.h, sky = imm.sky, pos = imm.shown, light = sky.light;
+  if (!w || !h) return;
+  const floor = Math.min(h, Math.max(h * 0.5, imm.floor || h)), ppm = h / 13, wx = Math.round(w * (w > h ? 0.3 : 0.36));   // ppm: pixels per metre at the path; wx: where you walk
+  const yHor = floor - h * 0.2, yPath = floor - h * 0.11, yPathB = floor - h * 0.015, yFeet = floor - h * 0.05;
+  const shade = col => col.map(v => Math.round(v * (0.42 + 0.58 * light))), blob = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill(); };
+  g.setTransform(imm.dpr, 0, 0, imm.dpr, 0, 0); g.globalAlpha = 1;
+  const grad = g.createLinearGradient(0, 0, 0, yHor); grad.addColorStop(0, rgb(sky.top)); grad.addColorStop(1, rgb(sky.low));
+  g.fillStyle = grad; g.fillRect(0, 0, w, h);
+  if (light < 0.4) { g.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { g.globalAlpha = (0.4 - light) / 0.4 * (0.35 + 0.65 * hash(i + 77)); const s = 1 + hash(i + 900) * 1.4; g.fillRect(hash(i) * w, hash(i + 500) * yHor * 0.85, s, s); } g.globalAlpha = 1; }
+  const day = (sky.hr - 6.5) / 12.5;   // the sun crosses between 6:30 and 19:00, the moon keeps its place
+  if (day > 0 && day < 1) {
+    const sx = w * (0.12 + 0.76 * day), sy = yHor - Math.sin(Math.PI * day) * yHor * 0.72 - h * 0.02, halo = g.createRadialGradient(sx, sy, 0, sx, sy, h * 0.2);
+    halo.addColorStop(0, 'rgba(255,244,214,.6)'); halo.addColorStop(1, 'rgba(255,244,214,0)');
+    g.fillStyle = halo; g.fillRect(sx - h * 0.2, sy - h * 0.2, h * 0.4, h * 0.4); g.fillStyle = 'rgb(255,247,224)'; blob(sx, sy, h * 0.034, h * 0.034);
+  } else { const mx = w * 0.78, my = yHor * 0.3; g.fillStyle = 'rgb(232,238,252)'; blob(mx, my, h * 0.03, h * 0.03); g.fillStyle = rgb(sky.top); blob(mx + h * 0.014, my - h * 0.006, h * 0.026, h * 0.026); }
+  g.fillStyle = `rgba(255,255,255,${0.12 + 0.5 * light})`;   // clouds, far away
+  for (let sp = h * 0.9, off = pos * ppm * 0.02, i = Math.floor((off - sp) / sp); i <= Math.ceil((off + w + sp) / sp); i++) {
+    const x = i * sp + hash(i * 7 + 3) * sp * 0.6 - off, y = yHor * (0.14 + 0.4 * hash(i * 7 + 4)), s = h * (0.03 + 0.03 * hash(i * 7 + 5));
+    blob(x, y, s * 2.2, s * 0.7); blob(x - s * 1.2, y + s * 0.2, s * 1.4, s * 0.55); blob(x + s * 1.3, y + s * 0.25, s * 1.6, s * 0.5);
+  }
+  const hills = (f, yBase, amp, col, seed) => {   // a ridge that moves slower the farther away it is
+    const off = pos * ppm * f; g.fillStyle = rgb(col); g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w + 8; x += 8) { const X = (x + off) / h; g.lineTo(x, yBase - amp * (0.55 * Math.sin(X * 2.1 + seed) + 0.3 * Math.sin(X * 5.3 + seed * 2.7) + 0.15 * Math.sin(X * 11.7 + seed * 5.1))); }
+    g.lineTo(w, h); g.closePath(); g.fill();
+  };
+  hills(0.04, yHor - h * 0.12, h * 0.09, sky.far, 1.3); hills(0.1, yHor - h * 0.055, h * 0.06, sky.mid, 4.1); hills(0.22, yHor - h * 0.012, h * 0.035, sky.near, 7.7);
+  g.fillStyle = rgb(sky.grass); g.fillRect(0, yHor, w, h - yHor);
+  const f = 0.5, sp = ppm * 5, off = pos * ppm * f, things = [];   // trees, and houses where the route passes a place
+  for (let i = Math.floor((off - wx - sp * 2) / sp); i <= Math.ceil((off + w - wx + sp * 2) / sp); i++) {
+    const a = hash(i * 3 + 1), b = hash(i * 3 + 2), k = hash(i * 3 + 3), X = i * sp + (a - 0.5) * sp * 0.7, metre = X / (ppm * f), town = imm.places.some(p => Math.abs(p[0] - metre) < 110);
+    if (town || b >= 0.3) things.push({ x: wx + X - off, y: yHor + (yPath - yHor) * (0.1 + 0.6 * k), a, b, k, house: town && b < 0.7 });
+  }
+  things.sort((p, q) => p.y - q.y);
+  for (const t of things) {
+    const tone = col => col.map(v => Math.round(v * (0.82 + 0.36 * t.a)));
+    if (t.house) {
+      const hw = h * 0.07 * (0.8 + 0.5 * t.a), hh = hw * 0.62, lit = light < 0.6;
+      g.fillStyle = rgb(shade([232, 222, 204])); g.fillRect(t.x - hw / 2, t.y - hh, hw, hh);
+      g.fillStyle = rgb(shade([156, 74, 54])); g.beginPath(); g.moveTo(t.x - hw * 0.58, t.y - hh); g.lineTo(t.x, t.y - hh - hw * 0.42); g.lineTo(t.x + hw * 0.58, t.y - hh); g.closePath(); g.fill();
+      g.fillStyle = lit ? 'rgb(255,214,120)' : rgb(shade([84, 104, 124])); g.fillRect(t.x - hw * 0.32, t.y - hh * 0.72, hw * 0.2, hh * 0.3); g.fillRect(t.x + hw * 0.12, t.y - hh * 0.72, hw * 0.2, hh * 0.3);
+    } else {
+      const s = h * (0.07 + 0.08 * t.k);
+      g.fillStyle = rgb(sky.edge.map(v => Math.round(v * 0.6))); g.fillRect(t.x - s * 0.05, t.y - s * 0.4, s * 0.1, s * 0.4);
+      g.fillStyle = rgb(tone(sky.tree));
+      if (t.b < 0.55) { g.beginPath(); g.moveTo(t.x - s * 0.3, t.y - s * 0.2); g.lineTo(t.x, t.y - s); g.lineTo(t.x + s * 0.3, t.y - s * 0.2); g.closePath(); g.fill(); }
+      else { blob(t.x, t.y - s * 0.62, s * 0.36, s * 0.4); blob(t.x - s * 0.2, t.y - s * 0.48, s * 0.24, s * 0.26); blob(t.x + s * 0.2, t.y - s * 0.5, s * 0.25, s * 0.27); }
+    }
+  }
+  g.fillStyle = rgb(sky.tree);   // low bushes along the far side of the path
+  for (let sb = ppm * 3.4, ob = pos * ppm * 0.8, i = Math.floor((ob - wx - sb) / sb); i <= Math.ceil((ob + w - wx + sb) / sb); i++) if (hash(i * 5 + 9) < 0.5) { const s = h * (0.012 + 0.012 * hash(i * 5 + 8)); blob(wx + i * sb + hash(i * 5 + 7) * sb * 0.6 - ob, yPath - s * 0.5, s * 1.5, s); }
+  g.fillStyle = rgb(sky.path); g.fillRect(0, yPath, w, yPathB - yPath);
+  g.fillStyle = rgb(sky.edge); g.fillRect(0, yPath, w, 2); g.fillRect(0, yPathB - 2, w, 2);
+  g.fillStyle = rgb(sky.grass.map(v => Math.round(v * 0.82))); g.fillRect(0, yPathB, w, h - yPathB);
+  const mMin = pos - wx / ppm - 10, mMax = pos + (w - wx) / ppm + 10, sx = m => wx + (m - pos) * ppm;   // from here on everything is on the path: 1 metre is ppm pixels
+  g.fillStyle = rgb(sky.edge, 0.55);
+  for (let i = Math.floor(mMin / 0.9); i <= mMax / 0.9; i++) blob(sx(i * 0.9 + hash(i * 2 + 11) * 0.7), yPath + 4 + (yPathB - yPath - 8) * hash(i * 2 + 12), ppm * 0.05, ppm * 0.02);
+  const board = (x, text, poleH, big) => {
+    const fs = Math.max(11, ppm * (big ? 0.3 : 0.22)); g.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const bw = g.measureText(text).width + fs * 1.2, bh = fs * 1.7, by = yPath - poleH;
+    g.fillStyle = rgb(shade([96, 90, 84])); g.fillRect(x - ppm * 0.03, by, ppm * 0.06, poleH);
+    g.fillStyle = rgb((big ? [252, 252, 248] : [238, 232, 216]).map(v => Math.round(v * (0.62 + 0.38 * light)))); g.beginPath();   // signs stay readable at night if (g.roundRect) g.roundRect(x - bw / 2, by, bw, bh, 4); else g.rect(x - bw / 2, by, bw, bh); g.fill();
+    g.fillStyle = 'rgb(22,28,38)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, by + bh / 2 + 1);
+  };
+  for (let M = Math.max(0, Math.ceil(mMin / 100) * 100); M <= mMax; M += 100) {
+    if (imm.places.some(p => Math.abs(p[0] - M) < 20)) continue;   // a place has its own sign
+    if (M % 1000 === 0) board(sx(M), `${M / 1000} km`, ppm * 1.25, false);
+    else { g.fillStyle = rgb(shade([244, 244, 240])); g.fillRect(sx(M) - ppm * 0.04, yPath - ppm * 0.5, ppm * 0.08, ppm * 0.5); g.fillStyle = rgb(shade([214, 60, 60])); g.fillRect(sx(M) - ppm * 0.04, yPath - ppm * 0.5, ppm * 0.08, ppm * 0.1); }
+  }
+  imm.places.forEach((p, i) => {
+    if (p[0] < mMin - 20 || p[0] > mMax + 20) return;
+    const last = i === imm.places.length - 1, x = sx(p[0]);
+    board(x, p[1], ppm * (last ? 2.7 : 2.1), true);
+    if (last) { g.fillStyle = rgb(shade([96, 90, 84])); g.fillRect(x - ppm * 0.03, yPath - ppm * 3.3, ppm * 0.06, ppm * 0.6); }
+    if (last) for (let q = 0; q < 12; q++) { g.fillStyle = (q + Math.floor(q / 4)) % 2 ? 'rgb(22,28,38)' : rgb(shade([250, 250, 250])); g.fillRect(x + ppm * 0.03 + (q % 4) * ppm * 0.16, yPath - ppm * 3.3 + Math.floor(q / 4) * ppm * 0.16, ppm * 0.16, ppm * 0.16); }   // a finish flag
+  });
+  const ph = pos / 1.5 * 6.2832, L = 0.46 * ppm, gait = imm.gait, ink = light > 0.35 ? [26, 34, 46] : [236, 240, 250];   // you: one stride cycle every 1.5 m
+  const leg = p => { const th = 0.5 * Math.sin(p) * gait, kx = L * Math.sin(th), ky = L * Math.cos(th), sh = th - 0.9 * Math.max(0, Math.cos(p)) * gait; return [kx, ky, kx + L * Math.sin(sh), ky + L * Math.cos(sh)]; };
+  const arm = (p, x, y) => { const a = -0.5 * Math.sin(p) * gait, ex = x + 0.3 * ppm * Math.sin(a), ey = y + 0.3 * ppm * Math.cos(a), b = a + 0.15 + 0.35 * gait; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.lineTo(ex + 0.28 * ppm * Math.sin(b), ey + 0.28 * ppm * Math.cos(b)); g.stroke(); };
+  const near = leg(ph), far = leg(ph + Math.PI), hipY = yFeet - Math.max(near[3], far[3]), lean = 0.05 * ppm * gait, shY = hipY - 0.56 * ppm;
+  const limb = (l, x) => { g.beginPath(); g.moveTo(x, hipY); g.lineTo(x + l[0], hipY + l[1]); g.lineTo(x + l[2], hipY + l[3]); g.stroke(); };
+  g.fillStyle = 'rgba(0,0,0,.18)'; blob(wx, yFeet + ppm * 0.03, ppm * 0.36, ppm * 0.06);
+  g.strokeStyle = rgb(ink, 0.7); g.lineWidth = ppm * 0.1; g.lineCap = g.lineJoin = 'round';
+  limb(far, wx); arm(ph + Math.PI, wx + lean, shY + ppm * 0.06);   // each arm swings against the leg on its side
+  g.strokeStyle = g.fillStyle = rgb(ink); g.lineWidth = ppm * 0.14; g.beginPath(); g.moveTo(wx, hipY); g.lineTo(wx + lean, shY); g.stroke();
+  blob(wx + lean * 1.4, shY - ppm * 0.2, ppm * 0.12, ppm * 0.12);
+  g.lineWidth = ppm * 0.1; limb(near, wx); arm(ph, wx + lean, shY + ppm * 0.06);
 }
 
 /* ---------- wiring ---------- */
@@ -1976,6 +2538,23 @@ $('planForm').onsubmit = e => {
   weeksTouched = false; trainer.createPlan(p);
 };
 $('btnTest').onclick = setUpTest;
+$('routeForm').oninput = routeAdvice;
+$('routeForm').onsubmit = e => {
+  e.preventDefault();
+  const p = routeAdvice(), cur = trainer.data.journey;
+  if (!p) { $('rErr').textContent = $('rPick').value === 'own' ? 'Give your route a name and a distance of at least 1 km, and a start date that is not in the future.' : 'Pick a start date that is not in the future.'; $('rErr').hidden = false; return; }
+  if (cur && !cur.doneAt && !confirm(`Leave the ${routeOf(cur).name}? Your walks stay in the log, but your place on this route is not kept.`)) return;
+  trainer.data.journey = p; routePicking = false; route.key = ''; trainer.save();
+};
+$('btnRouteCancel').onclick = () => { routePicking = false; renderRoute(); };
+$('btnImmExit').onclick = closeImm; $('btnImmStop').onclick = cmdStop; $('btnImmKeep').onclick = () => watch.keepGoing();
+$('btnImmStart').onclick = () => { voice.unlock(); if (guide.state === 'ready' || guide.state === 'hold') guide.begin(); else cmdStart(); };
+$('btnImmUp').onclick = () => nudge(app.limits.step); $('btnImmDown').onclick = () => nudge(-app.limits.step);
+document.addEventListener('fullscreenchange', () => {   // leaving full screen (Esc, or the phone's back gesture) also leaves the immersive view
+  if (document.fullscreenElement) imm.fs = true; else if (imm.fs) { imm.fs = false; closeImm(); }
+  immSize();
+});
+window.addEventListener('resize', immSize);
 $('btnWorkoutNew').onclick = () => openWorkout(null);
 $('btnPartAdd').onclick = () => { const last = draft.parts[draft.parts.length - 1]; draft.parts.push({ label: '', kmh: last.kmh, len: last.len, unit: last.unit, incline: 0 }); renderParts(); workoutSummary(); };
 $('workoutForm').oninput = workoutSummary; $('workoutForm').onsubmit = saveWorkout;
