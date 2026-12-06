@@ -40,8 +40,8 @@ app with a simulated pad and sample data.
   compared with the period before; a trend chart for time, distance, kcal, steps
   or speed; when you walk by weekday and by time of day; your bests; a calendar
   of the last 12 months; milestones; a virtual route; all walks.
-- **Immersive view**: a full-screen landscape that moves as fast as you walk
-  (see below).
+- **Immersive view**: real footage of the route on the full screen, played as
+  fast as you walk (see below).
 - Tap a walk for its speed curve, to correct its incline setting or weight, or
   to delete it.
 - CSV export, JSON backup and restore (restore merges, so it also moves walks
@@ -148,16 +148,21 @@ card shows the route as a line with its places, the next place and how far it
 is, and when you get to the end at the pace of your last 4 weeks. During a walk
 the app says so when you reach a place.
 
-| Route | Length |
-|---|---|
-| Marathon | 42.2 km |
-| Hadrian's Wall Path, England | 135 km |
-| West Highland Way, Scotland | 154 km |
-| Vierdaagse of Nijmegen, 4 days of 40 km | 160 km |
-| Elfstedentocht, Friesland | 199 km |
-| Pieterpad, Netherlands | 506 km |
-| Camino Francés, France and Spain | 780 km |
-| Your own distance | any |
+| Route | Length | Footage |
+|---|---|---|
+| Dune trail, Kijkduin to Kwintsheul, Netherlands | 10 km | all of it |
+| Dam tot Damloop, Amsterdam to Zaandam | 16.1 km | all of it |
+| Marathon, on the course of the Rotterdam Marathon | 42.2 km | all of it |
+| Hadrian's Wall Path, England | 135 km | all of it |
+| West Highland Way, Scotland | 154 km | all of it |
+| St Oswald's Way, England | 156 km | all of it |
+| Vierdaagse of Nijmegen, 4 days of 40 km | 160 km | none |
+| Elfstedentocht, Friesland | 199 km | none |
+| Pieterpad, Netherlands | 506 km | none |
+| Camino Francés, France and Spain | 780 km | 546 km |
+| Your own distance | any | none |
+
+*Footage* is what the immersive view can show of the route itself (see below).
 
 The distances to the places are rounded to whole kilometres, from the routes'
 own stage tables where they publish them (Pieterpad, West Highland Way,
@@ -167,15 +172,55 @@ particular is quoted between about 765 and 800 km.
 ## Immersive view
 
 **Immersive view** (on the Walk view and on the route card) fills the screen
-with a landscape that scrolls at your belt speed: hills, trees, a post every
-100 m and a sign every kilometre. On a route you walk towards its places: each
-one has houses and a name sign, and the end has a finish flag. The sky follows
-the time of day. Speed, time, distance and calories stay on screen with +, −,
-Start and Stop, and so do the guided-session cues and the stepping-off warning.
+with real footage: videos that people filmed from their own eyes while they
+walked or ran the route. It is made for a screen in front of the pad. The video
+plays as fast as the belt runs, stands still when the belt stops, and is at the
+place on the route where your kilometres are, so the next walk goes on where
+this one ended. A strip under the picture has your place on the route, speed,
+time, distance and calories, with +, −, Start and Stop, the guided-session cues
+and the stepping-off warning. Nothing is laid over the picture.
 
-The picture is drawn by the page itself; it is not video or a map. Leave it
-with the × or by leaving full screen. If your device is set to reduce motion,
-the picture steps along once a second instead of moving all the time.
+The videos are on YouTube and are played from there with YouTube's own player,
+so the view needs an internet connection, and YouTube may show advertising.
+The makers:
+
+| Route | Videos by | Filmed |
+|---|---|---|
+| West Highland Way | Scottish Walks & Beyond, 25 videos, 29 hours | walking |
+| Camino Francés | Virtual Pilgrim, 23 of its 33 stages, 124 hours | walking |
+| Hadrian's Wall Path | Run with Dr. Howey, 13 videos, 13 hours | running |
+| St Oswald's Way | Run with Dr. Howey, 16 videos, 14 hours | running |
+| Marathon | Virtual Runner's High, Rotterdam Marathon 2026 | running, in the race |
+| Dam tot Damloop | Dutch Nature Running, the 2025 race | running, in the race |
+| Dune trail | Virtual Runner's High | running |
+
+- **How fast it plays.** The app knows how many kilometres each video covers
+  and how long it lasts, and sets the playing speed to yours. YouTube plays
+  between 0.25 and 2 times normal speed, in steps of 0.05, so the app moves
+  between the two steps around your speed to stay at the right place. Footage
+  that was filmed walking looks natural at walking speeds. Footage that was
+  filmed running (about 11 to 13 km/h) plays slowed down, at about 0.4 times
+  for a walk of 5 km/h, which is less smooth; under about 3 km/h it runs at
+  the slowest speed and waits now and then.
+- **Where a video is on the route.** Within a stage of a route the videos share
+  the kilometres by their length, so between two places the picture can be a
+  few hundred metres off. It is right again at the next place.
+- **Routes without footage.** I found no footage that follows the Pieterpad,
+  the Vierdaagse or the Elfstedentocht, and the Camino videos miss ten stages
+  (Belorado to Burgos, Terradillos to Calzadilla de los Hermanillos, Astorga to
+  Rabanal, and O Cebreiro to Pedrouzo). There, and without a route, the view
+  shows **scenery**: the footage of one of the routes above, which you pick in
+  the strip. Scenery goes on where you left it and starts again at its end.
+  Your kilometres keep counting for your own route.
+- **Sound** is off until you press **Sound**. Where the browser does not let a
+  video start with sound, the app turns it off again and says so.
+- A video that YouTube does not play (removed, or not allowed outside
+  youtube.com) is skipped. After three in a row the view says so and offers
+  **Try again**; the walk is logged as usual.
+
+Leave the view with the × or by leaving full screen. To add or replace footage,
+edit `FILMS` in `docs/index.html`: per route the stages, each with its videos
+and their lengths in seconds.
 
 ## Stepping off
 

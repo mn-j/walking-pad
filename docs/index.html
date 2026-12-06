@@ -122,26 +122,31 @@ select { font: inherit; color: var(--ink); background: var(--surface); border: 1
 .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-left: 6px; }
 .seg.days { margin: 4px 0 12px; }
 .seg.days button { padding: 8px 10px; }
-#imm { position: fixed; inset: 0; z-index: 5; background: #0b1026; color: #fff; font-variant-numeric: tabular-nums; }
-#imm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#imm .pane { background: rgba(8,12,20,.6); border-radius: 14px; padding: 10px 14px; }
-#imm .stack { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: grid; gap: 8px; max-width: 560px; }
-#imm .top { margin-right: 56px; }
-#imm .top b { display: block; font-size: 16px; }
-#imm .top span, #imm #immGuide { font-size: 14px; }
-#imm .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); margin-top: 8px; overflow: hidden; }
-#imm .bar i { display: block; height: 100%; border-radius: 3px; background: #6aabf1; }
-#imm .alert { color: var(--ink); margin: 0; }
-#imm .x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; background: rgba(8,12,20,.6); color: #fff; font-size: 22px; }
-#imm .hud { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+#imm { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #000; color: var(--ink); font-variant-numeric: tabular-nums; color-scheme: dark;   /* dark, whatever the page is */
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --hair: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --wash: rgba(51,140,237,.16); --btn: #338ced; --btn-ink: #0b0b0b; }
+#immStage { position: relative; flex: 1; min-height: 0; }   /* the footage; nothing is laid over it */
+#immStage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#immMsg { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--page); color: var(--ink2); }
+#immMsg p { margin: 0; max-width: 44ch; }
+#imm .alert { margin: 8px 12px 0; }
+#imm .deck { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; background: var(--surface); padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
+#imm .where { flex: 1 1 280px; min-width: 0; font-size: 13px; color: var(--ink2); }
+#imm .where b { font-size: 15px; color: var(--ink); margin-right: 8px; }
+#imm .line { display: flex; align-items: center; gap: 10px; min-height: 26px; }
+#imm .line > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#imm .line select { margin-left: auto; max-width: 46vw; padding: 2px 6px; }
+#imm .bar { height: 4px; border-radius: 2px; background: var(--hair); margin: 2px 0; overflow: hidden; }
+#imm .bar i { display: block; height: 100%; border-radius: 2px; background: var(--series-1); }
+#imm .hud, #imm .side { display: flex; align-items: center; justify-content: center; gap: 10px; }
+@media (max-width: 640px) { #imm .hud { flex: 1 1 100%; flex-wrap: wrap; } #imm .hud .sp { min-width: 120px; } #imm .side { flex: 1 1 100%; } }
 #imm .hud .sp { text-align: center; min-width: 150px; }
-#imm .hud .sp b { font-size: 46px; font-weight: 600; line-height: 1; }
-#imm .hud .sp span { font-size: 13px; opacity: .85; margin-left: 4px; }
-#imm .hud .sp div { font-size: 13px; opacity: .9; margin-top: 2px; }
-#imm .hud .round { width: 52px; height: 52px; padding: 0; border-radius: 50%; font-size: 24px; }
-#imm .hud .tools { margin: 0; }
-#imm .hud .tools button { font-size: 15px; padding: 12px 20px; }
-body.immersive #toasts { bottom: auto; top: 34%; }   /* clear of the controls */
+#imm .hud .sp b { font-size: 40px; font-weight: 600; line-height: 1; }
+#imm .hud .sp span { font-size: 13px; color: var(--ink2); margin-left: 4px; }
+#imm .hud .sp div { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+#imm .round { width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 22px; }
+#imm .hud .primary, #imm .hud .danger { padding: 12px 20px; }
+#imm .side button[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); }
+body.immersive #toasts { bottom: auto; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* still read out; the line under the footage shows the message */
 .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .cols2 > * { min-width: 0; }
 .filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); }
@@ -415,19 +420,22 @@ button { touch-action: manipulation; }
   </section>
 </div>
 <div id="imm" hidden>
-  <canvas id="immCanvas" role="img" aria-label="A landscape that moves as fast as you walk"></canvas>
-  <div class="stack">
-    <div class="pane top"><b id="immRoute"></b><span id="immWhere"></span><div class="bar"><i id="immBar"></i></div></div>
-    <div class="alert" id="immBanner" role="alert" hidden></div>
-    <div class="alert" id="immWarn" role="alert" hidden><span>No steps counted. The belt stops in <b id="immWarnLeft" aria-hidden="true">8</b> s.</span><button id="btnImmKeep">I am still walking</button></div>
-    <div class="pane" id="immGuide" hidden></div>
-  </div>
-  <button class="x" id="btnImmExit" aria-label="Leave the immersive view">&times;</button>
-  <div class="pane hud">
-    <button id="btnImmDown" class="round" aria-label="Slower">&minus;</button>
-    <div class="sp"><b id="immSpeed">0.0</b><span>km/h</span><div id="immStats"></div></div>
-    <button id="btnImmUp" class="round" aria-label="Faster">+</button>
-    <div class="tools"><button id="btnImmStart" class="primary">Start</button><button id="btnImmStop" class="danger">Stop</button></div>
+  <div id="immStage"><div id="immPlayer"></div><div id="immMsg" hidden><p id="immMsgText"></p><button id="btnImmRetry" hidden>Try again</button></div></div>
+  <div class="alert" id="immBanner" role="alert" hidden></div>
+  <div class="alert" id="immWarn" role="alert" hidden><span>No steps counted. The belt stops in <b id="immWarnLeft" aria-hidden="true">8</b> s.</span><button id="btnImmKeep">I am still walking</button></div>
+  <div class="deck">
+    <div class="where">
+      <div class="line"><span><b id="immRoute"></b><span id="immWhere"></span></span></div>
+      <div class="bar"><i id="immBar"></i></div>
+      <div class="line"><span id="immInfo"></span><select id="immScene" aria-label="Scenery" title="Scenery: the footage for where your route has none" hidden></select></div>
+    </div>
+    <div class="hud">
+      <button id="btnImmDown" class="round" aria-label="Slower">&minus;</button>
+      <div class="sp"><b id="immSpeed">0.0</b><span>km/h</span><div id="immStats"></div></div>
+      <button id="btnImmUp" class="round" aria-label="Faster">+</button>
+      <button id="btnImmStart" class="primary">Start</button><button id="btnImmStop" class="danger">Stop</button>
+    </div>
+    <div class="side"><button id="btnImmSound" aria-pressed="false">Sound</button><button class="round" id="btnImmExit" aria-label="Leave the immersive view">&times;</button></div>
   </div>
 </div>
 <dialog id="askDlg">
@@ -2240,15 +2248,51 @@ function milestones(list) {   // got: what you reached, newest first; next: the 
 /* ---------- virtual routes: your kilometres laid along a long-distance route ---------- */
 // Each stop is [km from the start, place]. Rounded distances from the routes' own stage tables where they publish them; other sources differ by a few km.
 const ROUTES = [
-  { id: 'marathon', name: 'Marathon', where: 'the classic distance', km: 42.195, stops: [[0, 'Start'], [10, '10 km'], [21.1, 'Halfway'], [30, '30 km'], [42.195, 'Finish']] },
+  { id: 'duinen', name: 'Dune trail', where: 'Kijkduin to Kwintsheul through the dunes of The Hague, Netherlands', km: 10, stops: [[0, 'Kijkduin'], [5, 'Halfway'], [10, 'Kwintsheul']] },
+  { id: 'damloop', name: 'Dam tot Damloop', where: 'Amsterdam to Zaandam, ten English miles, Netherlands', km: 16.1, stops: [[0, 'Amsterdam'], [8, 'Halfway'], [16.1, 'Zaandam']] },
+  { id: 'marathon', name: 'Marathon', where: 'the classic distance, on the course of the Rotterdam Marathon', km: 42.195, stops: [[0, 'Start'], [10, '10 km'], [21.1, 'Halfway'], [30, '30 km'], [42.195, 'Finish']] },
   { id: 'hadrian', name: 'Hadrian\'s Wall Path', where: 'Wallsend to Bowness-on-Solway, England', km: 135, stops: [[0, 'Wallsend'], [24, 'Heddon-on-the-Wall'], [49, 'Chollerford'], [68, 'Steel Rigg'], [94, 'Walton'], [112, 'Carlisle'], [135, 'Bowness-on-Solway']] },
   { id: 'whw', name: 'West Highland Way', where: 'Milngavie to Fort William, Scotland', km: 154, stops: [[0, 'Milngavie'], [19, 'Drymen'], [43, 'Rowardennan'], [66, 'Inverarnan'], [85, 'Tyndrum'], [100, 'Inveroran'], [116, 'Kingshouse'], [130, 'Kinlochleven'], [154, 'Fort William']] },
+  { id: 'oswald', name: 'St Oswald\'s Way', where: 'Holy Island to Heavenfield, England', km: 156, stops: [[0, 'Holy Island'], [31, 'Bamburgh'], [53, 'Craster'], [75, 'Warkworth'], [104, 'Rothbury'], [128, 'Kirkwhelpington'], [156, 'Heavenfield']] },
   { id: 'vierdaagse', name: 'Vierdaagse', where: 'the four days of Nijmegen, 40 km a day, Netherlands', km: 160, stops: [[0, 'Nijmegen'], [40, 'End of day 1, the day of Elst'], [80, 'End of day 2, the day of Wijchen'], [120, 'End of day 3, the day of Groesbeek'], [160, 'Via Gladiola, Nijmegen']] },
   { id: 'elfsteden', name: 'Elfstedentocht', where: 'the eleven Frisian cities, from and to Leeuwarden, Netherlands', km: 199, stops: [[0, 'Leeuwarden'], [22, 'Sneek'], [26, 'IJlst'], [40, 'Sloten'], [66, 'Stavoren'], [77, 'Hindeloopen'], [86, 'Workum'], [99, 'Bolsward'], [116, 'Harlingen'], [129, 'Franeker'], [174, 'Dokkum'], [199, 'Leeuwarden']] },
   { id: 'pieterpad', name: 'Pieterpad', where: 'Pieterburen to the Sint-Pietersberg in Maastricht, Netherlands', km: 506, stops: [[0, 'Pieterburen'], [12, 'Winsum'], [34, 'Groningen'], [55, 'Zuidlaren'], [72, 'Rolde'], [90, 'Schoonloo'], [113, 'Sleen'], [134, 'Coevorden'], [153, 'Hardenberg'], [175, 'Ommen'],
     [195, 'Hellendoorn'], [211, 'Holten'], [226, 'Laren'], [240, 'Vorden'], [257, 'Zelhem'], [274, 'Braamt'], [299, 'Millingen aan de Rijn'], [319, 'Groesbeek'], [334, 'Gennep'], [353, 'Vierlingsbeek'], [377, 'Swolgen'], [398, 'Venlo'], [421, 'Swalmen'], [443, 'Montfort'], [467, 'Sittard'], [489, 'Strabeek'], [506, 'Sint-Pietersberg']] },
   { id: 'camino', name: 'Camino Francés', where: 'Saint-Jean-Pied-de-Port to Santiago de Compostela, France and Spain', km: 780, stops: [[0, 'Saint-Jean-Pied-de-Port'], [25, 'Roncesvalles'], [67, 'Pamplona'], [114, 'Estella'], [164, 'Logroño'], [288, 'Burgos'], [374, 'Carrión de los Condes'], [414, 'Sahagún'], [470, 'León'], [519, 'Astorga'], [573, 'Ponferrada'], [625, 'O Cebreiro'], [665, 'Sarria'], [780, 'Santiago de Compostela']] }
 ];
+/* ---------- footage: videos that other people filmed while they walked or ran these routes ---------- */
+// by: the YouTube channel. Each leg is [km from, km to, [video, its length in seconds]...]: the videos of a leg share its kilometres by their length.
+// Kilometres outside the legs have no footage. The lengths are corrected by the player once it has a video.
+const FILMS = {
+  marathon: { by: 'Virtual Runner\'s High', legs: [[0, 42.195, ['TpOKaMpdLwU', 12351]]] },
+  duinen: { by: 'Virtual Runner\'s High', legs: [[0, 10, ['P3tmQjudL9M', 2746]]] },
+  damloop: { by: 'Dutch Nature Running', legs: [[0, 16.1, ['TfznELehN1E', 5294]]] },
+  hadrian: { by: 'Run with Dr. Howey', legs: [[0, 135, ['k_J_pVV_D-c', 3709], ['fxGtT9WkboQ', 3698], ['AIZhzlVmcWw', 3610], ['RBMOegRT9zQ', 3723], ['G7qoHRK6-Qc', 3684], ['8jWfS8wgYPc', 3651], ['FD7hdncQJYo', 3694], ['HxEg1Gz_0SI', 3675], ['cpXpnD1PuSU', 3665], ['8Y5PsCcQcns', 3681], ['5WaYXznAJIU', 3019], ['00o2shoiBWE', 3310], ['eHnos-z3PjY', 2346]]] },
+  whw: { by: 'Scottish Walks & Beyond', legs: [
+    [0, 11, ['_dlu7j3i4Uo', 6811]], [11, 19, ['ukOAoBCNVII', 5177]], [19, 31, ['EPwqURJzny8', 4314], ['wr_y5ZAZeQ0', 3637]], [31, 43, ['s_O9WPDIyYI', 7921]],
+    [43, 54.5, ['UnCplOH_QcQ', 6360], ['9Im-gdvMP6k', 2304]], [54.5, 76, ['AI_m72sJ5mo', 4625], ['BmMTuWvbdjg', 4723], ['HYIiHNvbRKE', 4026], ['pMHoQ_fzMZ8', 4117]],
+    [76, 85, ['eCgF44748s8', 3726], ['3JH5LYizs60', 3631]], [85, 96, ['X-iGGjToWCY', 6147]], [96, 114.5, ['Agjh0F-3YKI', 4885], ['WhfrNFEod8c', 4454], ['cFlFFydH4UU', 1861]],
+    [114.5, 130, ['IoKupUY4FDk', 2449], ['t8VjtFPXi8o', 1941], ['KZgh121tPJQ', 5565]],
+    [130, 154, ['U0SE66Tk3Tw', 2445], ['-MJNxlgubMs', 2266], ['FjAfpKAxJTo', 3269], ['ViXWr9fC7zk', 3815], ['J1BdX9gScn0', 4487]]] },
+  oswald: { by: 'Run with Dr. Howey', legs: [
+    [0, 31, ['rW_UOH9ZE6s', 3149], ['oi1Py-MZ2vU', 2950], ['YHUVE5FZnRU', 3541]], [31, 53, ['b-WHVCxQsds', 3865], ['uqw5MAMv8ZI', 3676]], [53, 75, ['wmpABgN_H_4', 3745], ['OZbj2TirLaI', 3335]],
+    [75, 104, ['Dqgj-dEEYIM', 3499], ['ZyIi0vwP-eI', 2586], ['biCeL_7G2pA', 3741]], [104, 128, ['QzEsvR8BSSI', 2525], ['tsbmPsjIy3Q', 2627], ['CtanSqyb34k', 3151]],
+    [128, 156, ['6C3fNTTPJv8', 3278], ['gS-7OKCqpys', 2955], ['41kalMvB4JI', 2697]]] },
+  camino: { by: 'Virtual Pilgrim', legs: [
+    [0, 25, ['uZbG6oHcqL4', 23466]], [25, 47, ['Gy4FMdVGsjE', 17191]], [47, 67, ['rmq25HxDN20', 19882]], [67, 91, ['n0Ur3PI65oU', 19022]], [91, 114, ['Vylue7K6qj8', 19017]],
+    [114, 136, ['s1JEIrVaaZg', 17371]], [136, 164, ['QbQMZjRkALc', 23787]], [164, 193, ['cJ8lK95Hld8', 29355]], [193, 214, ['iE6H5F42F-k', 17579]], [214, 237, ['y4ujyfU3i00', 18230]],
+    [288, 309, ['KG2S_9qhlbg', 17822]], [309, 329, ['-Qw46lijS8g', 16534]], [329, 354, ['j81ZkoOUgFk', 18211]], [354, 374, ['U0hsZ_5haAA', 16489]], [374, 401, ['2hhEEVcSPX0', 20315]],
+    [427, 451, ['OgvUDZ6EEKU', 19739]], [451, 470, ['AF9UQbDQ-rk', 14059]], [470, 490, ['DSz_mvnrVFg', 15474]], [490, 519, ['-Z431Vf2Rcg', 25119]], [541, 566, ['fdGeeAmfryo', 20059]],
+    [566, 596, ['6UA-EgNEnzc', 22101]], [596, 625, ['FacOTiPg7XU', 20078]], [760, 780, ['Qb5d6IfGfxg', 14482]]] }
+};
+for (const id in FILMS) {   // lay the videos along the route (from m0 to m1), and end to end as one film (at)
+  const f = FILMS[id]; f.id = id; f.clips = []; f.m = 0;
+  for (const [a, b, ...vids] of f.legs) {
+    const secs = vids.reduce((t, v) => t + v[1], 0); let m = a * 1000;
+    for (const [vid, s] of vids) { const len = (b - a) * 1000 * s / secs; f.clips.push({ vid, s, m0: m, m1: m + len, at: f.m }); m += len; f.m += len; }
+  }
+}
+const filmText = r => { const f = FILMS[r.id]; return !f ? '' : f.m >= r.km * 1000 - 1 ? 'footage' : `footage of ${Math.round(f.m / 1000)} km`; };   // for the lists of routes
 const kmNum = km => String(+Number(km).toFixed(1));
 const nearText = km => km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 const routeOf = j => ROUTES.find(r => r.id === j.id) || { id: j.id, name: j.name || 'My route', where: 'your own distance', km: j.km, stops: [[0, 'Start'], [+(j.km / 2).toFixed(1), 'Halfway'], [j.km, 'Finish']] };
@@ -2312,13 +2356,14 @@ function renderRoute() {   // the route card on the dashboard
   view.textContent = ''; view.hidden = picking; $('routeForm').hidden = !picking; $('btnRouteCancel').hidden = !j;
   $('routeNote').textContent = picking ? 'your kilometres along a long-distance route' : 'your kilometres along it';
   if (picking) {
-    if (!$('rPick').options.length) { for (const r of ROUTES) $('rPick').append(el('option', { value: r.id, textContent: `${r.name} · ${kmNum(r.km)} km` })); $('rPick').append(el('option', { value: 'own', textContent: 'Your own distance' })); }
+    if (!$('rPick').options.length) { for (const r of ROUTES) $('rPick').append(el('option', { value: r.id, textContent: `${r.name} · ${kmNum(r.km)} km` + (filmText(r) && ` · ${filmText(r)}`) })); $('rPick').append(el('option', { value: 'own', textContent: 'Your own distance' })); }
     if (!$('rFrom').value) $('rFrom').value = dayKey(new Date());
     $('rFrom').max = dayKey(new Date());
     routeAdvice();
   } else {
     const r = routeOf(j), pos = routePos(r, route.baseM / 1000), dates = journeyDates(j, r), wk = weekKm(), left = r.km - pos.km, chart = el('div', { className: 'chart', style: 'margin:4px 0 12px' });
-    view.append(el('div', { className: 'big', textContent: r.name }), el('div', { className: 'sub', textContent: `${r.where} · walks count from ${date(j.startAt)}` }), chart);
+    view.append(el('div', { className: 'big', textContent: r.name }), el('div', { className: 'sub', textContent: `${r.where} · walks count from ${date(j.startAt)}` }),
+      el('div', { className: 'sub', textContent: FILMS[r.id] ? `The immersive view has ${filmText(r)} of this route, by ${FILMS[r.id].by} on YouTube.` : 'There is no footage of this route: the immersive view shows the scenery you pick there.' }), chart);
     routeChart(chart, r, pos, dates);
     const facts = el('div', { className: 'records tight', style: 'margin-top:0' }), fact = (l, v, d) => facts.append(el('div', {}, el('div', { className: 'l', textContent: l }), el('div', { className: 'v', textContent: v }), el('div', { className: 'd', textContent: d })));
     fact('Walked', `${pos.km.toFixed(1)} km`, `${Math.floor(pos.km / r.km * 100)}% of ${kmNum(r.km)} km`);
@@ -2350,67 +2395,146 @@ function renderRouteRow() {   // the route on the Walk tab, with the way into th
   box.append(row);
 }
 
-/* ---------- immersive view: a full-screen landscape that moves as fast as you walk ---------- */
-const imm = { open: false, fs: false, shown: 0, target: 0, gait: 0, lastF: 0, raf: 0, w: 0, h: 0, dpr: 1, floor: 0, places: [], unit: '', sky: null, skyT: 0, drawn: NaN, dirty: true,
-  calm: matchMedia('(prefers-reduced-motion: reduce)').matches };   // calm: the picture steps along with the pad's numbers instead of moving all the time
-const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // a fixed "random" number between 0 and 1 for every n, so the landscape is the same each time
-const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-const SKY = {   // colours per time of day; light dims the things that have no colour of their own here
-  night: { top: [9, 14, 36], low: [27, 42, 74], far: [22, 32, 60], mid: [16, 26, 48], near: [12, 22, 38], grass: [14, 30, 28], path: [58, 60, 70], edge: [40, 42, 52], tree: [8, 18, 24], light: 0 },
-  dawn: { top: [60, 78, 130], low: [246, 172, 128], far: [118, 110, 150], mid: [84, 96, 122], near: [58, 86, 88], grass: [62, 98, 66], path: [168, 150, 128], edge: [130, 114, 96], tree: [34, 62, 52], light: 0.6 },
-  day: { top: [64, 140, 220], low: [200, 228, 250], far: [138, 170, 205], mid: [104, 150, 150], near: [80, 140, 100], grass: [96, 160, 84], path: [196, 178, 148], edge: [160, 142, 112], tree: [44, 100, 62], light: 1 },
-  dusk: { top: [44, 52, 100], low: [244, 146, 96], far: [108, 92, 136], mid: [76, 78, 112], near: [52, 70, 84], grass: [50, 82, 62], path: [150, 130, 116], edge: [116, 98, 88], tree: [28, 50, 48], light: 0.5 }
-}, SKY_AT = [[0, 'night'], [5.5, 'night'], [7, 'dawn'], [9, 'day'], [16, 'day'], [18, 'dusk'], [20, 'night'], [24, 'night']];
-function skyNow() {   // the colours of this hour of your day, blended between the two keys around it
-  const d = new Date(), hr = d.getHours() + d.getMinutes() / 60, out = { hr };
-  let i = 0; while (SKY_AT[i + 1][0] <= hr) i++;
-  const a = SKY[SKY_AT[i][1]], b = SKY[SKY_AT[i + 1][1]], p = (hr - SKY_AT[i][0]) / (SKY_AT[i + 1][0] - SKY_AT[i][0]);
-  for (const k in a) out[k] = Array.isArray(a[k]) ? a[k].map((v, n) => Math.round(v + (b[k][n] - v) * p)) : a[k] + (b[k] - a[k]) * p;
-  return out;
-}
-function immWhere() {   // what the view shows: your route, or without one every kilometre in the log
+/* ---------- immersive view: footage of the route on the full screen, played as fast as you walk ---------- */
+const SCENE_KEY = 'treadmill.scene.v1', SOUND_KEY = 'treadmill.filmsound';
+const scene = { id: 'whw', at: {} };   // the footage you see where your route has none, and how many metres you are into each film
+if (!DEMO) try { const s = JSON.parse(localStorage.getItem(SCENE_KEY) || 'null'); if (s && FILMS[s.id]) { scene.id = s.id; if (s.at && typeof s.at === 'object') scene.at = s.at; } } catch (e) { /* keep the defaults */ }
+const saveScene = () => { if (!DEMO) localStorage.setItem(SCENE_KEY, JSON.stringify(scene)); };
+// shown: the metres the picture is at, target: the metres the pad reports. api: YouTube's script ('', loading, ok, failed). vid, cued: the video in the player and the second it was loaded at.
+// settle: until then a loaded video or a jump gets time. secs: the real lengths of videos, bad: videos that will not play, dead: the error after three of those in a row.
+const imm = { open: false, fs: false, shown: 0, target: 0, unit: '', last: 0, timer: 0, saved: 0, api: '', apiT: 0, player: null, ready: false, vid: '', cued: 0, settle: 0, rate: 0, stuck: 0,
+  secs: {}, bad: {}, fails: 0, dead: 0, view: null, sound: !DEMO && localStorage.getItem(SOUND_KEY) === 'on' };
+function immWhere() {   // where you are: on your route, or without one at every kilometre in the log
   const j = trainer.data.journey;
   return { r: j ? routeOf(j) : null, m: j ? route.baseM + liveM(j) : route.allM + (rec.a ? rec.numbers(rec.a).distanceM : 0) };
 }
-function immSize() {
+function filmSpot(f, m, joined) {   // the video and the second in it for a place on the route, or (joined) for a distance into the film
+  const c = f.clips.find(joined ? c => m < c.at + c.m1 - c.m0 : c => m >= c.m0 && m < c.m1);
+  if (!c) return null;
+  const s = imm.secs[c.vid] || c.s, len = c.m1 - c.m0;
+  return { clip: c, vid: c.vid, t: Math.min(s - 1, (m - (joined ? c.at : c.m0)) / len * s), mps: len / s };   // mps: the metres the camera moves in a second
+}
+function immView() {   // what to play: the footage of your place on your route, or else the scenery you picked
+  const { r, m } = immWhere(), own = r ? FILMS[r.id] : null, done = !!r && m >= r.km * 1000 - 0.5;
+  if (own && !done) { const s = filmSpot(own, imm.shown, false); if (s && !imm.bad[s.vid]) return { ...s, film: own, own: true }; }
+  const f = FILMS[scene.id], why = !r || done ? '' : own ? 'No footage of this stretch. ' : 'No footage of this route. ';
+  for (let n = 0; n < f.clips.length; n++) {
+    const s = filmSpot(f, (scene.at[f.id] || 0) % f.m, true);
+    if (!s) break;
+    if (!imm.bad[s.vid]) return { ...s, film: f, own: false, why };
+    scene.at[f.id] = (s.clip.at + s.clip.m1 - s.clip.m0) % f.m;   // a video that will not play: on to the next one
+  }
+  return null;
+}
+function immApi() {   // YouTube's player script, fetched when the view is opened for the first time
+  if (imm.api === 'ok' || imm.api === 'loading') return;
+  if (window.YT && YT.Player) { imm.api = 'ok'; return; }
+  imm.api = 'loading'; imm.apiT = performance.now();
+  window.onYouTubeIframeAPIReady = () => { imm.api = 'ok'; immTick(); };
+  const s = el('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { s.remove(); imm.api = 'failed'; immTick(); } });
+  document.head.append(s);
+}
+function immSound() {
+  $('btnImmSound').setAttribute('aria-pressed', String(imm.sound));
+  if (imm.ready) imm.player[imm.sound ? 'unMute' : 'mute']();
+  if (!DEMO) localStorage.setItem(SOUND_KEY, imm.sound ? 'on' : 'off');
+}
+function immFail(code) {   // YouTube cannot play this video: go on with other footage, and stop trying after three in a row
+  if (imm.vid) imm.bad[imm.vid] = code;
+  imm.vid = ''; log(`Footage: YouTube error ${code}`);
+  if (++imm.fails >= 3) imm.dead = code;
+  immTick();
+}
+function immDrive(view, v, now) {   // keep the player with you: the right video at the right second, as fast as the belt
+  if (imm.api !== 'ok' || imm.dead || !view) { if (imm.ready && imm.player.getPlayerState() === 1) imm.player.pauseVideo(); return; }
+  const p = imm.player, moving = v > 0;
+  if (!p) {
+    imm.vid = view.vid; imm.cued = Math.floor(view.t); imm.settle = now + 6000;
+    imm.player = new YT.Player('immPlayer', { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: view.vid,
+      playerVars: { start: imm.cued, mute: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, ...(/^https?:/.test(location.origin) ? { origin: location.origin } : {}) },
+      events: { onReady: () => { imm.ready = true; immSound(); immTick(); }, onError: e => immFail(e.data), onStateChange: e => { if (e.data === 1) imm.fails = 0; } } });
+    return;
+  }
+  if (!imm.ready) return;
+  const load = () => { imm.vid = view.vid; imm.cued = view.t; imm.settle = now + 6000; imm.rate = 0; p[moving ? 'loadVideoById' : 'cueVideoById']({ videoId: view.vid, startSeconds: view.t }); };
+  if (imm.vid !== view.vid) return load();
+  const state = p.getPlayerState(), fresh = state === -1 || state === 5, len = p.getDuration();   // states: -1 and 5 loaded but not played yet, 0 ended, 1 playing, 2 paused, 3 buffering
+  if (len > 0 && Math.abs(len - (imm.secs[view.vid] || view.clip.s)) > 2) imm.secs[view.vid] = len;   // go by the length the video really has
+  const err = view.t - (fresh ? imm.cued : p.getCurrentTime());   // the seconds the footage is behind you
+  if (!moving) {   // the belt stands still, and so does the picture
+    if (state === 1 || state === 3) p.pauseVideo();
+    else if (Math.abs(err) > 5) { if (state === 2) p.seekTo(view.t, true); else load(); }
+    return;
+  }
+  if ((fresh || state === 0) && Math.abs(err) > 5) return load();
+  if (state === 0) return;   // the video is over a moment before you get to the next one
+  const base = v / view.mps, crawl = base < 0.25, settled = state === 1 && now > imm.settle;   // base: how fast the video has to run to keep up with the belt
+  if ((state === 1 || state === 2) && now > imm.settle && Math.abs(err) > 15) { imm.settle = now + 6000; p.seekTo(view.t, true); return; }   // too far off to catch up: jump
+  if (crawl && state === 1 && err < -1.5) p.pauseVideo();   // slower than YouTube can play: its slowest, with a wait where the footage gets ahead
+  else if (state !== 1 && state !== 3 && !(crawl && err < 0)) {
+    p.playVideo();
+    if (!imm.stuck) imm.stuck = now;
+    else if (now - imm.stuck > 5000 && imm.sound) { imm.sound = false; imm.stuck = now; immSound(); toast('The browser did not start the footage with sound, so it plays without.', 7000); }
+  } else if (state === 1) imm.stuck = 0;
+  const want = Math.min(2, Math.max(0.25, base * (settled ? 1 + Math.max(-0.3, Math.min(0.3, err / 20)) : 1)));   // a little faster or slower to close the gap; YouTube plays at 0.25 to 2 times
+  if (!imm.rate || Math.abs(want - imm.rate) >= 0.035) { imm.rate = Math.round(want * 20) / 20; p.setPlaybackRate(imm.rate); }   // in steps of 0.05, so the rate moves between the two around the speed you walk at
+}
+function immShow(view) {   // the line under your place, and what the screen says while there is no picture
+  const g = guide, next = g.state === 'running' ? g.prog.parts[g.i + 1] : null, note = $('toasts').lastElementChild;
+  const cue = g.state === 'running' ? `${g.part.label} · ${g.left().text} · ` + (next ? `next: ${next.label}${next.speed != null ? ' at ' + next.speed.toFixed(1) + ' km/h' : ''}` : 'then the belt stops')
+    : g.state === 'hold' ? (g.held ? `Set the feet to ${feetText(g.part.feet)}, then press Continue session.` : 'The belt stops for a change of the feet.')
+    : g.state === 'ready' ? `${g.prog.name}: ${g.prog.text}` : g.state === 'starting' ? 'Starting…' : '';
+  const msg = imm.api === 'failed' ? 'The footage comes from YouTube, and YouTube cannot be reached now. Your walk is logged as usual.'
+    : imm.dead ? `YouTube does not play the footage here (error ${imm.dead}). Your walk is logged as usual.`
+    : !view ? 'None of this footage can be played. Pick other scenery below.' : imm.api !== 'ok' || !imm.ready ? 'Loading the footage…' : '';
+  $('immInfo').textContent = $('immInfo').title = note ? note.textContent : cue || (view && !msg ? `${view.own ? '' : view.why}Video: ${view.film.by} on YouTube` : '');
+  $('immScene').hidden = !!note || !!view && view.own;   // a message gets the whole line
+  $('immMsg').hidden = !msg; $('immMsgText').textContent = msg; $('btnImmRetry').hidden = !(imm.api === 'failed' || imm.dead);
+}
+function immTick() {   // four times a second: move on at the belt speed, steer gently towards the distance the pad reports, and keep the footage there
   if (!imm.open) return;
-  const c = $('immCanvas');
-  imm.dpr = Math.min(2, window.devicePixelRatio || 1); imm.w = c.clientWidth; imm.h = c.clientHeight;
-  c.width = Math.round(imm.w * imm.dpr); c.height = Math.round(imm.h * imm.dpr); imm.dirty = true;
+  const now = performance.now(), dt = imm.last ? Math.min(2, (now - imm.last) / 1000) : 0, st = machineState(), v = st === 'running' || st === 'stopping' ? (app.live.speed || 0) / 3.6 * SIM_RATE : 0, gap = imm.target - imm.shown;
+  imm.last = now;
+  if (Math.abs(gap) > 40 + v * 3) imm.shown = imm.target; else imm.shown += Math.max(0, v * dt + gap * Math.min(1, dt * 1.5));
+  if (imm.api === 'loading' && now - imm.apiT > 20000) imm.api = 'failed';
+  const view = imm.view = immView();
+  if (view && !view.own && v > 0) {   // scenery goes round and round, from where you left it
+    scene.at[scene.id] = ((scene.at[scene.id] || 0) + v * dt) % view.film.m;
+    if (now - imm.saved > 15000) { imm.saved = now; saveScene(); }
+  }
+  immDrive(view, v, now); immShow(view);
 }
 function openImm() {
   if (imm.open) return;
-  const root = document.documentElement;
+  const root = document.documentElement, pick = $('immScene');
   imm.open = true; $('imm').hidden = false; document.querySelector('.app').inert = true; document.body.style.overflow = 'hidden'; document.body.classList.add('immersive');
   if (root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});   // where full screen is refused, the view still fills the window
-  immSize(); imm.shown = imm.target = immWhere().m; imm.lastF = 0; imm.gait = 0; imm.sky = null;
-  render(); imm.raf = requestAnimationFrame(immFrame); $('btnImmExit').focus();
+  if (!pick.options.length) for (const r of ROUTES) if (FILMS[r.id]) pick.append(el('option', { value: r.id, textContent: `${r.name} · ${kmNum(FILMS[r.id].m / 1000)} km` }));
+  pick.value = scene.id; imm.shown = imm.target = immWhere().m; imm.last = 0; imm.stuck = 0;
+  immApi(); immSound(); render(); imm.timer = setInterval(immTick, 250); immTick(); $('btnImmExit').focus();
 }
 function closeImm() {
   if (!imm.open) return;
-  imm.open = false; $('imm').hidden = true; document.querySelector('.app').inert = false; document.body.style.overflow = ''; document.body.classList.remove('immersive'); cancelAnimationFrame(imm.raf);
+  imm.open = false; $('imm').hidden = true; document.querySelector('.app').inert = false; document.body.style.overflow = ''; document.body.classList.remove('immersive'); clearInterval(imm.timer);
+  if (imm.ready) imm.player.pauseVideo();
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-  renderHistory();
+  saveScene(); renderHistory();
 }
-function immSync(st, n, kcal, connected) {   // the numbers and buttons on top of the landscape; called with every render
+function immSync(st, n, kcal, connected) {   // the numbers and buttons under the footage; called with every render
   if (!imm.open) return;
   const { r, m } = immWhere(), L = app.live, g = guide, cur = app.target != null ? app.target : L.speed || 0, unit = r ? r.id + r.km : '';
   imm.target = m;
-  if (imm.unit !== unit) { imm.unit = unit; imm.places = r ? r.stops.map(s => [s[0] * 1000, s[1]]) : []; imm.shown = m; imm.dirty = true; }
+  if (imm.unit !== unit) { imm.unit = unit; imm.shown = m; }
   $('immSpeed').textContent = (L.speed || 0).toFixed(1);
   $('immStats').textContent = connected ? `${fmtDur(n.durationS)} · ${fmtKm(n.distanceM)} km` + (kcal == null ? '' : ` · ${Math.round(kcal)} kcal`) : 'Not connected. Leave this view to connect the pad.';
-  $('immBar').parentNode.hidden = !r;
+  $('immBar').parentNode.style.visibility = r ? '' : 'hidden';
   if (r) {
     const pos = routePos(r, m / 1000);
     $('immRoute').textContent = r.name;
     $('immWhere').textContent = pos.done ? `Finished: ${kmNum(r.km)} km. The Dashboard has the next route.` : `${pos.km.toFixed(2)} of ${kmNum(r.km)} km · ${pos.next[1]} in ${nearText(pos.toNext)}`;
     $('immBar').style.width = pos.km / r.km * 100 + '%';
-  } else { $('immRoute').textContent = 'Open road'; $('immWhere').textContent = `${(m / 1000).toFixed(2)} km walked in all. Pick a route on the Dashboard to walk towards a place.`; }
-  const gl = $('immGuide'), next = g.state === 'running' ? g.prog.parts[g.i + 1] : null, lost = !$('banner').hidden && (!connected || $('banner').dataset.kind === 'crit');
-  gl.hidden = g.state === 'none';
-  gl.textContent = g.state === 'running' ? `${g.part.label} · ${g.left().text} · ` + (next ? `next: ${next.label}${next.speed != null ? ' at ' + next.speed.toFixed(1) + ' km/h' : ''}` : 'then the belt stops')
-    : g.state === 'hold' ? (g.held ? `Set the feet to ${feetText(g.part.feet)}, then press Continue session.` : 'The belt stops for a change of the feet.')
-    : g.state === 'ready' ? `${g.prog.name}: ${g.prog.text}` : g.state === 'starting' ? 'Starting…' : '';
+  } else { $('immRoute').textContent = 'No route'; $('immWhere').textContent = `${(m / 1000).toFixed(2)} km walked in all. Pick a route on the Dashboard to walk towards a place.`; }
+  const lost = !$('banner').hidden && (!connected || $('banner').dataset.kind === 'crit');
   $('immBanner').hidden = !lost; $('immBanner').textContent = lost ? $('banner').textContent : '';   // a lost connection has to be seen here too
   $('immWarn').hidden = !(connected && watch.warnT); $('immWarnLeft').textContent = watch.left;
   const bs = $('btnImmStart');
@@ -2418,109 +2542,7 @@ function immSync(st, n, kcal, connected) {   // the numbers and buttons on top o
   bs.disabled = !connected || (g.state === 'hold' ? !g.held : g.state === 'ready' ? !(st === 'idle' || st === 'paused' || st === 'running') : !(st === 'idle' || st === 'paused'));
   $('btnImmStop').disabled = !connected;
   $('btnImmDown').disabled = st !== 'running' || cur <= app.limits.min; $('btnImmUp').disabled = st !== 'running' || cur >= app.limits.max;
-  const floor = $('imm').querySelector('.hud').getBoundingClientRect().top - 14;   // the ground ends above the controls
-  if (Math.abs(floor - imm.floor) > 1) { imm.floor = floor; imm.dirty = true; }
-}
-function immFrame(ts) {   // every screen refresh: move on at the belt speed, and steer gently towards the distance the pad reports
-  if (!imm.open) return;
-  imm.raf = requestAnimationFrame(immFrame);
-  const dt = imm.lastF ? Math.min(0.1, (ts - imm.lastF) / 1000) : 0, st = machineState(), v = st === 'running' || st === 'stopping' ? (app.live.speed || 0) / 3.6 * SIM_RATE : 0, gap = imm.target - imm.shown;
-  imm.lastF = ts;
-  if (!imm.sky || ts - imm.skyT > 30000) { imm.sky = skyNow(); imm.skyT = ts; imm.dirty = true; }
-  if (imm.calm || Math.abs(gap) > 40 + v * 3) imm.shown = imm.target;
-  else imm.shown += Math.max(0, v * dt + gap * Math.min(1, dt * 1.5));
-  imm.gait = imm.calm ? 0 : imm.gait + ((v > 0 ? 1 : 0) - imm.gait) * Math.min(1, dt * 4);
-  if (imm.shown === imm.drawn && !imm.dirty && (imm.gait < 0.01 || imm.gait > 0.99)) return;   // nothing moved
-  imm.drawn = imm.shown; imm.dirty = false;
-  immDraw();
-}
-function immDraw() {
-  const c = $('immCanvas'), g = c.getContext('2d'), w = imm.w, h = imm.h, sky = imm.sky, pos = imm.shown, light = sky.light;
-  if (!w || !h) return;
-  const floor = Math.min(h, Math.max(h * 0.5, imm.floor || h)), ppm = h / 13, wx = Math.round(w * (w > h ? 0.3 : 0.36));   // ppm: pixels per metre at the path; wx: where you walk
-  const yHor = floor - h * 0.2, yPath = floor - h * 0.11, yPathB = floor - h * 0.015, yFeet = floor - h * 0.05;
-  const shade = col => col.map(v => Math.round(v * (0.42 + 0.58 * light))), blob = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill(); };
-  g.setTransform(imm.dpr, 0, 0, imm.dpr, 0, 0); g.globalAlpha = 1;
-  const grad = g.createLinearGradient(0, 0, 0, yHor); grad.addColorStop(0, rgb(sky.top)); grad.addColorStop(1, rgb(sky.low));
-  g.fillStyle = grad; g.fillRect(0, 0, w, h);
-  if (light < 0.4) { g.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { g.globalAlpha = (0.4 - light) / 0.4 * (0.35 + 0.65 * hash(i + 77)); const s = 1 + hash(i + 900) * 1.4; g.fillRect(hash(i) * w, hash(i + 500) * yHor * 0.85, s, s); } g.globalAlpha = 1; }
-  const day = (sky.hr - 6.5) / 12.5;   // the sun crosses between 6:30 and 19:00, the moon keeps its place
-  if (day > 0 && day < 1) {
-    const sx = w * (0.12 + 0.76 * day), sy = yHor - Math.sin(Math.PI * day) * yHor * 0.72 - h * 0.02, halo = g.createRadialGradient(sx, sy, 0, sx, sy, h * 0.2);
-    halo.addColorStop(0, 'rgba(255,244,214,.6)'); halo.addColorStop(1, 'rgba(255,244,214,0)');
-    g.fillStyle = halo; g.fillRect(sx - h * 0.2, sy - h * 0.2, h * 0.4, h * 0.4); g.fillStyle = 'rgb(255,247,224)'; blob(sx, sy, h * 0.034, h * 0.034);
-  } else { const mx = w * 0.78, my = yHor * 0.3; g.fillStyle = 'rgb(232,238,252)'; blob(mx, my, h * 0.03, h * 0.03); g.fillStyle = rgb(sky.top); blob(mx + h * 0.014, my - h * 0.006, h * 0.026, h * 0.026); }
-  g.fillStyle = `rgba(255,255,255,${0.12 + 0.5 * light})`;   // clouds, far away
-  for (let sp = h * 0.9, off = pos * ppm * 0.02, i = Math.floor((off - sp) / sp); i <= Math.ceil((off + w + sp) / sp); i++) {
-    const x = i * sp + hash(i * 7 + 3) * sp * 0.6 - off, y = yHor * (0.14 + 0.4 * hash(i * 7 + 4)), s = h * (0.03 + 0.03 * hash(i * 7 + 5));
-    blob(x, y, s * 2.2, s * 0.7); blob(x - s * 1.2, y + s * 0.2, s * 1.4, s * 0.55); blob(x + s * 1.3, y + s * 0.25, s * 1.6, s * 0.5);
-  }
-  const hills = (f, yBase, amp, col, seed) => {   // a ridge that moves slower the farther away it is
-    const off = pos * ppm * f; g.fillStyle = rgb(col); g.beginPath(); g.moveTo(0, h);
-    for (let x = 0; x <= w + 8; x += 8) { const X = (x + off) / h; g.lineTo(x, yBase - amp * (0.55 * Math.sin(X * 2.1 + seed) + 0.3 * Math.sin(X * 5.3 + seed * 2.7) + 0.15 * Math.sin(X * 11.7 + seed * 5.1))); }
-    g.lineTo(w, h); g.closePath(); g.fill();
-  };
-  hills(0.04, yHor - h * 0.12, h * 0.09, sky.far, 1.3); hills(0.1, yHor - h * 0.055, h * 0.06, sky.mid, 4.1); hills(0.22, yHor - h * 0.012, h * 0.035, sky.near, 7.7);
-  g.fillStyle = rgb(sky.grass); g.fillRect(0, yHor, w, h - yHor);
-  const f = 0.5, sp = ppm * 5, off = pos * ppm * f, things = [];   // trees, and houses where the route passes a place
-  for (let i = Math.floor((off - wx - sp * 2) / sp); i <= Math.ceil((off + w - wx + sp * 2) / sp); i++) {
-    const a = hash(i * 3 + 1), b = hash(i * 3 + 2), k = hash(i * 3 + 3), X = i * sp + (a - 0.5) * sp * 0.7, metre = X / (ppm * f), town = imm.places.some(p => Math.abs(p[0] - metre) < 110);
-    if (town || b >= 0.3) things.push({ x: wx + X - off, y: yHor + (yPath - yHor) * (0.1 + 0.6 * k), a, b, k, house: town && b < 0.7 });
-  }
-  things.sort((p, q) => p.y - q.y);
-  for (const t of things) {
-    const tone = col => col.map(v => Math.round(v * (0.82 + 0.36 * t.a)));
-    if (t.house) {
-      const hw = h * 0.07 * (0.8 + 0.5 * t.a), hh = hw * 0.62, lit = light < 0.6;
-      g.fillStyle = rgb(shade([232, 222, 204])); g.fillRect(t.x - hw / 2, t.y - hh, hw, hh);
-      g.fillStyle = rgb(shade([156, 74, 54])); g.beginPath(); g.moveTo(t.x - hw * 0.58, t.y - hh); g.lineTo(t.x, t.y - hh - hw * 0.42); g.lineTo(t.x + hw * 0.58, t.y - hh); g.closePath(); g.fill();
-      g.fillStyle = lit ? 'rgb(255,214,120)' : rgb(shade([84, 104, 124])); g.fillRect(t.x - hw * 0.32, t.y - hh * 0.72, hw * 0.2, hh * 0.3); g.fillRect(t.x + hw * 0.12, t.y - hh * 0.72, hw * 0.2, hh * 0.3);
-    } else {
-      const s = h * (0.07 + 0.08 * t.k);
-      g.fillStyle = rgb(sky.edge.map(v => Math.round(v * 0.6))); g.fillRect(t.x - s * 0.05, t.y - s * 0.4, s * 0.1, s * 0.4);
-      g.fillStyle = rgb(tone(sky.tree));
-      if (t.b < 0.55) { g.beginPath(); g.moveTo(t.x - s * 0.3, t.y - s * 0.2); g.lineTo(t.x, t.y - s); g.lineTo(t.x + s * 0.3, t.y - s * 0.2); g.closePath(); g.fill(); }
-      else { blob(t.x, t.y - s * 0.62, s * 0.36, s * 0.4); blob(t.x - s * 0.2, t.y - s * 0.48, s * 0.24, s * 0.26); blob(t.x + s * 0.2, t.y - s * 0.5, s * 0.25, s * 0.27); }
-    }
-  }
-  g.fillStyle = rgb(sky.tree);   // low bushes along the far side of the path
-  for (let sb = ppm * 3.4, ob = pos * ppm * 0.8, i = Math.floor((ob - wx - sb) / sb); i <= Math.ceil((ob + w - wx + sb) / sb); i++) if (hash(i * 5 + 9) < 0.5) { const s = h * (0.012 + 0.012 * hash(i * 5 + 8)); blob(wx + i * sb + hash(i * 5 + 7) * sb * 0.6 - ob, yPath - s * 0.5, s * 1.5, s); }
-  g.fillStyle = rgb(sky.path); g.fillRect(0, yPath, w, yPathB - yPath);
-  g.fillStyle = rgb(sky.edge); g.fillRect(0, yPath, w, 2); g.fillRect(0, yPathB - 2, w, 2);
-  g.fillStyle = rgb(sky.grass.map(v => Math.round(v * 0.82))); g.fillRect(0, yPathB, w, h - yPathB);
-  const mMin = pos - wx / ppm - 10, mMax = pos + (w - wx) / ppm + 10, sx = m => wx + (m - pos) * ppm;   // from here on everything is on the path: 1 metre is ppm pixels
-  g.fillStyle = rgb(sky.edge, 0.55);
-  for (let i = Math.floor(mMin / 0.9); i <= mMax / 0.9; i++) blob(sx(i * 0.9 + hash(i * 2 + 11) * 0.7), yPath + 4 + (yPathB - yPath - 8) * hash(i * 2 + 12), ppm * 0.05, ppm * 0.02);
-  const board = (x, text, poleH, big) => {
-    const fs = Math.max(11, ppm * (big ? 0.3 : 0.22)); g.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-    const bw = g.measureText(text).width + fs * 1.2, bh = fs * 1.7, by = yPath - poleH;
-    g.fillStyle = rgb(shade([96, 90, 84])); g.fillRect(x - ppm * 0.03, by, ppm * 0.06, poleH);
-    g.fillStyle = rgb((big ? [252, 252, 248] : [238, 232, 216]).map(v => Math.round(v * (0.62 + 0.38 * light)))); g.beginPath();   // signs stay readable at night if (g.roundRect) g.roundRect(x - bw / 2, by, bw, bh, 4); else g.rect(x - bw / 2, by, bw, bh); g.fill();
-    g.fillStyle = 'rgb(22,28,38)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, by + bh / 2 + 1);
-  };
-  for (let M = Math.max(0, Math.ceil(mMin / 100) * 100); M <= mMax; M += 100) {
-    if (imm.places.some(p => Math.abs(p[0] - M) < 20)) continue;   // a place has its own sign
-    if (M % 1000 === 0) board(sx(M), `${M / 1000} km`, ppm * 1.25, false);
-    else { g.fillStyle = rgb(shade([244, 244, 240])); g.fillRect(sx(M) - ppm * 0.04, yPath - ppm * 0.5, ppm * 0.08, ppm * 0.5); g.fillStyle = rgb(shade([214, 60, 60])); g.fillRect(sx(M) - ppm * 0.04, yPath - ppm * 0.5, ppm * 0.08, ppm * 0.1); }
-  }
-  imm.places.forEach((p, i) => {
-    if (p[0] < mMin - 20 || p[0] > mMax + 20) return;
-    const last = i === imm.places.length - 1, x = sx(p[0]);
-    board(x, p[1], ppm * (last ? 2.7 : 2.1), true);
-    if (last) { g.fillStyle = rgb(shade([96, 90, 84])); g.fillRect(x - ppm * 0.03, yPath - ppm * 3.3, ppm * 0.06, ppm * 0.6); }
-    if (last) for (let q = 0; q < 12; q++) { g.fillStyle = (q + Math.floor(q / 4)) % 2 ? 'rgb(22,28,38)' : rgb(shade([250, 250, 250])); g.fillRect(x + ppm * 0.03 + (q % 4) * ppm * 0.16, yPath - ppm * 3.3 + Math.floor(q / 4) * ppm * 0.16, ppm * 0.16, ppm * 0.16); }   // a finish flag
-  });
-  const ph = pos / 1.5 * 6.2832, L = 0.46 * ppm, gait = imm.gait, ink = light > 0.35 ? [26, 34, 46] : [236, 240, 250];   // you: one stride cycle every 1.5 m
-  const leg = p => { const th = 0.5 * Math.sin(p) * gait, kx = L * Math.sin(th), ky = L * Math.cos(th), sh = th - 0.9 * Math.max(0, Math.cos(p)) * gait; return [kx, ky, kx + L * Math.sin(sh), ky + L * Math.cos(sh)]; };
-  const arm = (p, x, y) => { const a = -0.5 * Math.sin(p) * gait, ex = x + 0.3 * ppm * Math.sin(a), ey = y + 0.3 * ppm * Math.cos(a), b = a + 0.15 + 0.35 * gait; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.lineTo(ex + 0.28 * ppm * Math.sin(b), ey + 0.28 * ppm * Math.cos(b)); g.stroke(); };
-  const near = leg(ph), far = leg(ph + Math.PI), hipY = yFeet - Math.max(near[3], far[3]), lean = 0.05 * ppm * gait, shY = hipY - 0.56 * ppm;
-  const limb = (l, x) => { g.beginPath(); g.moveTo(x, hipY); g.lineTo(x + l[0], hipY + l[1]); g.lineTo(x + l[2], hipY + l[3]); g.stroke(); };
-  g.fillStyle = 'rgba(0,0,0,.18)'; blob(wx, yFeet + ppm * 0.03, ppm * 0.36, ppm * 0.06);
-  g.strokeStyle = rgb(ink, 0.7); g.lineWidth = ppm * 0.1; g.lineCap = g.lineJoin = 'round';
-  limb(far, wx); arm(ph + Math.PI, wx + lean, shY + ppm * 0.06);   // each arm swings against the leg on its side
-  g.strokeStyle = g.fillStyle = rgb(ink); g.lineWidth = ppm * 0.14; g.beginPath(); g.moveTo(wx, hipY); g.lineTo(wx + lean, shY); g.stroke();
-  blob(wx + lean * 1.4, shY - ppm * 0.2, ppm * 0.12, ppm * 0.12);
-  g.lineWidth = ppm * 0.1; limb(near, wx); arm(ph, wx + lean, shY + ppm * 0.06);
+  immShow(imm.view);
 }
 
 /* ---------- wiring ---------- */
@@ -2550,11 +2572,12 @@ $('btnRouteCancel').onclick = () => { routePicking = false; renderRoute(); };
 $('btnImmExit').onclick = closeImm; $('btnImmStop').onclick = cmdStop; $('btnImmKeep').onclick = () => watch.keepGoing();
 $('btnImmStart').onclick = () => { voice.unlock(); if (guide.state === 'ready' || guide.state === 'hold') guide.begin(); else cmdStart(); };
 $('btnImmUp').onclick = () => nudge(app.limits.step); $('btnImmDown').onclick = () => nudge(-app.limits.step);
+$('btnImmSound').onclick = () => { imm.sound = !imm.sound; imm.stuck = 0; immSound(); };
+$('btnImmRetry').onclick = () => { imm.bad = {}; imm.fails = 0; imm.dead = 0; if (imm.api === 'failed') imm.api = ''; immApi(); immTick(); };
+$('immScene').onchange = e => { scene.id = e.target.value; saveScene(); immTick(); };
 document.addEventListener('fullscreenchange', () => {   // leaving full screen (Esc, or the phone's back gesture) also leaves the immersive view
   if (document.fullscreenElement) imm.fs = true; else if (imm.fs) { imm.fs = false; closeImm(); }
-  immSize();
 });
-window.addEventListener('resize', immSize);
 $('btnWorkoutNew').onclick = () => openWorkout(null);
 $('btnPartAdd').onclick = () => { const last = draft.parts[draft.parts.length - 1]; draft.parts.push({ label: '', kmh: last.kmh, len: last.len, unit: last.unit, incline: 0 }); renderParts(); workoutSummary(); };
 $('workoutForm').oninput = workoutSummary; $('workoutForm').onsubmit = saveWorkout;
