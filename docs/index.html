@@ -121,6 +121,9 @@ select { font: inherit; color: var(--ink); background: var(--surface); border: 1
 .legend { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-left: 6px; }
 .seg.days { margin: 4px 0 12px; }
+.ics { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); margin: 4px 0 12px; }
+.ics input { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 5px 8px; }
+.ics button { font-size: 13px; padding: 6px 12px; }
 .seg.days button { padding: 8px 10px; }
 #imm { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #000; color: var(--ink); font-variant-numeric: tabular-nums; color-scheme: dark;   /* dark, whatever the page is */
   --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --hair: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --wash: rgba(51,140,237,.16); --btn: #338ced; --btn-ink: #0b0b0b; }
@@ -146,6 +149,29 @@ select { font: inherit; color: var(--ink); background: var(--surface); border: 1
 #imm .round { width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 22px; }
 #imm .hud .primary, #imm .hud .danger { padding: 12px 20px; }
 #imm .side button[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); }
+.place { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: -4px 0 16px; background: var(--surface); }
+.place img { width: 112px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; background: var(--hair); }
+.place .pb { flex: 1; min-width: 0; font-size: 13px; color: var(--ink2); }
+.place .pb b { display: block; font-size: 15px; color: var(--ink); }
+.place .pb p { margin: 2px 0 4px; }
+.place .pb a { color: inherit; }
+.place > button { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+#imm .place { margin: 8px 12px 0; }
+#imm .place img { width: 96px; height: 64px; }
+#imm .place .pb p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#placeDlg .place { border: 0; padding: 0; margin: 12px 0 0; }
+#placeDlg .place img { width: 160px; height: 120px; }
+@media (max-width: 520px) { #placeDlg .place { flex-direction: column; } #placeDlg .place img { width: 100%; height: 160px; } }
+.race { text-align: center; font-size: 13px; color: var(--ink2); min-height: 18px; margin-top: 8px; }
+.race[data-s="ahead"] b { color: var(--good); } .race[data-s="behind"] b { color: var(--crit); }
+#imm .hud .sp div.race { margin-top: 2px; min-height: 0; white-space: nowrap; }
+.pip { padding: 10px 12px; display: grid; gap: 6px; min-height: 100vh; align-content: center; background: var(--surface); }
+.pip .state { min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pip .state[data-kind="crit"] { color: var(--ink); font-weight: 600; white-space: normal; border-left: 3px solid var(--crit); padding-left: 8px; text-align: left; }
+.pip .hero { margin: 0; } .pip .hero b { font-size: 56px; }
+.pip .round { width: 44px; height: 44px; font-size: 22px; }
+.pip .actions { margin-top: 2px; } .pip .actions button { padding: 9px 4px; font-size: 14px; }
+.pip .race { margin: 0; } .pip .alert { margin: 0; font-size: 13px; }
 body.immersive #toasts { bottom: auto; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* still read out; the line under the footage shows the message */
 .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .cols2 > * { min-width: 0; }
@@ -288,10 +314,12 @@ button { touch-action: manipulation; }
         <button id="btnPause" disabled>Pause</button>
         <button id="btnStop" class="danger" disabled>Stop</button>
       </div>
+      <div class="race" id="race" hidden></div>
       <label class="incline">Incline setting of the feet (saved with the walk)
         <select id="incline"></select>
       </label>
       <p class="hint" id="kcalHint" hidden>These kcal are the pad's own guess. <button class="link" id="btnKcalHint">Enter your weight</button> for an estimate that counts your weight and the incline.</p>
+      <div class="tools" id="pipRow" hidden><button id="btnPip" title="A small window with the speed and the buttons that stays on top of your other windows">Floating window</button></div>
       <p class="hint keys">Keys: &uarr; &darr; change speed (Shift for 0.5), Esc stops. Walks are logged automatically, also when you use the remote.</p>
       <p class="hint touch">Keep this screen open while you walk: a phone drops Bluetooth when it locks or switches apps. The screen stays on by itself while connected. Walks are logged automatically, also when you use the remote.</p>
       <details id="debug">
@@ -305,7 +333,9 @@ button { touch-action: manipulation; }
       <div class="tiles" id="tiles"></div>
       <div class="goal" id="goal"></div>
       <div id="planNext" hidden></div>
+      <div id="careRow" hidden></div>
       <div id="routeNext"></div>
+      <div id="placeBox" hidden></div>
       <div class="charthead"><h2>Minutes per day</h2><span>last 14 days</span></div>
       <div class="chart" id="chart"></div>
       <div class="charthead"><h2>Latest walks</h2><button class="link" id="btnAllWalks">All walks and statistics</button></div>
@@ -421,6 +451,7 @@ button { touch-action: manipulation; }
 </div>
 <div id="imm" hidden>
   <div id="immStage"><div id="immPlayer"></div><div id="immMsg" hidden><p id="immMsgText"></p><button id="btnImmRetry" hidden>Try again</button></div></div>
+  <div id="immPlace" hidden></div>
   <div class="alert" id="immBanner" role="alert" hidden></div>
   <div class="alert" id="immWarn" role="alert" hidden><span>No steps counted. The belt stops in <b id="immWarnLeft" aria-hidden="true">8</b> s.</span><button id="btnImmKeep">I am still walking</button></div>
   <div class="deck">
@@ -431,7 +462,7 @@ button { touch-action: manipulation; }
     </div>
     <div class="hud">
       <button id="btnImmDown" class="round" aria-label="Slower">&minus;</button>
-      <div class="sp"><b id="immSpeed">0.0</b><span>km/h</span><div id="immStats"></div></div>
+      <div class="sp"><b id="immSpeed">0.0</b><span>km/h</span><div id="immStats"></div><div class="race" id="immRace" hidden></div></div>
       <button id="btnImmUp" class="round" aria-label="Faster">+</button>
       <button id="btnImmStart" class="primary">Start</button><button id="btnImmStop" class="danger">Stop</button>
     </div>
@@ -488,6 +519,15 @@ button { touch-action: manipulation; }
     <label class="check"><input type="checkbox" id="pAuto">Stop the belt when the pad counts no steps</label>
     <label>Seconds without steps before the warning<input id="pAutoS" type="number" inputmode="numeric" min="5" max="120" step="1" required></label>
     <p class="hint" id="pAutoNote"></p>
+    <div class="lbl">Race</div>
+    <label>During a walk, show how far ahead or behind you are, against<select id="pRace"></select></label>
+    <div class="lbl">Places on your route</div>
+    <label class="check"><input type="checkbox" id="pCards">Show a photo and a few lines from Wikipedia when you reach a place</label>
+    <label class="check"><input type="checkbox" id="pCardsRead">Read those lines aloud</label>
+    <div class="lbl">Belt care</div>
+    <label class="check"><input type="checkbox" id="pCare">Remind me to lubricate the belt</label>
+    <label>After this many hours of walking (see the pad's manual)<input id="pCareH" type="number" inputmode="numeric" min="1" max="500" step="1" required></label>
+    <p class="hint"><span id="pCareNote"></span> <button type="button" class="link" id="btnCareDone">I lubricated the belt today</button></p>
     <p class="hint">Calories follow the ACSM walking equation: body weight, belt speed, incline and time. Age, height and sex are not part of it. &ldquo;Active&rdquo; kcal leave out what you would have burned at rest in the same time; that is the number to enter in MyFitnessPal.</p>
     <p class="err" id="pErr" hidden></p>
     <div class="tools">
@@ -516,8 +556,13 @@ button { touch-action: manipulation; }
     <label>Body weight (kg)<input id="wWeight" type="number" inputmode="decimal" min="30" max="250" step="0.1"></label>
   </div>
   <div class="tools">
+    <button type="button" id="btnWalkRace"></button>
     <button type="button" id="btnWalkDelete">Delete walk</button>
   </div>
+</dialog>
+<dialog id="placeDlg" class="wide">
+  <div class="charthead"><h2 id="plTitle"></h2><button type="button" id="btnPlaceClose">Close</button></div>
+  <div id="plBody"></div>
 </dialog>
 <dialog id="syncDlg">
   <form id="syncForm">
@@ -820,16 +865,22 @@ function disconnect() { if (app.transport) { app.userDisconnect = true; app.tran
 /* ---------- your details: body weight for the calories, the incline of the feet settings, a weekly goal ---------- */
 const PROFILE_KEY = 'treadmill.profile.v1', INCLINE_KEY = 'treadmill.incline.v2', ASKED_KEY = 'treadmill.profile.asked', LEVELS = ['Low', 'Middle', 'High'];
 const profile = {
-  data: { weightKg: null, inclinePct: [0, 3, 6], goalMin: 150, autoStop: { on: true, s: 12 }, updatedAt: '' },   // autoStop: stop the belt after s seconds without steps
+  // autoStop: stop the belt after s seconds without steps. race: the earlier walk you race (off, best, last, or pick with its id).
+  // cards: place cards from Wikipedia, and whether they are read aloud. care: a reminder to lubricate the belt every everyH hours of walking; doneAt: when you last did.
+  data: { weightKg: null, inclinePct: [0, 3, 6], goalMin: 150, autoStop: { on: true, s: 12 }, race: { mode: 'best', id: '' }, cards: { on: true, read: false }, care: { on: true, everyH: 30, doneAt: '' }, updatedAt: '' },
   valid(p) {
     return !!p && typeof p === 'object' && Array.isArray(p.inclinePct) && p.inclinePct.length === 3 && p.inclinePct.every(v => typeof v === 'number' && v >= 0 && v <= 20)
       && (p.weightKg == null || (p.weightKg >= 30 && p.weightKg <= 250));
   },
   adopt(p) {   // take over the details from storage, a backup or another device
     if (!this.valid(p)) return false;
-    const auto = p.autoStop || {};
+    const auto = p.autoStop || {}, race = p.race || {}, cards = p.cards || {}, care = p.care || {};
     this.data = { weightKg: p.weightKg || null, inclinePct: p.inclinePct.slice(), goalMin: p.goalMin > 0 ? Math.round(p.goalMin) : 150,
-      autoStop: { on: auto.on !== false, s: auto.s >= 5 && auto.s <= 120 ? Math.round(auto.s) : 12 }, updatedAt: p.updatedAt || '' };
+      autoStop: { on: auto.on !== false, s: auto.s >= 5 && auto.s <= 120 ? Math.round(auto.s) : 12 },
+      race: { mode: ['off', 'best', 'last', 'pick'].includes(race.mode) ? race.mode : 'best', id: typeof race.id === 'string' ? race.id : '' },
+      cards: { on: cards.on !== false, read: !!cards.read },
+      care: { on: care.on !== false, everyH: care.everyH >= 1 && care.everyH <= 500 ? Math.round(care.everyH) : 30, doneAt: isNaN(Date.parse(care.doneAt)) ? '' : care.doneAt },
+      updatedAt: p.updatedAt || '' };
     return true;
   },
   load() {
@@ -837,6 +888,7 @@ const profile = {
     try { this.adopt(JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null')); } catch (e) { /* keep the defaults */ }
   },
   save() { if (!DEMO) localStorage.setItem(PROFILE_KEY, JSON.stringify(this.data)); },
+  touch() { this.data.updatedAt = new Date().toISOString(); this.save(); sync.schedule(200); },   // after a change outside the Settings dialog
   get shared() { return this.data.updatedAt ? this.data : null; }   // what sync and backups carry: nothing until the details were saved once
 };
 const inclineLevel = () => Number($('incline').value) || 3;
@@ -940,7 +992,7 @@ const rec = {
   },
   checkpoint() { if (DEMO || !this.a) return; try { localStorage.setItem(ACTIVE_KEY, JSON.stringify({ ...this.record(this.a), updated: Date.now() })); } catch (e) { /* storage full */ } },
   finish(t, linkLost) {
-    const a = this.a, w = this.record(a), L = app.live;
+    const a = this.a, w = this.record(a), L = app.live, raced = raceState();
     this.a = null;
     this.idle = { distance: L.distance, kcal: L.kcal, steps: L.steps, elapsed: L.elapsed };
     if (!DEMO) localStorage.removeItem(ACTIVE_KEY);
@@ -948,6 +1000,7 @@ const rec = {
       store.add(w);
       if (linkLost) this.provisional = { id: w.id, durationS: w.durationS };
       toast(`Walk saved: ${fmtKm(w.distanceM)} km in ${fmtDur(w.durationS)}` + (w.kcalActive != null ? ` · ${w.kcalActive} kcal` : ''));
+      if (raced && raced.started) { const t = raceLine(raced); toast(`Race: ${t.lead}${t.rest}.`, 9000); }
     } else toast('Walk shorter than 30 seconds – not saved');
     guide.walkEnded();   // a guided session cannot outlive its walk
   },
@@ -1227,7 +1280,9 @@ function render() {
   $('btnStart').textContent = st === 'paused' ? 'Resume' : 'Start';
   $('btnPause').disabled = st !== 'running';
   $('btnStop').disabled = !connected;
-  immSync(st, n, kcal, connected);
+  const raced = raceState();
+  renderRace($('race'), raced); renderRace($('immRace'), raced, true);
+  immSync(st, n, kcal, connected); pipSync(st, n, kcal, connected, raced);
   syncWakeLock();
 }
 
@@ -1489,7 +1544,15 @@ function renderOverview() {
       el('div', { className: 's', textContent: `week ${pos.slot + 1} of ${plan.stages.length} · ${ses.text}` }), el('div', { className: 'tools' }, el('button', { textContent: 'Set up', onclick: () => startPlanSession(pos.slot, pos.j) })));
     up.append(row);
   }
-  renderRouteRow();
+  const care = beltCare(), cr = $('careRow');   // time to lubricate the belt
+  cr.hidden = !care.due; cr.textContent = '';
+  if (care.due) {
+    const row = el('div', { className: 'sess', style: 'margin:-8px 0 16px' }, el('div', { className: 'st', textContent: 'Belt' }), el('div', { className: 'n', textContent: 'Time to lubricate the belt' }),
+      el('div', { className: 's', textContent: `${careText(care)}. Your reminder is set to every ${profile.data.care.everyH} hours.` }),
+      el('div', { className: 'tools' }, el('button', { textContent: 'Done', onclick: () => ask('Belt care', 'Did you lubricate the belt? The count starts again from today.', [['Yes, today', careDone, true], ['Not yet', null]]) })));
+    row.dataset.s = 'next'; cr.append(row);
+  }
+  renderRouteRow(); renderPlace();
 }
 function renderDash() {
   const P = periodOf(ui.period), list = between(P.from, P.to), t = totals(list), prev = P.prevFrom ? totals(between(P.prevFrom, P.from)) : null;
@@ -1582,6 +1645,8 @@ function renderWalk() {
   $('wWeight').value = w.weightKg || '';
   $('wMfpText').textContent = mfpText(w);
   $('wMfpDone').checked = !!w.mfp;
+  const picked = profile.data.race.mode === 'pick' && profile.data.race.id === w.id;
+  $('btnWalkRace').hidden = w.durationS < 300; $('btnWalkRace').textContent = picked ? 'Stop racing this walk' : 'Race against this walk';
 }
 const mfpText = w => `Walking · ${Math.max(1, Math.round(w.durationS / 60))} min · ${kcalOf(w) == null ? '?' : kcalOf(w)} kcal` + (w.kcalActive == null ? ' (the pad\'s guess: enter your weight in Settings)' : '');
 function editWalk(change) {
@@ -1594,6 +1659,12 @@ function openProfileDialog() {
   p.inclinePct.forEach((v, i) => { $('pInc' + (i + 1)).value = v; });
   $('pGoal').value = p.goalMin;
   $('pAuto').checked = p.autoStop.on; $('pAutoS').value = p.autoStop.s;
+  const mine = p.race.mode === 'pick' && store.list.find(w => w.id === p.race.id), sel = $('pRace');
+  sel.textContent = '';
+  for (const [v, t] of [['off', 'nothing'], ['best', 'my fastest walk of 10 minutes or more'], ['last', 'my last walk'], ...(mine ? [['pick', `the walk of ${walkDate(mine)} that I picked`]] : [])]) sel.append(el('option', { value: v, textContent: t }));
+  sel.value = mine || p.race.mode !== 'pick' ? p.race.mode : 'best';
+  $('pCards').checked = p.cards.on; $('pCardsRead').checked = p.cards.read;
+  $('pCare').checked = p.care.on; $('pCareH').value = p.care.everyH; $('pCareNote').textContent = careText(beltCare()) + '.';
   $('pAutoNote').textContent = `After the warning you have ${STEP_WARN_S} seconds to say you are still walking. This relies on the pad's own step counter: `
     + (watch.known ? 'this pad has reported steps on this device, so the app is watching.' : 'the app starts watching once it has seen this pad count steps.');
   $('pRecalc').checked = false;
@@ -1610,7 +1681,11 @@ function saveProfileDialog(e) {
   if (!(goal >= 10 && goal <= 3000)) return fail('Enter a weekly goal between 10 and 3000 minutes.');
   const autoS = Number($('pAutoS').value);
   if (!(autoS >= 5 && autoS <= 120)) return fail('Enter 5 to 120 seconds without steps before the warning.');
-  profile.data = { weightKg: Math.round(kg * 10) / 10, inclinePct: inc, goalMin: Math.round(goal), autoStop: { on: $('pAuto').checked, s: Math.round(autoS) }, updatedAt: new Date().toISOString() };
+  const careH = Number($('pCareH').value), old = profile.data;
+  if (!(careH >= 1 && careH <= 500)) return fail('Enter 1 to 500 hours of walking between two reminders for the belt.');
+  profile.data = { weightKg: Math.round(kg * 10) / 10, inclinePct: inc, goalMin: Math.round(goal), autoStop: { on: $('pAuto').checked, s: Math.round(autoS) },
+    race: { mode: $('pRace').value, id: $('pRace').value === 'pick' ? old.race.id : '' }, cards: { on: $('pCards').checked, read: $('pCardsRead').checked },
+    care: { on: $('pCare').checked, everyH: Math.round(careH), doneAt: old.care.doneAt }, updatedAt: new Date().toISOString() };
   profile.save(); buildIncline();
   const n = store.fill($('pRecalc').checked);   // walks without calories get them now; with the box ticked all walks are redone
   if (n) store.save();
@@ -1672,9 +1747,9 @@ const voice = {
     if (this.quiet) return;
     try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch (e) { /* no beeps then */ }
   },
-  say(text) {
-    if (this.quiet || !window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; speechSynthesis.speak(u); } catch (e) { /* no speech then */ }
+  say(text, o = {}) {   // o.keep: after what is being said, not instead of it. o.force: also when the cues are off
+    if ((!this.on && !o.force) || SIM_RATE > 1 || !window.speechSynthesis) return;
+    try { if (!o.keep) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; speechSynthesis.speak(u); } catch (e) { /* no speech then */ }
   },
   beeps(n) {   // one beep per second, the last one higher
     if (this.quiet || !this.ctx) return;
@@ -2168,6 +2243,11 @@ function renderPlan(plan) {
     const chosen = editDays || plan.days || [], pick = el('div', { className: 'seg days', role: 'group', ariaLabel: 'Session days' });
     dayPicker(pick, chosen, next => { if (next.length === plan.perWeek) { plan.days = next; editDays = null; trainer.save(); } else { editDays = next; renderTrain(); } });   // saved once the number of days fits the plan
     box.append(el('div', { className: 'lbl', textContent: chosen.length === plan.perWeek ? 'Session days' : `Session days: pick ${plan.perWeek}, ${chosen.length} chosen now` + (plan.days ? ` (still on ${daysText(plan.days)})` : '') }), pick);
+    if (plan.days && plan.days.length) {
+      const time = el('input', { type: 'time', value: icsTime(), required: true, ariaLabel: 'Time of day for the sessions', onchange: e => { if (!DEMO && e.target.value) localStorage.setItem(ICS_KEY, e.target.value); } });
+      box.append(el('div', { className: 'lbl', textContent: 'Calendar' }), el('div', { className: 'ics' }, `The ${plural(total - done, 'session')} that are left, as events at`, time,
+        el('button', { textContent: 'Download calendar file', onclick: () => downloadIcs(time.value || icsTime()) })));
+    }
     tools.append(el('button', { textContent: 'Add a week', title: 'Repeat this week before moving on', onclick: () => trainer.addWeek() }), el('button', { textContent: 'Remove a week', title: 'Skip the week after this one', onclick: () => trainer.removeWeek() }),
       el('button', { textContent: 'End plan', onclick: () => { if (confirm('End this plan? Your walks and test results stay.')) trainer.endPlan(); } }));
   }
@@ -2246,24 +2326,37 @@ function milestones(list) {   // got: what you reached, newest first; next: the 
 }
 
 /* ---------- virtual routes: your kilometres laid along a long-distance route ---------- */
-// Each stop is [km from the start, place]. Rounded distances from the routes' own stage tables where they publish them; other sources differ by a few km.
+// Each stop is [km from the start, place, Wikipedia article]; the article is 1 when it has the name of the place, and left out when there is none. Rounded distances from the routes' own stage tables where they publish them; other sources differ by a few km.
 const ROUTES = [
-  { id: 'duinen', name: 'Dune trail', where: 'Kijkduin to Kwintsheul through the dunes of The Hague, Netherlands', km: 10, stops: [[0, 'Kijkduin'], [5, 'Halfway'], [10, 'Kwintsheul']] },
-  { id: 'damloop', name: 'Dam tot Damloop', where: 'Amsterdam to Zaandam, ten English miles, Netherlands', km: 16.1, stops: [[0, 'Amsterdam'], [8, 'Halfway'], [16.1, 'Zaandam']] },
-  { id: 'marathon', name: 'Marathon', where: 'the classic distance, on the course of the Rotterdam Marathon', km: 42.195, stops: [[0, 'Start'], [10, '10 km'], [21.1, 'Halfway'], [30, '30 km'], [42.195, 'Finish']] },
-  { id: 'hadrian', name: 'Hadrian\'s Wall Path', where: 'Wallsend to Bowness-on-Solway, England', km: 135, stops: [[0, 'Wallsend'], [24, 'Heddon-on-the-Wall'], [49, 'Chollerford'], [68, 'Steel Rigg'], [94, 'Walton'], [112, 'Carlisle'], [135, 'Bowness-on-Solway']] },
-  { id: 'whw', name: 'West Highland Way', where: 'Milngavie to Fort William, Scotland', km: 154, stops: [[0, 'Milngavie'], [19, 'Drymen'], [43, 'Rowardennan'], [66, 'Inverarnan'], [85, 'Tyndrum'], [100, 'Inveroran'], [116, 'Kingshouse'], [130, 'Kinlochleven'], [154, 'Fort William']] },
-  { id: 'oswald', name: 'St Oswald\'s Way', where: 'Holy Island to Heavenfield, England', km: 156, stops: [[0, 'Holy Island'], [31, 'Bamburgh'], [53, 'Craster'], [75, 'Warkworth'], [104, 'Rothbury'], [128, 'Kirkwhelpington'], [156, 'Heavenfield']] },
-  { id: 'vierdaagse', name: 'Vierdaagse', where: 'the four days of Nijmegen, 40 km a day, Netherlands', km: 160, stops: [[0, 'Nijmegen'], [40, 'End of day 1, the day of Elst'], [80, 'End of day 2, the day of Wijchen'], [120, 'End of day 3, the day of Groesbeek'], [160, 'Via Gladiola, Nijmegen']] },
-  { id: 'elfsteden', name: 'Elfstedentocht', where: 'the eleven Frisian cities, from and to Leeuwarden, Netherlands', km: 199, stops: [[0, 'Leeuwarden'], [22, 'Sneek'], [26, 'IJlst'], [40, 'Sloten'], [66, 'Stavoren'], [77, 'Hindeloopen'], [86, 'Workum'], [99, 'Bolsward'], [116, 'Harlingen'], [129, 'Franeker'], [174, 'Dokkum'], [199, 'Leeuwarden']] },
-  { id: 'pieterpad', name: 'Pieterpad', where: 'Pieterburen to the Sint-Pietersberg in Maastricht, Netherlands', km: 506, stops: [[0, 'Pieterburen'], [12, 'Winsum'], [34, 'Groningen'], [55, 'Zuidlaren'], [72, 'Rolde'], [90, 'Schoonloo'], [113, 'Sleen'], [134, 'Coevorden'], [153, 'Hardenberg'], [175, 'Ommen'],
-    [195, 'Hellendoorn'], [211, 'Holten'], [226, 'Laren'], [240, 'Vorden'], [257, 'Zelhem'], [274, 'Braamt'], [299, 'Millingen aan de Rijn'], [319, 'Groesbeek'], [334, 'Gennep'], [353, 'Vierlingsbeek'], [377, 'Swolgen'], [398, 'Venlo'], [421, 'Swalmen'], [443, 'Montfort'], [467, 'Sittard'], [489, 'Strabeek'], [506, 'Sint-Pietersberg']] },
-  { id: 'camino', name: 'Camino Francés', where: 'Saint-Jean-Pied-de-Port to Santiago de Compostela, France and Spain', km: 780, stops: [[0, 'Saint-Jean-Pied-de-Port'], [25, 'Roncesvalles'], [67, 'Pamplona'], [114, 'Estella'], [164, 'Logroño'], [288, 'Burgos'], [374, 'Carrión de los Condes'], [414, 'Sahagún'], [470, 'León'], [519, 'Astorga'], [573, 'Ponferrada'], [625, 'O Cebreiro'], [665, 'Sarria'], [780, 'Santiago de Compostela']] }
+  { id: 'duinen', name: 'Dune trail', where: 'Kijkduin to Kwintsheul through the dunes of The Hague, Netherlands', km: 10, stops: [[0, 'Kijkduin', 'Kijkduin en Ockenburgh'], [5, 'Halfway'], [10, 'Kwintsheul', 1]] },
+  { id: 'damloop', name: 'Dam tot Damloop', where: 'Amsterdam to Zaandam, ten English miles, Netherlands', km: 16.1, stops: [[0, 'Amsterdam', 1], [8, 'Halfway'], [16.1, 'Zaandam', 1]] },
+  { id: 'marathon', name: 'Marathon', where: 'the classic distance, on the course of the Rotterdam Marathon', km: 42.195, stops: [[0, 'Start', 'Rotterdam Marathon'], [10, '10 km'], [21.1, 'Halfway'], [30, '30 km'], [42.195, 'Finish', 'Coolsingel']] },
+  { id: 'hadrian', name: 'Hadrian\'s Wall Path', where: 'Wallsend to Bowness-on-Solway, England', km: 135, stops: [[0, 'Wallsend', 1], [24, 'Heddon-on-the-Wall', 1], [49, 'Chollerford', 1], [68, 'Steel Rigg', 'Once Brewed'], [94, 'Walton', 'Walton, Cumbria'], [112, 'Carlisle', 1], [135, 'Bowness-on-Solway', 1]] },
+  { id: 'whw', name: 'West Highland Way', where: 'Milngavie to Fort William, Scotland', km: 154, stops: [[0, 'Milngavie', 1], [19, 'Drymen', 1], [43, 'Rowardennan', 1], [66, 'Inverarnan', 1], [85, 'Tyndrum', 1], [100, 'Inveroran'], [116, 'Kingshouse', 'Kings House Hotel'], [130, 'Kinlochleven', 1], [154, 'Fort William', 'Fort William, Scotland']] },
+  { id: 'oswald', name: 'St Oswald\'s Way', where: 'Holy Island to Heavenfield, England', km: 156, stops: [[0, 'Holy Island', 'Lindisfarne'], [31, 'Bamburgh', 1], [53, 'Craster', 1], [75, 'Warkworth', 'Warkworth, Northumberland'], [104, 'Rothbury', 1], [128, 'Kirkwhelpington', 1], [156, 'Heavenfield', 'Battle of Heavenfield']] },
+  { id: 'vierdaagse', name: 'Vierdaagse', where: 'the four days of Nijmegen, 40 km a day, Netherlands', km: 160, stops: [[0, 'Nijmegen', 1], [40, 'End of day 1, the day of Elst', 'Elst, Gelderland'], [80, 'End of day 2, the day of Wijchen', 'Wijchen'], [120, 'End of day 3, the day of Groesbeek', 'Groesbeek'], [160, 'Via Gladiola, Nijmegen', 'International Four Days Marches Nijmegen']] },
+  { id: 'elfsteden', name: 'Elfstedentocht', where: 'the eleven Frisian cities, from and to Leeuwarden, Netherlands', km: 199, stops: [[0, 'Leeuwarden', 1], [22, 'Sneek', 1], [26, 'IJlst', 1], [40, 'Sloten', 'Sloten, Friesland'], [66, 'Stavoren', 1], [77, 'Hindeloopen', 1], [86, 'Workum', 1], [99, 'Bolsward', 1], [116, 'Harlingen', 'Harlingen, Netherlands'], [129, 'Franeker', 1], [174, 'Dokkum', 1], [199, 'Leeuwarden', 1]] },
+  { id: 'pieterpad', name: 'Pieterpad', where: 'Pieterburen to the Sint-Pietersberg in Maastricht, Netherlands', km: 506, stops: [[0, 'Pieterburen', 1], [12, 'Winsum', 1], [34, 'Groningen', 1], [55, 'Zuidlaren', 1], [72, 'Rolde', 1], [90, 'Schoonloo', 1], [113, 'Sleen', 1], [134, 'Coevorden', 1], [153, 'Hardenberg', 1], [175, 'Ommen', 1],
+    [195, 'Hellendoorn', 1], [211, 'Holten', 1], [226, 'Laren', 'Laren, Gelderland'], [240, 'Vorden', 1], [257, 'Zelhem', 1], [274, 'Braamt', 1], [299, 'Millingen aan de Rijn', 1], [319, 'Groesbeek', 1], [334, 'Gennep', 1], [353, 'Vierlingsbeek', 1], [377, 'Swolgen'], [398, 'Venlo', 1], [421, 'Swalmen', 1], [443, 'Montfort', 'Montfort, Netherlands'], [467, 'Sittard', 1], [489, 'Strabeek'], [506, 'Sint-Pietersberg', 'Mount Saint Peter']] },
+  { id: 'camino', name: 'Camino Francés', where: 'Saint-Jean-Pied-de-Port to Santiago de Compostela, France and Spain', km: 780, stops: [[0, 'Saint-Jean-Pied-de-Port', 1], [25, 'Roncesvalles', 1], [67, 'Pamplona', 1], [114, 'Estella', 'Estella-Lizarra'], [164, 'Logroño', 1], [288, 'Burgos', 1], [374, 'Carrión de los Condes', 1], [414, 'Sahagún', 1], [470, 'León', 'León, Spain'], [519, 'Astorga', 'Astorga, Spain'], [573, 'Ponferrada', 1], [625, 'O Cebreiro', 'Pedrafita do Cebreiro'], [665, 'Sarria', 1], [780, 'Santiago de Compostela', 1]] },
+  // City walks (city): one long walking tour each, and its places are chapters of the video. est: the maker gives no distance, so it is the video's length at 4 km/h.
+  { id: 'tokyo', name: 'Tokyo', where: 'Asakusa, Akihabara, Shibuya, Harajuku, Shinjuku, Ginza and the Imperial Palace, Japan', km: 14.2, city: 1, est: 1, stops: [[0, 'Sensō-ji', 1], [1.43, 'Akihabara', 1], [3.25, 'Shibuya Crossing', 1], [4.73, 'Shibuya 109', '109 (department store)'], [5.11, 'Takeshita Street', 'Harajuku'], [6.09, 'Omotesandō', 1], [6.92, 'Meiji Shrine', 1], [9.41, 'Omoide Yokochō', 'Memory Lane (West Shinjuku)'], [9.83, 'Kabukichō', 1], [10.6, 'Golden Gai', 'Shinjuku Golden Gai'], [10.91, 'Kabuki-za', 1], [11.52, 'Ginza', 1], [12.93, 'Imperial Palace East Gardens', 'Tokyo Imperial Palace'], [14.2, 'Edo Castle ruins', 'Edo Castle']] },
+  { id: 'rome', name: 'Rome', where: 'from the Spanish Steps past the Pantheon to the Colosseum, Italy', km: 15.4, city: 1, est: 1, stops: [[0, 'Spanish Steps', 1], [2.15, 'Trevi Fountain', 1], [3.69, 'Pantheon', 'Pantheon, Rome'], [5.33, 'Piazza Navona', 1], [6.65, 'Campo de\' Fiori', 1], [7.95, 'Portico of Octavia', 'Porticus Octaviae'], [8.26, 'Theatre of Marcellus', 1], [8.73, 'Capitoline Hill', 1], [10.37, 'Altar of the Fatherland', 'Victor Emmanuel II Monument'], [12.11, 'Trajan\'s Forum', 1], [12.88, 'Forum of Augustus', 1], [15.4, 'Colosseum', 1]] },
+  { id: 'centralpark', name: 'Central Park', where: 'the ten-mile loop through Central Park, New York, United States', km: 16.1, city: 1, stops: [[0, 'Central Park South', 'Central Park'], [0.93, 'Gapstow Bridge', 'The Pond and Hallett Nature Sanctuary'], [1.27, 'Wollman Rink', 1], [2.88, 'The Mall', 'Central Park Mall'], [3.54, 'Bethesda Terrace', 'Bethesda Terrace and Fountain'], [4.76, 'Bow Bridge', 'Bow Bridge (Central Park)'], [5.93, 'Conservatory Water', 1], [7.1, 'Belvedere Castle', 1], [8.08, 'The Great Lawn', 'Great Lawn and Turtle Pond'], [8.85, 'The Reservoir', 'Jacqueline Kennedy Onassis Reservoir'], [11.64, 'American Museum of Natural History', 1], [12.91, 'Strawberry Fields', 'Strawberry Fields (memorial)'], [13.58, 'Sheep Meadow', 1], [16.1, 'End of the loop']] },
+  { id: 'london', name: 'London', where: 'the Tower, the West End, Westminster, the parks, Camden and the City, England', km: 18.9, city: 1, est: 1, stops: [[0, 'Tower of London', 1], [0.33, 'Tower Bridge', 1], [1.7, 'Borough Market', 1], [3.2, 'St Paul\'s Cathedral', 1], [3.4, 'Covent Garden', 1], [5.2, 'Chinatown', 'Chinatown, London'], [5.72, 'Piccadilly Circus', 1], [6.52, 'Oxford Circus', 1], [6.88, 'Big Ben', 1], [7.42, 'Westminster Abbey', 1], [8.75, 'Trafalgar Square', 1], [10.68, 'Buckingham Palace', 1], [11.61, 'The Serpentine', 1], [13.68, 'Kensington Palace', 1], [13.95, 'Little Venice', 'Little Venice, London'], [15.77, 'Camden Town', 1], [16.54, 'London Wall', 1], [18.11, 'The Gherkin', 1], [18.9, 'The Walkie-Talkie', '20 Fenchurch Street']] },
+  { id: 'amsterdam', name: 'Amsterdam', where: 'a walk through the old centre, from Centraal station and back, Netherlands', km: 21.6, city: 1, est: 1, stops: [[0, 'Amsterdam Centraal', 'Amsterdam Centraal station'], [1.68, 'Dam Square', 1], [3.41, 'Oude Kerk', 'Oude Kerk, Amsterdam'], [6.37, 'Nieuwmarkt', 1], [8.34, 'Waterlooplein', 1], [9.51, 'Rembrandtplein', 1], [10.45, 'Muntplein', 'Muntplein, Amsterdam'], [11.85, 'Flower market', 'Bloemenmarkt'], [13.02, 'Kalverstraat', 1], [15.08, 'Anne Frank House', 1], [17.12, 'Brouwersgracht', 1], [19, 'Westerstraat', 'Jordaan'], [21.6, 'Amsterdam Centraal', 'Amsterdam Centraal station']] },
+  { id: 'paris', name: 'Paris', where: 'from the Rue Mouffetard past Notre-Dame and the Louvre to the Eiffel Tower, France', km: 22.6, city: 1, est: 1, stops: [[0, 'Rue Mouffetard', 1], [1.84, 'Panthéon', 1], [3.79, 'Luxembourg Gardens', 'Jardin du Luxembourg'], [6.97, 'Latin Quarter', 'Latin Quarter, Paris'], [7.5, 'Notre-Dame', 'Notre-Dame de Paris'], [9.23, 'Pont des Arts', 1], [9.54, 'The Louvre', 'Louvre'], [10.3, 'Tuileries Garden', 1], [11.39, 'Place de la Concorde', 1], [13.34, 'Arc de Triomphe', 1], [16.24, 'Pont Alexandre III', 1], [16.68, 'Les Invalides', 1], [18.24, 'Champ de Mars', 1], [18.56, 'Eiffel Tower', 1], [22.6, 'Palais de Chaillot', 1]] }
 ];
 /* ---------- footage: videos that other people filmed while they walked or ran these routes ---------- */
 // by: the YouTube channel. Each leg is [km from, km to, [video, its length in seconds]...]: the videos of a leg share its kilometres by their length.
 // Kilometres outside the legs have no footage. The lengths are corrected by the player once it has a video.
 const FILMS = {
+  tokyo: { by: 'HP Walking Tours', legs: [[0, 14.2, ['Ze42hH2GzHc', 12779]]] },
+  rome: { by: 'Prowalk Tours', legs: [[0, 15.4, ['uOJkVLwnCNI', 13843]]] },
+  centralpark: { by: 'Prowalk Tours', legs: [[0, 16.1, ['0AU9_H47w7k', 13529]]] },
+  london: { by: 'HP Walking Tours', legs: [[0, 18.9, ['8WlUiln-VeY', 17016]]] },
+  amsterdam: { by: 'Prowalk Tours', legs: [[0, 21.6, ['uL6z9v7Cf9Y', 19395]]] },
+  paris: { by: 'Prowalk Tours', legs: [[0, 22.6, ['oz1Mgu8e1N4', 20298]]] },
   marathon: { by: 'Virtual Runner\'s High', legs: [[0, 42.195, ['TpOKaMpdLwU', 12351]]] },
   duinen: { by: 'Virtual Runner\'s High', legs: [[0, 10, ['P3tmQjudL9M', 2746]]] },
   damloop: { by: 'Dutch Nature Running', legs: [[0, 16.1, ['TfznELehN1E', 5294]]] },
@@ -2294,6 +2387,7 @@ for (const id in FILMS) {   // lay the videos along the route (from m0 to m1), a
 }
 const filmText = r => { const f = FILMS[r.id]; return !f ? '' : f.m >= r.km * 1000 - 1 ? 'footage' : `footage of ${Math.round(f.m / 1000)} km`; };   // for the lists of routes
 const kmNum = km => String(+Number(km).toFixed(1));
+const routeGroups = (list, text) => [['Long routes', r => !r.city], ['City walks, filmed at walking pace', r => r.city]].map(([label, f]) => el('optgroup', { label }, ...list.filter(f).map(r => el('option', { value: r.id, textContent: text(r) }))));   // for the lists of routes
 const nearText = km => km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 const routeOf = j => ROUTES.find(r => r.id === j.id) || { id: j.id, name: j.name || 'My route', where: 'your own distance', km: j.km, stops: [[0, 'Start'], [+(j.km / 2).toFixed(1), 'Halfway'], [j.km, 'Finish']] };
 function routePos(r, km) {   // where a number of kilometres puts you on a route
@@ -2333,13 +2427,13 @@ function journeyTick() {   // during a walk: say so when you pass a place on you
   if (p.i <= route.i) return;
   route.i = p.i;
   const msg = p.next ? `You have reached ${p.at[1]}. ${nearText(p.toNext)} to ${p.next[1]}.` : `You have reached ${p.at[1]}: the end of the ${r.name}.`;
-  toast(msg, 9000); voice.say(msg);
+  toast(msg, 9000); voice.say(msg); places.reached(p.at);
 }
 let routePicking = false;   // choosing another route while one is under way
 function routeAdvice() {   // the text under the route form; returns the route to start when the form is complete
   const id = $('rPick').value, own = id === 'own', r = own ? null : ROUTES.find(x => x.id === id), km = own ? Number($('rKm').value) : r.km, from = $('rFrom').value, t0 = from ? new Date(from + 'T00:00') : null;
   $('rOwn').hidden = !own; $('rErr').hidden = true;
-  let text = own ? 'Your own distance: a name and a number of kilometres.' : `${kmNum(r.km)} km, ${r.where}, with ${r.stops.length - 2} places on the way.`;
+  let text = own ? 'Your own distance: a name and a number of kilometres.' : `${kmNum(r.km)} km, ${r.where}, with ${r.stops.length - 2} places on the way.` + (r.est ? ' The maker of the video gives no distance, so this is its length at a walking pace of 4 km/h.' : '');
   const ok = !!t0 && t0 <= new Date() && (!own || (km >= 1 && !!$('rName').value.trim()));
   if (t0 && t0 > new Date()) text += ' The start date cannot be in the future.';
   else if (t0 && km > 0) {
@@ -2356,7 +2450,7 @@ function renderRoute() {   // the route card on the dashboard
   view.textContent = ''; view.hidden = picking; $('routeForm').hidden = !picking; $('btnRouteCancel').hidden = !j;
   $('routeNote').textContent = picking ? 'your kilometres along a long-distance route' : 'your kilometres along it';
   if (picking) {
-    if (!$('rPick').options.length) { for (const r of ROUTES) $('rPick').append(el('option', { value: r.id, textContent: `${r.name} · ${kmNum(r.km)} km` + (filmText(r) && ` · ${filmText(r)}`) })); $('rPick').append(el('option', { value: 'own', textContent: 'Your own distance' })); }
+    if (!$('rPick').options.length) { $('rPick').append(...routeGroups(ROUTES, r => `${r.name} · ${kmNum(r.km)} km` + (filmText(r) && ` · ${filmText(r)}`)), el('option', { value: 'own', textContent: 'Your own distance' })); }
     if (!$('rFrom').value) $('rFrom').value = dayKey(new Date());
     $('rFrom').max = dayKey(new Date());
     routeAdvice();
@@ -2375,7 +2469,8 @@ function renderRoute() {   // the route card on the dashboard
     }
     const all = el('details', {}, el('summary', { textContent: `All ${r.stops.length} places` }));
     r.stops.forEach((s, i) => all.append(el('div', { className: 'sess' }, el('div', { className: 'st', textContent: `${kmNum(s[0])} km` }), el('div', { className: 'n', textContent: s[1] }),
-      el('div', { className: 's', textContent: s[0] <= pos.km + 1e-9 ? (dates[i] ? `reached ${date(dates[i])}` : 'reached') : `in ${(s[0] - pos.km).toFixed(1)} km` }))));
+      el('div', { className: 's', textContent: s[0] <= pos.km + 1e-9 ? (dates[i] ? `reached ${date(dates[i])}` : 'reached') : `in ${(s[0] - pos.km).toFixed(1)} km` }),
+      wikiOf(s) ? el('div', { className: 'tools' }, el('button', { textContent: 'About', title: `A photo and a few lines about ${s[1]}, from Wikipedia`, onclick: () => openPlace(s) })) : '')));
     view.append(facts, all, el('div', { className: 'tools' }, el('button', { className: 'primary', textContent: 'Immersive view', onclick: openImm }), el('button', { textContent: pos.done ? 'Pick the next route' : 'Change route', onclick: () => { routePicking = true; renderRoute(); } })));
   }
   const fin = $('routeDone'), old = trainer.data.journeys; fin.textContent = '';
@@ -2509,7 +2604,7 @@ function openImm() {
   const root = document.documentElement, pick = $('immScene');
   imm.open = true; $('imm').hidden = false; document.querySelector('.app').inert = true; document.body.style.overflow = 'hidden'; document.body.classList.add('immersive');
   if (root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});   // where full screen is refused, the view still fills the window
-  if (!pick.options.length) for (const r of ROUTES) if (FILMS[r.id]) pick.append(el('option', { value: r.id, textContent: `${r.name} · ${kmNum(FILMS[r.id].m / 1000)} km` }));
+  if (!pick.options.length) pick.append(...routeGroups(ROUTES.filter(r => FILMS[r.id]), r => `${r.name} · ${kmNum(FILMS[r.id].m / 1000)} km`));
   pick.value = scene.id; imm.shown = imm.target = immWhere().m; imm.last = 0; imm.stuck = 0;
   immApi(); immSound(); render(); imm.timer = setInterval(immTick, 250); immTick(); $('btnImmExit').focus();
 }
@@ -2545,6 +2640,209 @@ function immSync(st, n, kcal, connected) {   // the numbers and buttons under th
   immShow(imm.view);
 }
 
+/* ---------- race: your place against an earlier walk, at the same time into the walk ---------- */
+function raceCurve(w) {   // [seconds of walking, metres] along an earlier walk, from its speed curve; time the belt stood still is left out
+  const pts = (w.samples || []).filter(p => Array.isArray(p) && p.length >= 2), out = [[0, 0]];
+  let T = 0, D = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dt = pts[i][0] - pts[i - 1][0], v = (pts[i][1] + pts[i - 1][1]) / 2;
+    if (dt > 0 && v > 0) { T += dt; D += v / 3.6 * dt; out.push([T, D]); }
+  }
+  if (out.length < 3 || Math.abs(T / w.durationS - 1) > 0.25 || Math.abs(D / w.distanceM - 1) > 0.25) return [[0, 0], [w.durationS, w.distanceM]];   // no usable curve: its average speed
+  return out.map(([t, d]) => [t * w.durationS / T, d * w.distanceM / D]);   // the curve is a sketch; the walk's own time and distance are exact
+}
+function curveAt(curve, t) {   // the metres an earlier walk had covered after t seconds
+  let i = 1; while (i < curve.length - 1 && curve[i][0] < t) i++;
+  const [t0, d0] = curve[i - 1], [t1, d1] = curve[i];
+  return t >= t1 ? d1 : d0 + (d1 - d0) * Math.max(0, t - t0) / (t1 - t0);
+}
+const race = { key: '', w: null, curve: null };
+function rival() {   // the earlier walk you race: the one you picked, else your fastest go at the same guided session, else what Settings says
+  const a = rec.a, r = profile.data.race;
+  if (!a || r.mode === 'off') return null;
+  const key = [a.id, a.tag || '', r.mode, r.id, store.list.length].join('|');
+  if (race.key !== key) {
+    const ok = store.list.filter(w => w.id !== a.id && w.durationS >= 300), fastest = list => list.reduce((b, w) => !b || Number(w.avgKmh) > Number(b.avgKmh) ? w : b, null);
+    race.key = key;
+    race.w = (r.mode === 'pick' && ok.find(w => w.id === r.id)) || (a.tag ? fastest(ok.filter(w => w.tag === a.tag)) : r.mode === 'last' ? ok[ok.length - 1] : fastest(ok.filter(w => w.durationS >= 600))) || null;
+    race.curve = race.w ? raceCurve(race.w) : null;
+  }
+  return race.w;
+}
+function raceState() {   // how you stand: gap is the metres you are ahead; over says you have walked longer than the earlier walk lasted
+  const w = rival();
+  if (!w) return null;
+  const n = rec.numbers(rec.a);
+  return { w, gap: n.distanceM - curveAt(race.curve, n.durationS), over: n.durationS > w.durationS, started: n.durationS >= 20, day: dayMonth(new Date(w.start)) };
+}
+const gapText = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(2)} km`;
+function raceLine(r) {   // s: ahead or behind, lead: the words that count, rest: against what
+  const of = `your walk of ${r.day}`, far = gapText(Math.abs(r.gap));
+  if (!r.started) return { s: '', lead: '', rest: `Racing ${of}: ${fmtKm(r.w.distanceM)} km in ${fmtDur(r.w.durationS)}`, brief: `racing the walk of ${r.day}` };
+  if (r.over) return r.gap >= 0 ? { s: 'ahead', lead: `${far} past`, rest: ` the end of ${of}`, brief: ` the end of ${r.day}` } : { s: 'behind', lead: `${far} short`, rest: ` of ${of}, which took ${fmtDur(r.w.durationS)}`, brief: ` of ${r.day}` };
+  if (Math.abs(r.gap) < 5) return { s: '', lead: 'Level', rest: ` with ${of}`, brief: ` with ${r.day}` };
+  return r.gap > 0 ? { s: 'ahead', lead: `${far} ahead`, rest: ` of ${of}`, brief: ` of ${r.day}` } : { s: 'behind', lead: `${far} behind`, rest: ` ${of}`, brief: ` ${r.day}` };
+}
+function renderRace(box, r, brief) {
+  box.hidden = !r;
+  if (!r) return;
+  const t = raceLine(r);
+  box.dataset.s = t.s; box.textContent = ''; box.append(el('b', { textContent: t.lead }), brief ? t.brief : t.rest);
+}
+function toggleRaceWalk() {   // on a walk in the log: race against this one from now on, or stop doing so
+  const w = store.list.find(x => x.id === ui.walkId), r = profile.data.race;
+  if (!w) return;
+  const picked = r.mode === 'pick' && r.id === w.id;
+  profile.data.race = picked ? { mode: 'best', id: '' } : { mode: 'pick', id: w.id };
+  profile.touch(); renderWalk(); render();
+  toast(picked ? 'Back to racing your fastest walk.' : `Your next walks race this one: ${fmtKm(w.distanceM)} km in ${fmtDur(w.durationS)}. Settings changes that.`, 7000);
+}
+
+/* ---------- place cards: a photo and a few lines from Wikipedia about a place on your route ---------- */
+const PLACES_KEY = 'treadmill.places.v1';
+const wikiOf = s => s[2] === 1 ? s[1] : s[2] || '';   // the Wikipedia article of a stop, '' for a stop without one
+function firstLines(text, max = 340) {   // the first two sentences of a summary
+  const out = [];
+  for (const part of text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"'(\u00C0-\u024F])/)) {
+    if (out.length && /(?:\b(?:St|Mt|Dr|Mr|Mrs|Ms|Sr|Jr|No|c|ca|approx|est|lit|Ave|Blvd)|\b[A-Z])\.$/.test(out[out.length - 1])) out[out.length - 1] += ' ' + part;   // "St. Paul's" is no end of a sentence
+    else if (out.length >= 2 || (out.length && out.join(' ').length + part.length > max)) break;
+    else out.push(part);
+  }
+  const t = out.join(' ');
+  return t.length > max + 60 ? t.slice(0, max).replace(/\s+\S*$/, '') + '…' : t;
+}
+const places = {
+  cache: {}, card: null, until: 0, timer: 0,   // card: the place you reached last; until: how long it also shows under the footage
+  load() { if (DEMO) return; try { this.cache = JSON.parse(localStorage.getItem(PLACES_KEY) || '{}') || {}; } catch (e) { this.cache = {}; } },
+  async get(title) {   // from Wikipedia, or from this browser when it was asked for in the last two months; without a connection an older copy will do
+    const c = this.cache[title];
+    if (c && Date.now() - c.t < 60 * DAY_MS) return c;
+    try {
+      const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')));
+      if (!r.ok) throw new Error('Wikipedia answered ' + r.status);
+      const j = await r.json();
+      if (j.type !== 'standard' || !j.extract) throw new Error('no summary');
+      const d = { title: j.title, text: firstLines(j.extract), img: (j.thumbnail && j.thumbnail.source) || '', url: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || '', t: Date.now() };
+      this.cache[title] = d;
+      const keys = Object.keys(this.cache);
+      if (keys.length > 300) for (const k of keys.sort((a, b) => this.cache[a].t - this.cache[b].t).slice(0, 60)) delete this.cache[k];
+      if (!DEMO) try { localStorage.setItem(PLACES_KEY, JSON.stringify(this.cache)); } catch (e) { /* storage full: ask again next time */ }
+      return d;
+    } catch (e) { log(`Place card for ${title}: ${e.message}`); return c || null; }
+  },
+  async reached(stop) {   // you walked into a place on your route
+    const title = wikiOf(stop);
+    if (!title || !profile.data.cards.on) return;
+    const d = await this.get(title);
+    if (!d) return;
+    this.card = { ...d, name: stop[1] }; this.until = performance.now() + 90000;
+    clearTimeout(this.timer); this.timer = setTimeout(renderPlace, 90500);
+    renderPlace();
+    if (profile.data.cards.read) voice.say(d.text, { keep: true, force: true });
+  }
+};
+function placeNode(d, o) {   // o.title, o.link: with a link to the article, o.close: what the × does
+  const img = d.img ? el('img', { src: d.img, alt: '', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }) : '';
+  const from = o.link && d.url ? el('a', { href: d.url, target: '_blank', rel: 'noopener', textContent: 'From Wikipedia' }) : 'From Wikipedia';
+  return el('div', { className: 'place' }, img, el('div', { className: 'pb' }, el('b', { textContent: o.title }), el('p', { textContent: d.text }), from),
+    o.close ? el('button', { type: 'button', textContent: '×', title: 'Close', ariaLabel: 'Close the card of this place', onclick: o.close }) : '');
+}
+function renderPlace() {   // on the Walk view until you close it; under the footage for a minute and a half
+  const c = places.card, box = $('placeBox'), under = $('immPlace'), live = !!c && performance.now() < places.until;
+  box.textContent = ''; under.textContent = ''; box.hidden = !c; under.hidden = !live;
+  if (c) box.append(placeNode(c, { title: `You reached ${c.name}`, link: true, close: () => { places.card = null; renderPlace(); } }));
+  if (live) under.append(placeNode(c, { title: c.name, close: () => { places.until = 0; renderPlace(); } }));
+}
+async function openPlace(stop) {   // from the list of places of a route
+  const body = $('plBody');
+  $('plTitle').textContent = stop[1]; body.textContent = ''; body.append(el('p', { className: 'hint', textContent: 'Asking Wikipedia…' }));
+  if (!$('placeDlg').open) $('placeDlg').showModal();
+  const d = await places.get(wikiOf(stop));
+  if ($('plTitle').textContent !== stop[1]) return;   // another place was opened meanwhile
+  body.textContent = '';
+  body.append(d ? placeNode(d, { title: d.title, link: true }) : el('p', { className: 'hint', textContent: 'Wikipedia could not be reached. Try again when you are online.' }));
+}
+
+/* ---------- belt care: a reminder to lubricate the belt after a number of hours of walking ---------- */
+function beltCare() {   // the hours walked since you last lubricated the belt, or since the first walk in the log
+  const c = profile.data.care, from = c.doneAt ? Date.parse(c.doneAt) : 0, h = store.list.reduce((t, w) => Date.parse(w.start) >= from ? t + w.durationS : t, 0) / 3600;
+  return { h, due: c.on && h >= c.everyH };
+}
+const careText = care => { const at = profile.data.care.doneAt; return `${care.h.toFixed(care.h < 10 ? 1 : 0)} hours of walking since ` + (at ? `you lubricated the belt on ${new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : 'the first walk in the log'); };
+function careDone() {
+  profile.data.care.doneAt = new Date().toISOString(); profile.touch(); renderHistory();
+  if ($('profileDlg').open) $('pCareNote').textContent = careText(beltCare()) + '.';
+  toast(`Noted. The next reminder comes after ${profile.data.care.everyH} hours of walking.`);
+}
+
+/* ---------- floating window: the speed and the buttons in a small window that stays on top of other windows (Chrome and Edge on a computer) ---------- */
+const pip = { win: null, el: {} };
+const pressStart = () => { voice.unlock(); if (guide.state === 'ready' || guide.state === 'hold') guide.begin(); else cmdStart(); };   // with a session set up, Start starts or continues that session
+async function togglePip() {
+  if (pip.win) { pip.win.close(); return; }
+  let w;
+  try { w = await documentPictureInPicture.requestWindow({ width: 340, height: 320 }); }
+  catch (e) { toast('The browser did not open the floating window.'); log('floating window: ' + e.message); return; }
+  const d = w.document, E = pip.el = {};
+  const btn = (key, text, cls, fn, label) => (E[key] = el('button', { type: 'button', textContent: text, className: cls, onclick: fn, ...(label ? { ariaLabel: label } : {}) }));
+  d.title = 'Walking pad'; d.documentElement.lang = 'en';
+  d.head.append(el('style', { textContent: document.querySelector('style').textContent }));   // the page's own look, light or dark
+  d.body.append(el('div', { className: 'pip' },
+    E.warn = el('div', { className: 'alert', role: 'alert', hidden: true }, E.warnText = el('span'), el('button', { type: 'button', textContent: 'I am still walking', onclick: () => watch.keepGoing() })),
+    E.state = el('div', { className: 'state' }),
+    el('div', { className: 'hero' }, btn('down', '−', 'round', () => nudge(-app.limits.step), 'Slower'), el('div', {}, E.speed = el('b'), el('span', { textContent: 'km/h' })), btn('up', '+', 'round', () => nudge(app.limits.step), 'Faster')),
+    E.stats = el('div', { className: 'state' }), E.race = el('div', { className: 'race', hidden: true }),
+    el('div', { className: 'actions' }, btn('start', 'Start', 'primary', pressStart), btn('pause', 'Pause', '', cmdPause), btn('stop', 'Stop', 'danger', cmdStop))));
+  d.addEventListener('keydown', onKey);
+  w.addEventListener('pagehide', () => { pip.win = null; pip.el = {}; render(); });
+  pip.win = w; render();
+}
+function pipSync(st, n, kcal, connected, raced) {   // called with every render
+  $('btnPip').textContent = pip.win ? 'Close the floating window' : 'Floating window';
+  if (!pip.win) return;
+  const E = pip.el, g = guide, L = app.live, cur = app.target != null ? app.target : L.speed || 0, lost = !$('banner').hidden && (!connected || $('banner').dataset.kind === 'crit');
+  E.state.textContent = lost ? $('banner').textContent : g.state === 'running' ? `${g.part.label} · ${g.left().text}` : g.state === 'hold' ? (g.held ? `Set the feet to ${feetText(g.part.feet)}` : 'Stopping for a change of the feet…')
+    : g.state === 'ready' ? `${g.prog.name} is set up` : STATE_TEXT[st];
+  E.state.dataset.kind = lost ? 'crit' : '';
+  E.speed.textContent = (L.speed || 0).toFixed(1);
+  E.stats.textContent = `${fmtDur(n.durationS)} · ${fmtKm(n.distanceM)} km` + (kcal == null ? '' : ` · ${Math.round(kcal)} kcal`);
+  E.warn.hidden = !(connected && watch.warnT); E.warnText.textContent = `No steps counted. The belt stops in ${watch.left} s.`;
+  renderRace(E.race, raced, true);
+  E.down.disabled = st !== 'running' || cur <= app.limits.min; E.up.disabled = st !== 'running' || cur >= app.limits.max;
+  E.start.textContent = g.state === 'hold' ? 'Continue' : g.state === 'ready' ? 'Start session' : st === 'paused' ? 'Resume' : 'Start';
+  E.start.disabled = !connected || (g.state === 'hold' ? !g.held : g.state === 'ready' ? !(st === 'idle' || st === 'paused' || st === 'running') : !(st === 'idle' || st === 'paused'));
+  E.pause.disabled = st !== 'running'; E.stop.disabled = !connected;
+}
+
+/* ---------- calendar file: the sessions of your plan that are left, as events a calendar app can import ---------- */
+const ICS_KEY = 'treadmill.icstime';
+const icsTime = () => { const t = !DEMO && localStorage.getItem(ICS_KEY); return /^\d\d:\d\d$/.test(t || '') ? t : '18:00'; };
+function planIcs(plan, time) {   // { text, n }: an iCalendar file with one event per session, at this time of day on the days they are planned for
+  const pos = trainer.pos(plan), todo = [], today = startOfDay(new Date()), [hh, mm] = time.split(':').map(Number);
+  if (!pos) return { text: '', n: 0 };
+  for (let slot = pos.slot; slot < plan.stages.length; slot++) { const week = weekSessions(plan, plan.stages[slot]); for (let j = slot === pos.slot ? pos.j : 0; j < plan.perWeek; j++) todo.push({ slot, j, ses: week[j] }); }
+  const dates = planDates(plan, todo.length);
+  if (dates.length < todo.length) return { text: '', n: 0 };   // a plan without session days
+  const esc = t => t.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+  const local = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;   // no time zone: the time on the clock, wherever you are
+  const stampNow = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), seq = Math.floor(Date.now() / 60000) % 2000000000;   // a later file replaces the events of an earlier one
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Walking pad//Goal plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Walking pad plan'];
+  todo.forEach((x, i) => {
+    const day = dates[i] < today ? today : dates[i], start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hh, mm), end = new Date(+start + x.ses.minutes * 60000);
+    lines.push('BEGIN:VEVENT', `UID:${plan.id}-${x.slot}-${x.j}@walking-pad`, `DTSTAMP:${stampNow}`, `SEQUENCE:${seq}`, `DTSTART:${local(start)}`, `DTEND:${local(end)}`,
+      `SUMMARY:${esc(`Walking pad: ${x.ses.name} (${x.ses.minutes} min)`)}`, `DESCRIPTION:${esc(`Week ${x.slot + 1} of ${plan.stages.length}. ${x.ses.text}`)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`Walking pad: ${x.ses.name}`)}`, 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return { text: lines.map(l => l.match(/.{1,60}/gu).join('\r\n ')).join('\r\n') + '\r\n', n: todo.length };   // long lines are folded, as the format asks
+}
+function downloadIcs(time) {
+  const plan = trainer.data.plan, f = plan && planIcs(plan, time);
+  if (!f || !f.n) { toast('There are no planned sessions to put in a calendar.'); return; }
+  download('walking-pad-plan.ics', f.text, 'text/calendar');
+  toast(`Open the file to put ${plural(f.n, 'session')} in your calendar, with a reminder 30 minutes ahead. When the plan moves, download it again.`, 9000);
+}
+
 /* ---------- wiring ---------- */
 $('btnGuideStart').onclick = () => guide.begin(); $('btnGuideSkip').onclick = () => guide.skip(); $('btnGuideEnd').onclick = () => guide.finish('ended');
 $('gVoice').checked = voice.on;
@@ -2570,7 +2868,7 @@ $('routeForm').onsubmit = e => {
 };
 $('btnRouteCancel').onclick = () => { routePicking = false; renderRoute(); };
 $('btnImmExit').onclick = closeImm; $('btnImmStop').onclick = cmdStop; $('btnImmKeep').onclick = () => watch.keepGoing();
-$('btnImmStart').onclick = () => { voice.unlock(); if (guide.state === 'ready' || guide.state === 'hold') guide.begin(); else cmdStart(); };
+$('btnImmStart').onclick = pressStart;
 $('btnImmUp').onclick = () => nudge(app.limits.step); $('btnImmDown').onclick = () => nudge(-app.limits.step);
 $('btnImmSound').onclick = () => { imm.sound = !imm.sound; imm.stuck = 0; immSound(); };
 $('btnImmRetry').onclick = () => { imm.bad = {}; imm.fails = 0; imm.dead = 0; if (imm.api === 'failed') imm.api = ''; immApi(); immTick(); };
@@ -2592,7 +2890,9 @@ $('kcalForm').onsubmit = e => {
   guide.load(r.prog);
 };
 $('btnConnect').onclick = () => { voice.unlock(); if (app.link === 'disconnected') connect(); else disconnect(); };   // a press is what lets the page make sound later
-$('btnStart').onclick = () => { voice.unlock(); if (guide.state === 'ready' || guide.state === 'hold') guide.begin(); else cmdStart(); };   // with a session set up, Start starts or continues that session
+$('btnStart').onclick = pressStart;
+$('btnWalkRace').onclick = toggleRaceWalk; $('btnCareDone').onclick = careDone; $('btnPlaceClose').onclick = () => $('placeDlg').close();
+$('pipRow').hidden = !('documentPictureInPicture' in window); $('btnPip').onclick = togglePip;
 $('btnKeepGoing').onclick = () => watch.keepGoing();
 $('btnPause').onclick = cmdPause; $('btnStop').onclick = cmdStop;
 $('btnUp').onclick = () => nudge(app.limits.step); $('btnDown').onclick = () => nudge(-app.limits.step);
@@ -2623,12 +2923,13 @@ $('btnMfpCopy').onclick = e => {
   const w = store.list.find(x => x.id === ui.walkId), b = e.target;
   if (w) navigator.clipboard.writeText(mfpText(w).replace(/ · /g, ', ')).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Could not copy'; }).then(() => setTimeout(() => { b.textContent = 'Copy'; }, 1500));
 };
-document.addEventListener('keydown', e => {
+function onKey(e) {   // the keys work in the page and in the floating window
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape') cmdStop();
   else if (e.key === 'ArrowUp') { e.preventDefault(); nudge(e.shiftKey ? 0.5 : app.limits.step); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); nudge(e.shiftKey ? -0.5 : -app.limits.step); }
-});
+}
+document.addEventListener('keydown', onKey);
 window.addEventListener('pagehide', () => rec.checkpoint());
 let resizeTimer = 0, shownWidth = 0;   // the charts are drawn to fit, so draw them again when the page gets wider or narrower
 new ResizeObserver(entries => {
@@ -2645,8 +2946,9 @@ $('syncForm').onsubmit = saveSyncDialog; $('btnSyncCancel').onclick = () => $('s
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - sync.last > 60000) sync.schedule(200); });
 window.addEventListener('online', () => sync.schedule(200));
 if (!DEMO && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the browser not to evict the log
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(e => log('offline copy: ' + e.message));   // keeps a copy of the app, so it opens without internet
 
-profile.load(); buildIncline(); store.load(); trainer.load(); sync.load(); rec.recover(); buildPresets(); applyView(); renderSync();
+profile.load(); buildIncline(); store.load(); trainer.load(); sync.load(); places.load(); rec.recover(); buildPresets(); applyView(); renderSync();
 sync.run().then(askDetails);   // after the first sync, so details saved on another device are not asked for again
 if (DEMO) { banner(demoBanner()); connect(); }
 else if (!navigator.bluetooth) {

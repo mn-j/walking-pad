@@ -4,7 +4,7 @@ param([int]$Port = 8765, [switch]$NoBrowser)
 
 $root = Join-Path $PSScriptRoot 'docs'
 $url = "http://localhost:$Port/"
-$types = @{ '.html' = 'text/html; charset=utf-8'; '.webmanifest' = 'application/manifest+json'; '.png' = 'image/png' }
+$types = @{ '.html' = 'text/html; charset=utf-8'; '.webmanifest' = 'application/manifest+json'; '.png' = 'image/png'; '.js' = 'text/javascript; charset=utf-8' }
 
 function Open-App {
     $candidates = @(
