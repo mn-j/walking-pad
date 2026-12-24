@@ -40,6 +40,8 @@ app with a simulated pad and sample data.
   compared with the period before; a trend chart for time, distance, kcal, steps
   or speed; when you walk by weekday and by time of day; your bests; a calendar
   of the last 12 months; milestones; a virtual route; all walks.
+- **Journey** view: pick the exact places to walk between and follow the walking
+  route on a full-screen navigation map that moves as fast as the belt (see below).
 - **Immersive view**: real footage of the route on the full screen, played as
   fast as you walk (see below).
 - Tap a walk for its speed curve, to correct its incline setting or weight, or
@@ -127,8 +129,8 @@ tells you which setting to use, and the session goes on when you press
 **Continue session**. Each incline then gets its own walk in the log, which
 keeps the calories right.
 
-Your level, test results, plan, workouts and virtual route are synced and
-backed up with the log.
+Your level, test results, plan, workouts, virtual route and journeys are synced
+and backed up with the log.
 
 ## Year calendar and milestones
 
@@ -168,6 +170,46 @@ The distances to the places are rounded to whole kilometres, from the routes'
 own stage tables where they publish them (Pieterpad, West Highland Way,
 Hadrian's Wall Path). Other sources differ by a few kilometres; the Camino in
 particular is quoted between about 765 and 800 km.
+
+## Journeys
+
+A journey is a walk between places you choose yourself, along real streets.
+
+**Plan it** in the **Journey** view. For each place, type an address, a name or
+coordinates (`52.01170, 4.35920`), use your location, or tap the map. Drag a pin
+to put it on the exact spot. Up to 8 places can be on one journey. The app shows
+the walking route, its length, how long it takes at the pace of your last 10
+walks, and all directions.
+
+**Walk it** with **Start journey** or **Navigate**. The navigation view fills the
+screen: the map tilted and seen from behind you, turning with you, with your
+arrow moving along the route at the speed of the belt. On top is the next turn
+and how far it is; below it the time and distance left, the time of arrival, and
+the belt's −, +, Start and Stop. Guided-session cues and the stepping-off warning
+show there too. The buttons on the map are for spoken directions (60 metres ahead
+and at the turn), north on top, and the whole route. If you move the map
+yourself, **Re-centre** brings it back to you.
+
+- Your place on the journey is kept, so you can spread it over many walks.
+  Everything you walk after you started the journey counts, also with the
+  navigation closed. It counts for a virtual route at the same time.
+- There is one journey at a time. Finished ones are listed with the milestones and
+  in the Journey view, where you can walk them again or walk back.
+- The directions are in English. The arrival time assumes the speed you walk at
+  now, or your usual pace while the belt stands still or runs slowly.
+
+The services behind it are free, need no account, and work with
+[OpenStreetMap](https://www.openstreetmap.org/copyright) data:
+
+| Service | Gets | Limits |
+|---|---|---|
+| [Photon](https://photon.komoot.io/) by komoot: search and addresses | what you type, the points you tap, and roughly where the map is | for occasional use, no guarantees |
+| [Valhalla](https://valhalla.openstreetmap.de/) server of FOSSGIS: walking routes | the places of the journey | 100 km per journey, fair use |
+| [OpenFreeMap](https://openfreemap.org/): the map | which part of the map you look at | none |
+
+The route and its directions are stored with your journey, so a service that does
+not answer only stops you from planning a new one. Without the map pictures the
+navigation view shows the route on an empty background.
 
 ## Immersive view
 
@@ -270,7 +312,10 @@ computer only) and opens it in Edge or Chrome.
 
 ## How it works
 
-Everything is in `docs/index.html`.
+Everything is in `docs/index.html`, except the map library: `docs/maplibre-gl.js`
+and `.css` are an unchanged copy of [MapLibre GL JS](https://maplibre.org/) 5.24.2
+(BSD licence, in `docs/maplibre-gl.LICENSE.txt`), without the source map line.
+They are loaded when a map is shown for the first time.
 
 | FTMS characteristic | Use |
 |---|---|

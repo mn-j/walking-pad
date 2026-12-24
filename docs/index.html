@@ -147,6 +147,65 @@ select { font: inherit; color: var(--ink); background: var(--surface); border: 1
 #imm .hud .primary, #imm .hud .danger { padding: 12px 20px; }
 #imm .side button[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); }
 body.immersive #toasts { bottom: auto; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* still read out; the line under the footage shows the message */
+.journey { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 800px) { .journey { grid-template-columns: minmax(0, 1fr); } }
+#jMap { height: min(72vh, 680px); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: #e8eaed; }
+@media (max-width: 800px) { #jMap { height: 56vh; } }
+.maperr { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: max-content; max-width: 80%; text-align: center; font-size: 14px; color: #444; background: #fff; border-radius: 10px; padding: 8px 14px; }
+.place { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) 36px; gap: 8px; align-items: center; margin: 8px 0; }
+.place > button { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+.pin { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #1a66d6; color: #fff; font-size: 13px; font-weight: 600; }
+.maplibregl-marker.pin { border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.suggest { position: absolute; left: 34px; right: 0; top: calc(100% + 4px); z-index: 4; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.22); overflow: hidden; }
+.suggest button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; padding: 8px 12px; }
+.suggest button.on { background: var(--wash); }
+.suggest small, .suggest p { display: block; font-size: 12px; color: var(--ink2); }
+.suggest p { margin: 0; padding: 8px 12px; }
+.turns { max-height: 320px; overflow: auto; }
+.turn { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hair); color: var(--ink); }
+.turn svg { width: 24px; height: 24px; }
+.turn span { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.turn[data-s="past"] { opacity: .5; }
+#nav { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--surface); font-variant-numeric: tabular-nums; }
+#nav .nmap { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #e8eaed; }
+#navMap { position: absolute; inset: 0; }
+#nav .ntop { position: absolute; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); max-width: 620px; z-index: 2; pointer-events: none; }
+#nav .ntop > * { pointer-events: auto; }
+#nav .nturn { display: flex; align-items: center; gap: 18px; background: #0b6b45; color: #fff; border-radius: 16px; padding: 14px 20px; box-shadow: 0 3px 14px rgba(0,0,0,.3); }
+#nav .nturn svg { display: block; width: 60px; height: 60px; }
+#navDist { font-size: 36px; font-weight: 600; line-height: 1.1; }
+#navText { font-size: 21px; line-height: 1.25; }
+#navThen { display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; background: #085236; color: #fff; border-radius: 0 0 12px 12px; padding: 6px 14px; font-size: 16px; }
+#navThen svg { width: 24px; height: 24px; }
+#nav .alert, #navCue { margin: 8px 0 0; box-shadow: 0 3px 14px rgba(0,0,0,.2); }
+#navCue { background: var(--surface); border-radius: 10px; padding: 8px 14px; font-size: 15px; }
+#nav .nside { position: absolute; right: 12px; bottom: 44px; display: grid; gap: 10px; z-index: 2; }
+#nav .nside button { width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+#nav .nside svg { width: 24px; height: 24px; }
+#nav .nmid { position: absolute; left: 72px; right: 72px; bottom: 16px; display: grid; justify-items: center; gap: 10px; z-index: 2; pointer-events: none; }
+#nav .nmid > * { pointer-events: auto; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+#navStreet { max-width: 100%; background: #1a66d6; color: #fff; border: 2px solid #fff; border-radius: 999px; padding: 5px 16px; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nav .nbar { height: 4px; background: var(--hair); }
+#nav .nbar i { display: block; height: 100%; background: var(--series-1); }
+#nav .ndeck { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); }
+#nav .neta { min-width: 170px; }
+#nav .neta b { display: block; font-size: 32px; font-weight: 600; line-height: 1.1; }
+#nav .neta span { font-size: 15px; color: var(--ink2); }
+#nav .hud { display: flex; align-items: center; gap: 12px; }
+#nav .sp { text-align: center; min-width: 130px; }
+#nav .sp b { font-size: 36px; font-weight: 600; line-height: 1; }
+#nav .sp span { font-size: 13px; color: var(--ink2); margin-left: 4px; }
+#nav .sp div { font-size: 13px; color: var(--ink2); white-space: nowrap; }
+#nav .sp i { font-style: normal; }
+#nav .hud .primary, #nav .hud .danger { padding: 12px 20px; }
+#nav .round { width: 48px; height: 48px; font-size: 22px; }
+@media (max-width: 700px) {
+  #nav .nmid { bottom: 52px; } #nav .nside { bottom: 60px; }
+  #nav .nturn { padding: 10px 14px; gap: 12px; } #nav .nturn svg { width: 46px; height: 46px; } #navDist { font-size: 28px; } #navText { font-size: 17px; }
+  #nav .neta { flex: 1; } #nav .neta b { font-size: 26px; } #nav .hud { order: 3; flex: 1 1 100%; justify-content: center; gap: 8px; } #nav .sp { min-width: 104px; } #nav .sp i { display: none; } #nav .hud .primary, #nav .hud .danger { padding: 12px 14px; }
+}
+body.navigating { overflow: hidden; }
+body.navigating #toasts { bottom: 170px; }
 .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .cols2 > * { min-width: 0; }
 .filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); }
@@ -223,7 +282,7 @@ dialog label.check input, label.check input { width: auto; }
 .part .pt button { width: 38px; height: 38px; padding: 0; }
 .part input, .part select { padding: 8px; }
 .plan .charthead { margin-top: 16px; }
-.plan > .charthead:first-child { margin-top: 0; }
+.plan > .charthead:first-child, .journey .charthead:first-child { margin-top: 0; }
 dialog a { color: inherit; }
 dialog.wide { width: min(600px, calc(100vw - 32px)); }
 .lbl { font-size: 13px; color: var(--ink2); margin-top: 12px; }
@@ -245,7 +304,7 @@ button { touch-action: manipulation; }
   <header>
     <h1>Walking pad</h1>
     <div class="seg" id="tabs" role="group" aria-label="View">
-      <button data-view="walk" aria-pressed="true">Walk</button><button data-view="train" aria-pressed="false">Train</button><button data-view="dashboard" aria-pressed="false">Dashboard</button>
+      <button data-view="walk" aria-pressed="true">Walk</button><button data-view="train" aria-pressed="false">Train</button><button data-view="journey" aria-pressed="false">Journey</button><button data-view="dashboard" aria-pressed="false">Dashboard</button>
     </div>
     <span class="mini" id="mini" hidden><span id="miniText"></span><button id="btnMiniStop" class="danger">Stop</button></span>
     <span class="pill" id="pill" data-s="disconnected"><i></i><span id="pillText">Not connected</span></span>
@@ -305,6 +364,7 @@ button { touch-action: manipulation; }
       <div class="tiles" id="tiles"></div>
       <div class="goal" id="goal"></div>
       <div id="planNext" hidden></div>
+      <div id="tripNext"></div>
       <div id="routeNext"></div>
       <div class="charthead"><h2>Minutes per day</h2><span>last 14 days</span></div>
       <div class="chart" id="chart"></div>
@@ -365,6 +425,24 @@ button { touch-action: manipulation; }
         </form>
       </div>
     </div>
+  </section>
+
+  <section class="journey" id="viewJourney" aria-label="Journey" hidden>
+    <div class="card plan">
+      <div id="tripView" hidden></div>
+      <form id="tripForm" class="form" autocomplete="off">
+        <div class="charthead"><h2>Where do you want to walk?</h2></div>
+        <div id="jPlaces"></div>
+        <div class="tools" style="margin-top:8px"><button type="button" id="btnPlaceAdd">Add a destination</button><button type="button" id="btnPlaceTurn">Reverse</button></div>
+        <p class="hint" id="jHint"></p>
+        <div id="jResult" aria-live="polite"></div>
+        <p class="err" id="jErr" hidden></p>
+        <div class="tools"><button type="submit" class="primary" id="btnTripStart" disabled>Start journey</button><button type="button" id="btnTripKeep" hidden>Keep the current journey</button></div>
+        <p class="hint">The places you type or tap go to Photon (search) and the FOSSGIS Valhalla server (walking route); the map comes from OpenFreeMap. All three work with OpenStreetMap data and need no account.</p>
+      </form>
+      <div id="tripDone"></div>
+    </div>
+    <div id="jMap" role="region" aria-label="Map"></div>
   </section>
 
   <section class="dash" id="viewDash" aria-label="Dashboard" hidden>
@@ -436,6 +514,35 @@ button { touch-action: manipulation; }
       <button id="btnImmStart" class="primary">Start</button><button id="btnImmStop" class="danger">Stop</button>
     </div>
     <div class="side"><button id="btnImmSound" aria-pressed="false">Sound</button><button class="round" id="btnImmExit" aria-label="Leave the immersive view">&times;</button></div>
+  </div>
+</div>
+<div id="nav" hidden>
+  <div class="nmap">
+    <div id="navMap"></div>
+    <div class="ntop">
+      <div class="nturn"><div id="navIcon"></div><div><div id="navDist"></div><div id="navText"></div></div></div>
+      <div id="navThen" hidden></div>
+      <div class="alert" id="navBanner" role="alert" hidden></div>
+      <div class="alert" id="navWarn" role="alert" hidden><span>No steps counted. The belt stops in <b id="navWarnLeft" aria-hidden="true">8</b> s.</span><button id="btnNavKeep">I am still walking</button></div>
+      <div id="navCue" hidden></div>
+    </div>
+    <div class="nside">
+      <button id="btnNavVoice"></button>
+      <button id="btnNavNorth"></button>
+      <button id="btnNavAll" aria-label="Show the whole route" title="Show the whole route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
+    </div>
+    <div class="nmid"><button id="btnNavCentre" class="primary" hidden>Re-centre</button><div id="navStreet"></div></div>
+  </div>
+  <div class="nbar"><i id="navBar"></i></div>
+  <div class="ndeck">
+    <div class="neta"><b id="navTime"></b><span id="navLeft"></span></div>
+    <div class="hud">
+      <button id="btnNavDown" class="round" aria-label="Slower">&minus;</button>
+      <div class="sp"><b id="navSpeed">0.0</b><span>km/h</span><div id="navStats"></div></div>
+      <button id="btnNavUp" class="round" aria-label="Faster">+</button>
+      <button id="btnNavStart" class="primary">Start</button><button id="btnNavStop" class="danger">Stop</button>
+    </div>
+    <button class="round" id="btnNavExit" aria-label="Leave the navigation view">&times;</button>
   </div>
 </div>
 <dialog id="askDlg">
@@ -756,6 +863,7 @@ const handlers = {
     guide.onPacket(t);
     watch.onPacket(t);
     journeyTick();
+    tripTick();
     render();
   },
   onStatus(dv) {
@@ -1228,6 +1336,8 @@ function render() {
   $('btnPause').disabled = st !== 'running';
   $('btnStop').disabled = !connected;
   immSync(st, n, kcal, connected);
+  navSync(st, n, kcal, connected);
+  tripLive();
   syncWakeLock();
 }
 
@@ -1489,6 +1599,7 @@ function renderOverview() {
       el('div', { className: 's', textContent: `week ${pos.slot + 1} of ${plan.stages.length} · ${ses.text}` }), el('div', { className: 'tools' }, el('button', { textContent: 'Set up', onclick: () => startPlanSession(pos.slot, pos.j) })));
     up.append(row);
   }
+  renderTripRow();
   renderRouteRow();
 }
 function renderDash() {
@@ -1555,13 +1666,13 @@ function renderDash() {
   walkTable($('tablewrap'), list, ['date', 'start', 'time', 'km', 'kmh', 'kcal', 'steps', 'incline', 'mfp'], 'No walks in this period.');
 }
 function renderHistory() {
-  journeyCheck();
-  if (ui.view === 'dashboard') renderDash(); else if (ui.view === 'train') renderTrain(); else renderOverview();
+  journeyCheck(); tripCheck();
+  if (ui.view === 'dashboard') renderDash(); else if (ui.view === 'journey') renderJourney(); else if (ui.view === 'train') renderTrain(); else renderOverview();
   if ($('walkDlg').open) renderWalk();
 }
 function applyView() {   // the address decides the view, so the browser's back button works
-  ui.view = ['dashboard', 'train'].find(v => location.hash === '#' + v) || 'walk';
-  $('viewWalk').hidden = ui.view !== 'walk'; $('viewTrain').hidden = ui.view !== 'train'; $('viewDash').hidden = ui.view !== 'dashboard';
+  ui.view = ['dashboard', 'train', 'journey'].find(v => location.hash === '#' + v) || 'walk';
+  $('viewWalk').hidden = ui.view !== 'walk'; $('viewTrain').hidden = ui.view !== 'train'; $('viewDash').hidden = ui.view !== 'dashboard'; $('viewJourney').hidden = ui.view !== 'journey';
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', String(b.dataset.view === ui.view));
   renderHistory(); render();
 }
@@ -1831,13 +1942,15 @@ const goalKmh = (distM, timeS) => { const L = app.limits; return Math.min(L.max,
 const trainer = {
   // level: the speed you can hold for 12 minutes. plan.stages: one entry per week, each a step of the progression (a repeated week repeats its step).
   // journey: the virtual route you are on, { id, name, km, startAt, doneAt }; journeys: the ones you finished.
-  data: { level: null, tests: [], plan: null, workouts: [], kcal: { kcal: 300, min: 45 }, journey: null, journeys: [], updatedAt: '' },
+  // trip: the journey between chosen places you are on (see journeys), trips: the ones you finished.
+  data: { level: null, tests: [], plan: null, workouts: [], kcal: { kcal: 300, min: 45 }, journey: null, journeys: [], trip: null, trips: [], updatedAt: '' },
   valid(d) { return !!d && typeof d === 'object' && Array.isArray(d.tests) && (d.plan == null || (typeof d.plan === 'object' && Array.isArray(d.plan.stages) && Array.isArray(d.plan.done))); },
   adopt(d) {   // take over the trainer state from storage, a backup or another device
     if (!this.valid(d)) return false;
     const j = d.journey, okRoute = x => !!x && typeof x === 'object' && typeof x.id === 'string' && x.km > 0 && !isNaN(Date.parse(x.startAt));
     this.data = { level: d.level || null, tests: d.tests, plan: d.plan || null, workouts: Array.isArray(d.workouts) ? d.workouts.filter(validWorkout) : [], kcal: d.kcal || { kcal: 300, min: 45 },
-      journey: okRoute(j) ? j : null, journeys: Array.isArray(d.journeys) ? d.journeys.filter(okRoute) : [], updatedAt: d.updatedAt || '' };
+      journey: okRoute(j) ? j : null, journeys: Array.isArray(d.journeys) ? d.journeys.filter(okRoute) : [],
+      trip: okTrip(d.trip) ? d.trip : null, trips: Array.isArray(d.trips) ? d.trips.filter(okTripDone) : [], updatedAt: d.updatedAt || '' };
     return true;
   },
   load() {
@@ -2239,6 +2352,7 @@ function milestones(list) {   // got: what you reached, newest first; next: the 
   const cur = streaks(list).current;
   if (si < STREAKS.length) next.push({ goal: `${STREAKS[si]} days in a row`, now: `${cur} now`, share: cur / STREAKS[si] });
   for (const j of trainer.data.journeys) got.push({ v: j.name, l: `route finished · ${kmNum(j.km)} km`, t: j.doneAt || j.startAt });
+  for (const t of trainer.data.trips) got.push({ v: t.name, l: `journey finished · ${kmNum(t.km)} km`, t: t.doneAt || t.startAt });
   const plan = trainer.data.plan;
   if (plan && plan.reachedAt) got.push({ v: `${kmText(plan.distanceM)} in ${fmtDur(plan.resultS)}`, l: 'goal reached', t: plan.reachedAt });
   got.sort((a, b) => a.t < b.t ? 1 : -1);
@@ -2479,11 +2593,14 @@ function immDrive(view, v, now) {   // keep the player with you: the right video
   const want = Math.min(2, Math.max(0.25, base * (settled ? 1 + Math.max(-0.3, Math.min(0.3, err / 20)) : 1)));   // a little faster or slower to close the gap; YouTube plays at 0.25 to 2 times
   if (!imm.rate || Math.abs(want - imm.rate) >= 0.035) { imm.rate = Math.round(want * 20) / 20; p.setPlaybackRate(imm.rate); }   // in steps of 0.05, so the rate moves between the two around the speed you walk at
 }
-function immShow(view) {   // the line under your place, and what the screen says while there is no picture
-  const g = guide, next = g.state === 'running' ? g.prog.parts[g.i + 1] : null, note = $('toasts').lastElementChild;
-  const cue = g.state === 'running' ? `${g.part.label} · ${g.left().text} · ` + (next ? `next: ${next.label}${next.speed != null ? ' at ' + next.speed.toFixed(1) + ' km/h' : ''}` : 'then the belt stops')
+function guideCue() {   // a guided session in one line, for the full-screen views
+  const g = guide, next = g.state === 'running' ? g.prog.parts[g.i + 1] : null;
+  return g.state === 'running' ? `${g.part.label} · ${g.left().text} · ` + (next ? `next: ${next.label}${next.speed != null ? ' at ' + next.speed.toFixed(1) + ' km/h' : ''}` : 'then the belt stops')
     : g.state === 'hold' ? (g.held ? `Set the feet to ${feetText(g.part.feet)}, then press Continue session.` : 'The belt stops for a change of the feet.')
     : g.state === 'ready' ? `${g.prog.name}: ${g.prog.text}` : g.state === 'starting' ? 'Starting…' : '';
+}
+function immShow(view) {   // the line under your place, and what the screen says while there is no picture
+  const note = $('toasts').lastElementChild, cue = guideCue();
   const msg = imm.api === 'failed' ? 'The footage comes from YouTube, and YouTube cannot be reached now. Your walk is logged as usual.'
     : imm.dead ? `YouTube does not play the footage here (error ${imm.dead}). Your walk is logged as usual.`
     : !view ? 'None of this footage can be played. Pick other scenery below.' : imm.api !== 'ok' || !imm.ready ? 'Loading the footage…' : '';
@@ -2491,11 +2608,12 @@ function immShow(view) {   // the line under your place, and what the screen say
   $('immScene').hidden = !!note || !!view && view.own;   // a message gets the whole line
   $('immMsg').hidden = !msg; $('immMsgText').textContent = msg; $('btnImmRetry').hidden = !(imm.api === 'failed' || imm.dead);
 }
+const glide = (shown, target, v, dt) => Math.abs(target - shown) > 40 + v * 3 ? target : shown + Math.max(0, v * dt + (target - shown) * Math.min(1, dt * 1.5));   // move on at the belt speed, steering gently towards the distance the pad reports
 function immTick() {   // four times a second: move on at the belt speed, steer gently towards the distance the pad reports, and keep the footage there
   if (!imm.open) return;
-  const now = performance.now(), dt = imm.last ? Math.min(2, (now - imm.last) / 1000) : 0, st = machineState(), v = st === 'running' || st === 'stopping' ? (app.live.speed || 0) / 3.6 * SIM_RATE : 0, gap = imm.target - imm.shown;
+  const now = performance.now(), dt = imm.last ? Math.min(2, (now - imm.last) / 1000) : 0, st = machineState(), v = st === 'running' || st === 'stopping' ? (app.live.speed || 0) / 3.6 * SIM_RATE : 0;
   imm.last = now;
-  if (Math.abs(gap) > 40 + v * 3) imm.shown = imm.target; else imm.shown += Math.max(0, v * dt + gap * Math.min(1, dt * 1.5));
+  imm.shown = glide(imm.shown, imm.target, v, dt);
   if (imm.api === 'loading' && now - imm.apiT > 20000) imm.api = 'failed';
   const view = imm.view = immView();
   if (view && !view.own && v > 0) {   // scenery goes round and round, from where you left it
@@ -2520,9 +2638,20 @@ function closeImm() {
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   saveScene(); renderHistory();
 }
+function deckSync(id, st, connected) {   // the warnings and belt buttons of a full-screen view: Imm or Nav
+  const g = guide, cur = app.target != null ? app.target : app.live.speed || 0, low = id.toLowerCase(), btn = 'btn' + id;
+  const lost = !$('banner').hidden && (!connected || $('banner').dataset.kind === 'crit');
+  $(low + 'Banner').hidden = !lost; $(low + 'Banner').textContent = lost ? $('banner').textContent : '';   // a lost connection has to be seen here too
+  $(low + 'Warn').hidden = !(connected && watch.warnT); $(low + 'WarnLeft').textContent = watch.left;
+  const bs = $(btn + 'Start');
+  bs.textContent = g.state === 'hold' ? 'Continue session' : g.state === 'ready' ? 'Start session' : st === 'paused' ? 'Resume' : 'Start';
+  bs.disabled = !connected || (g.state === 'hold' ? !g.held : g.state === 'ready' ? !(st === 'idle' || st === 'paused' || st === 'running') : !(st === 'idle' || st === 'paused'));
+  $(btn + 'Stop').disabled = !connected;
+  $(btn + 'Down').disabled = st !== 'running' || cur <= app.limits.min; $(btn + 'Up').disabled = st !== 'running' || cur >= app.limits.max;
+}
 function immSync(st, n, kcal, connected) {   // the numbers and buttons under the footage; called with every render
   if (!imm.open) return;
-  const { r, m } = immWhere(), L = app.live, g = guide, cur = app.target != null ? app.target : L.speed || 0, unit = r ? r.id + r.km : '';
+  const { r, m } = immWhere(), L = app.live, unit = r ? r.id + r.km : '';
   imm.target = m;
   if (imm.unit !== unit) { imm.unit = unit; imm.shown = m; }
   $('immSpeed').textContent = (L.speed || 0).toFixed(1);
@@ -2534,15 +2663,458 @@ function immSync(st, n, kcal, connected) {   // the numbers and buttons under th
     $('immWhere').textContent = pos.done ? `Finished: ${kmNum(r.km)} km. The Dashboard has the next route.` : `${pos.km.toFixed(2)} of ${kmNum(r.km)} km · ${pos.next[1]} in ${nearText(pos.toNext)}`;
     $('immBar').style.width = pos.km / r.km * 100 + '%';
   } else { $('immRoute').textContent = 'No route'; $('immWhere').textContent = `${(m / 1000).toFixed(2)} km walked in all. Pick a route on the Dashboard to walk towards a place.`; }
-  const lost = !$('banner').hidden && (!connected || $('banner').dataset.kind === 'crit');
-  $('immBanner').hidden = !lost; $('immBanner').textContent = lost ? $('banner').textContent : '';   // a lost connection has to be seen here too
-  $('immWarn').hidden = !(connected && watch.warnT); $('immWarnLeft').textContent = watch.left;
-  const bs = $('btnImmStart');
-  bs.textContent = g.state === 'hold' ? 'Continue session' : g.state === 'ready' ? 'Start session' : st === 'paused' ? 'Resume' : 'Start';
-  bs.disabled = !connected || (g.state === 'hold' ? !g.held : g.state === 'ready' ? !(st === 'idle' || st === 'paused' || st === 'running') : !(st === 'idle' || st === 'paused'));
-  $('btnImmStop').disabled = !connected;
-  $('btnImmDown').disabled = st !== 'running' || cur <= app.limits.min; $('btnImmUp').disabled = st !== 'running' || cur >= app.limits.max;
+  deckSync('Imm', st, connected);
   immShow(imm.view);
+}
+
+/* ---------- journeys: a walk between places you choose, along real streets, with a navigation view that moves as you walk ---------- */
+// trainer.data.trip: { id, name, places: [{ name, detail, lat, lon }], shape: [the line of each leg, encoded], steps: [{ m, t, x, r }], m, startAt, skipM, doneAt }.
+// A step is at m metres from the start: t is Valhalla's type of turn, x what to do there, r the street you are on after it.
+// skipM: the metres already walked, when you started the journey in the middle of a walk.
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty', ROUTER = 'https://valhalla1.openstreetmap.de/route', GEOCODER = 'https://photon.komoot.io';
+const MAX_PLACES = 8, NAV_VOICE_KEY = 'treadmill.navvoice';
+const okTrip = t => !!t && typeof t === 'object' && typeof t.id === 'string' && t.m > 0 && !isNaN(Date.parse(t.startAt)) && Array.isArray(t.places) && t.places.length > 1 && t.places.every(p => p && isFinite(p.lat) && isFinite(p.lon))
+  && Array.isArray(t.shape) && t.shape.length > 0 && Array.isArray(t.steps) && t.steps.length > 1;
+const okTripDone = t => !!t && typeof t === 'object' && typeof t.name === 'string' && t.km > 0 && !isNaN(Date.parse(t.startAt)) && Array.isArray(t.places);
+
+/* the line of a route */
+function decodeLine(str, out) {   // Valhalla's encoded line (6 decimals), added to a list of [longitude, latitude]
+  let i = 0, lat = 0, lon = 0;
+  const num = () => { let b, shift = 0, v = 0; do { b = str.charCodeAt(i++) - 63; v |= (b & 31) << shift; shift += 5; } while (b >= 32); return v & 1 ? ~(v >> 1) : v >> 1; };
+  while (i < str.length) {
+    lat += num(); lon += num();
+    const p = [lon / 1e6, lat / 1e6], last = out[out.length - 1];
+    if (out.length && i <= 12 && last[0] === p[0] && last[1] === p[1]) continue;   // a leg starts where the one before it ended
+    out.push(p);
+  }
+}
+const RAD = Math.PI / 180;
+function metres(a, b) { const x = (b[0] - a[0]) * RAD * Math.cos((a[1] + b[1]) / 2 * RAD), y = (b[1] - a[1]) * RAD; return Math.sqrt(x * x + y * y) * 6371000; }
+function geoOf(shape) {   // the points of a route, and how many metres from the start each one is; from: the index at which each leg starts
+  const pts = [], from = [];
+  for (const s of shape) { from.push(Math.max(0, pts.length - 1)); decodeLine(s, pts); }
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + metres(pts[i - 1], pts[i]));
+  return { pts, cum, from, m: cum[cum.length - 1] };
+}
+let geoCache = { id: '', geo: null };
+function tripGeo(t) { if (geoCache.id !== t.id) geoCache = { id: t.id, geo: geoOf(t.shape) }; return geoCache.geo; }
+function geoIndex(geo, m) {   // the last point at or before m metres
+  let lo = 0, hi = geo.cum.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (geo.cum[mid] <= m) lo = mid; else hi = mid - 1; }
+  return Math.min(lo, geo.pts.length - 2);
+}
+function pointAt(geo, m) {
+  const i = geoIndex(geo, m), len = geo.cum[i + 1] - geo.cum[i], k = len ? Math.min(1, Math.max(0, (m - geo.cum[i]) / len)) : 0, a = geo.pts[i], b = geo.pts[i + 1];
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+}
+function headingAt(geo, m) {   // the direction you look in: towards the route 12 metres ahead
+  const m0 = Math.min(m, Math.max(0, geo.m - 12)), a = pointAt(geo, m0), b = pointAt(geo, m0 + 12);
+  return Math.atan2((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) / RAD;
+}
+const turnBy = (from, to) => ((to - from) % 360 + 540) % 360 - 180;   // the shortest way round from one direction to another, in degrees
+
+/* where you are on it */
+const tripBase = t => {   // metres of the saved walks that count; of the walk that was under way at the start, the part after it
+  const from = Date.parse(t.startAt);
+  return store.list.reduce((sum, w) => sum + (Date.parse(w.start) >= from ? w.distanceM : Date.parse(w.end) > from ? Math.max(0, w.distanceM - (t.skipM || 0)) : 0), 0);
+};
+const tripRun = { id: '', base: 0 };   // the saved walks are added up when the log or the journey changes, not for every packet of the pad
+function tripM(t) {
+  if (t.doneAt) return t.m;
+  if (tripRun.id !== t.id) { tripRun.id = t.id; tripRun.base = tripBase(t); }
+  const a = rec.a, live = a ? Math.max(0, rec.numbers(a).distanceM - (a.startT < Date.parse(t.startAt) ? t.skipM || 0 : 0)) : 0;
+  return Math.min(t.m, tripRun.base + live);
+}
+function tripPos(t, m = tripM(t)) {   // cur: the step you are on, next: the one ahead, then: the one after that
+  let i = 0; while (i + 1 < t.steps.length && t.steps[i + 1].m <= m + 0.5) i++;
+  const next = t.steps[i + 1] || null;
+  return { m, i, cur: t.steps[i], next, then: t.steps[i + 2] || null, toNext: next ? next.m - m : 0, left: Math.max(0, t.m - m), done: !!t.doneAt || m >= t.m - 0.5 };
+}
+const farText = m => m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m < 10 ? Math.max(0, Math.round(m)) : Math.round(m / 10) * 10} m`;
+const beltMps = () => { const st = machineState(); return st === 'running' || st === 'stopping' ? (app.live.speed || 0) / 3.6 : 0; };
+function usualMps() { const t = totals(store.list.slice(-10)); return t.s > 600 ? t.m / t.s : 4.5 / 3.6; }   // the pace of your last 10 walks
+const tripName = places => `${places[0].name} to ${places[places.length - 1].name}`;
+function tripArrive(t) {
+  const to = t.places[t.places.length - 1].name, msg = `You have arrived at ${to}. ${kmText(t.m)} walked.`;
+  t.doneAt = new Date(clock.now()).toISOString();
+  trainer.data.trips.push({ id: t.id, name: t.name, km: +(t.m / 1000).toFixed(2), startAt: t.startAt, doneAt: t.doneAt, places: t.places });
+  toast(msg, 9000); if (rec.a) voice.say(msg);
+  trainer.save();
+}
+function tripCheck() {   // after every change of the log or the journey
+  const t = trainer.data.trip;
+  tripRun.id = '';
+  if (t && !t.doneAt && tripPos(t).done) tripArrive(t);
+}
+const said = { key: '', far: false, near: false };
+function tripTick() {   // with every packet of the pad during a walk: the spoken directions, and the arrival
+  const t = trainer.data.trip;
+  if (!t || t.doneAt || !rec.a) return;
+  const p = tripPos(t);
+  if (p.done) { tripArrive(t); return; }
+  if (!nav.open || !nav.voice || !p.next) return;
+  const key = t.id + p.i, leg = p.next.m - p.cur.m, near = Math.max(8, beltMps() * 6);
+  if (said.key !== key) { said.key = key; said.far = said.near = false; }
+  if (!said.near && p.toNext <= near) { said.near = said.far = true; voice.say(p.next.x); }
+  else if (!said.far && p.toNext <= 60 && p.toNext > near + 12 && leg > 80) { said.far = true; voice.say(`In ${Math.round(p.toNext / 10) * 10} metres: ${p.next.x}`); }
+}
+
+/* places and routes, from services on the internet */
+async function getJson(url, signal) {
+  let r;
+  for (let again = true; !r; again = false) {   // a dropped connection gets one more try
+    try { r = await fetch(url, { signal }); } catch (e) { if (e.name === 'AbortError') throw e; if (!again) throw new Error('no connection'); await sleep(600); }
+  }
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data) { const err = new Error(r.status === 429 ? 'too many requests, wait a minute' : `error ${r.status}`); err.code = data && data.error_code; throw err; }
+  return data;
+}
+const place = (name, detail, lat, lon) => ({ name, detail, lat: +(+lat).toFixed(6), lon: +(+lon).toFixed(6) });
+const spotText = (lat, lon) => `${(+lat).toFixed(5)}, ${(+lon).toFixed(5)}`;
+function placeOf(f) {   // one search result
+  const p = f.properties || {}, [lon, lat] = f.geometry.coordinates, street = [p.street, p.housenumber].filter(Boolean).join(' '), town = [p.postcode, p.city || p.town || p.village || p.district].filter(Boolean).join(' ');
+  const name = p.name || street || town || p.country || spotText(lat, lon);
+  return place(name, [street, town, p.state, p.country].filter((x, i, l) => x && x !== name && l.indexOf(x) === i).join(', '), lat, lon);
+}
+async function searchPlaces(q, signal) {
+  const spot = /^\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*$/.exec(q);   // latitude, longitude
+  if (spot && Math.abs(spot[1]) <= 85 && Math.abs(spot[2]) <= 180) return [place(spotText(spot[1], spot[2]), 'these coordinates', spot[1], spot[2])];
+  const u = new URL('/api', GEOCODER), map = planner.view && planner.view.map, lang = (navigator.language || '').slice(0, 2);
+  u.searchParams.set('q', q); u.searchParams.set('limit', '6');
+  if (/^(en|de|fr)$/.test(lang)) u.searchParams.set('lang', lang);   // the languages this server has; else the names used in the place itself
+  if (map && map.getZoom() > 5) { const c = map.getCenter(); u.searchParams.set('lat', c.lat.toFixed(3)); u.searchParams.set('lon', c.lng.toFixed(3)); }   // places near what the map shows come first
+  return (await getJson(u, signal)).features.map(placeOf);
+}
+async function nameSpot(lat, lon) {   // the address of a point on the map; the point itself stays exactly where you put it
+  const u = new URL('/reverse', GEOCODER);
+  u.searchParams.set('lat', lat); u.searchParams.set('lon', lon); u.searchParams.set('limit', '1');
+  try { const f = (await getJson(u)).features[0]; if (f) { const p = placeOf(f); return place(p.name, p.detail, lat, lon); } } catch (e) { log('Journey: address lookup failed: ' + e.message); }
+  return place(spotText(lat, lon), 'a point on the map', lat, lon);
+}
+const ROUTE_ERRORS = { 150: 'That is more stops than the route service takes.', 154: 'That is too far: the route service goes up to 100 km. Pick places closer together.', 170: 'There is no way to walk between these places.',
+  171: 'There is no street or path near one of these places. Move it closer to a road.', 442: 'There is no way to walk between these places.' };
+async function fetchRoute(places) {
+  const ask = { locations: places.map(p => ({ lat: p.lat, lon: p.lon, type: 'break' })), costing: 'pedestrian', costing_options: { pedestrian: { use_ferry: 0 } }, units: 'kilometers', language: 'en-US' };
+  let trip;
+  try { trip = (await getJson(`${ROUTER}?json=${encodeURIComponent(JSON.stringify(ask))}`)).trip; }
+  catch (e) { throw new Error(ROUTE_ERRORS[e.code] || `The walking route could not be worked out (${e.message}).`); }
+  const shape = trip.legs.map(l => l.shape), geo = geoOf(shape), steps = [];
+  trip.legs.forEach((leg, n) => leg.maneuvers.forEach(v => {
+    const arrive = v.type >= 4 && v.type <= 6, last = n === trip.legs.length - 1, m = arrive ? geo.cum[last ? geo.cum.length - 1 : geo.from[n + 1]] : geo.cum[Math.min(geo.cum.length - 1, geo.from[n] + v.begin_shape_index)];
+    steps.push({ m: Math.round(m * 10) / 10, t: v.type, x: arrive ? `${last ? 'Arrive' : 'Stop'} at ${places[n + 1].name}.` : v.instruction, r: (v.street_names || [])[0] || '' });
+  }));
+  if (!(geo.m > 1)) throw new Error('These places are at the same spot.');
+  return { shape, steps, m: Math.round(geo.m * 10) / 10, geo };
+}
+
+/* the map: MapLibre, loaded when a map is shown for the first time */
+let mapLib = null;
+function loadMapLib() {
+  const get = (tag, props) => new Promise((ok, fail) => document.head.append(el(tag, { ...props, onload: ok, onerror: () => fail(new Error(`${props.src || props.href} did not load`)) })));
+  if (!mapLib) mapLib = Promise.all([get('link', { rel: 'stylesheet', href: 'maplibre-gl.css' }), get('script', { src: 'maplibre-gl.js' })]).then(() => window.maplibregl, e => { mapLib = null; throw e; });
+  return mapLib;
+}
+const pin = i => el('div', { className: 'pin', textContent: String.fromCharCode(65 + i) });
+class MapView {   // a map with a route on it, the places as pins, and you as an arrow
+  constructor(lib, box, opts) {
+    this.lib = lib; this.box = box; this.geo = null; this.m = 0; this.pins = []; this.me = null; this.styled = false;
+    this.map = new lib.Map({ container: box, style: MAP_STYLE, attributionControl: { compact: true }, ...opts });
+    this.map.on('style.load', () => { this.styled = true; this.layers(); });
+    this.map.on('error', e => {
+      if (this.styled) return;   // a tile that is missing now and then is no problem
+      this.styled = true; log('Map: ' + (e.error && e.error.message));
+      this.map.setStyle({ version: 8, sources: {}, layers: [{ id: 'empty', type: 'background', paint: { 'background-color': '#e8eaed' } }] }, { diff: false });
+      box.append(el('p', { className: 'maperr', textContent: 'The map pictures cannot be loaded now. The route and the directions still work.' }));
+    });
+  }
+  static async open(box, opts) {   // null where there can be no map; the box then says so
+    try { return new MapView(await loadMapLib(), box, opts); }
+    catch (e) { log('Map: ' + e.message); box.textContent = ''; box.append(el('p', { className: 'maperr', textContent: 'The map cannot be shown here. The directions still work.' })); return null; }
+  }
+  layers() {   // the route goes over the buildings and under the names
+    const map = this.map, all = map.getStyle().layers, high = all.findLastIndex(l => l.type === 'fill-extrusion'), label = all.find((l, i) => i > high && l.type === 'symbol'), under = label && label.id, round = { 'line-cap': 'round', 'line-join': 'round' }, wide = k => ['interpolate', ['linear'], ['zoom'], 10, 4 * k, 15, 7 * k, 18, 16 * k];
+    if (map.getSource('route')) return;
+    for (const id of ['route', 'walked']) map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'route-edge', type: 'line', source: 'route', layout: round, paint: { 'line-color': '#0f4a96', 'line-width': wide(1.35) } }, under);
+    map.addLayer({ id: 'route', type: 'line', source: 'route', layout: round, paint: { 'line-color': '#3d8bfd', 'line-width': wide(1) } }, under);
+    map.addLayer({ id: 'walked', type: 'line', source: 'walked', layout: round, paint: { 'line-color': '#9aa4b1', 'line-width': wide(1.35) } }, under);
+    this.show(this.geo, this.m);
+  }
+  line(id, pts) { const s = this.map.getSource(id); if (s) s.setData(pts.length > 1 ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } } : { type: 'FeatureCollection', features: [] }); }
+  show(geo, m) { this.geo = geo; this.line('route', geo ? geo.pts : []); this.walked(m); }
+  walked(m) { this.m = m; this.line('walked', this.geo && m > 0 ? [...this.geo.pts.slice(0, geoIndex(this.geo, m) + 1), pointAt(this.geo, m)] : []); }
+  places(list, moved) {   // moved: what to do when a pin is dragged to another spot
+    for (const p of this.pins) p.remove();
+    this.pins = list.flatMap((p, i) => {
+      if (!p) return [];
+      const mark = new this.lib.Marker({ element: pin(i), draggable: !!moved }).setLngLat([p.lon, p.lat]).addTo(this.map);
+      if (moved) mark.on('dragend', () => { const c = mark.getLngLat(); moved(i, c.lat, c.lng); });
+      return [mark];
+    });
+  }
+  puck(at, heading) {
+    if (!at) { if (this.me) { this.me.remove(); this.me = null; } return; }
+    if (!this.me) {
+      const s = S('svg', { viewBox: '0 0 48 48', width: 56, height: 56 });
+      s.append(S('circle', { cx: 24, cy: 24, r: 21, fill: '#fff', 'fill-opacity': 0.92, stroke: '#1a66d6', 'stroke-width': 1.5 }), S('path', { d: 'M24 8 36 37 24 31 12 37Z', fill: '#1a66d6', 'stroke-linejoin': 'round' }));
+      this.me = new this.lib.Marker({ element: el('div', { style: 'line-height:0' }, s), rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(at).addTo(this.map);
+    }
+    this.me.setLngLat(at).setRotation(heading);
+  }
+  fit(geo, places, opts) {
+    const b = new this.lib.LngLatBounds();
+    for (const p of geo ? geo.pts : places.filter(Boolean).map(p => [p.lon, p.lat])) b.extend(p);
+    if (!b.isEmpty()) this.map.fitBounds(b, { padding: 56, maxZoom: 16, duration: 800, ...opts });
+  }
+}
+const TURN_ANGLE = { 9: 45, 10: 90, 11: 135, 14: -135, 15: -90, 16: -45, 18: 45, 19: -45, 20: 45, 21: -45, 23: 30, 24: -30, 37: 30, 38: -30 };
+function turnIcon(type) {   // an arrow for a turn, a pin for a place
+  const s = S('svg', { viewBox: '0 0 48 48', fill: 'none', stroke: 'currentColor', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+  if (type >= 4 && type <= 6) { s.append(S('path', { d: 'M24 43C16 32 11 26 11 18a13 13 0 0 1 26 0c0 8-5 14-13 25Z', 'stroke-width': 4 }), S('circle', { cx: 24, cy: 18, r: 3.5, fill: 'currentColor', stroke: 'none' })); return s; }
+  if (type === 12 || type === 13) { s.append(S('path', { d: 'M33 42V18a9 9 0 0 0-18 0v14M8 26l7 7 7-7', ...(type === 12 ? { transform: 'matrix(-1 0 0 1 48 0)' } : {}) })); return s; }
+  const a = TURN_ANGLE[type] || 0, r = a * RAD, len = a ? 17 : 18, y0 = a ? 26 : 24, x = 24 + len * Math.sin(r) - (a > 0 ? 5 : a < 0 ? -5 : 0), y = y0 - len * Math.cos(r), x0 = 24 - (a > 0 ? 5 : a < 0 ? -5 : 0);
+  s.append(S('path', { d: `M${x0} 43V${y0}L${x.toFixed(1)} ${y.toFixed(1)}` }), S('path', { d: 'M-8 8 0 0 8 8', transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a})` }));
+  return s;
+}
+
+/* the Journey tab: choosing the places, and the journey under way */
+const planner = { places: [null, null], route: null, busy: false, err: '', seq: 0, again: false, view: null, opening: false, shown: '' };   // again: choosing another journey while one is under way
+const planning = () => !trainer.data.trip || planner.again;
+function setPlace(i, p) { planner.places[i] = p; $('jPlaces').children[i].replaceWith(placeField(i)); planRoute(); }   // the other fields stay as they are: you may be typing in one
+async function setSpot(i, lat, lon) {   // a tap on the map or a dragged pin: use the point at once, its address follows
+  const spot = place(spotText(lat, lon), 'a point on the map', lat, lon);
+  setPlace(i, spot);
+  const named = await nameSpot(spot.lat, spot.lon), at = planner.places.indexOf(spot);
+  if (at >= 0) { spot.name = named.name; spot.detail = named.detail; if (planner.route) for (const s of planner.route.steps) s.x = s.x.replace(spotText(spot.lat, spot.lon), () => spot.name); $('jPlaces').children[at].replaceWith(placeField(at)); renderPlanner(); }
+}
+async function planRoute() {
+  const seq = ++planner.seq, full = planner.places.every(Boolean);
+  planner.route = null; planner.err = ''; planner.busy = full; planner.shown = '';
+  renderPlanner();
+  if (!full) return;
+  try { const r = await fetchRoute(planner.places); if (seq === planner.seq) planner.route = r; }
+  catch (e) { if (seq === planner.seq) planner.err = e.message; }
+  if (seq !== planner.seq) return;   // the places changed in the meantime
+  planner.busy = false; planner.shown = ''; renderPlanner();
+}
+function knownPlaces() {   // for an empty field: places of your earlier journeys, the latest first
+  const out = [], trip = trainer.data.trip;
+  for (const t of [...trainer.data.trips, ...(trip ? [trip] : [])].reverse()) for (const p of t.places) if (p && p.name && !out.some(o => o.lat === p.lat && o.lon === p.lon)) out.push(p);
+  return out.slice(0, 5);
+}
+function placeField(i) {
+  const p = planner.places[i], many = planner.places.length > 2, box = el('div', { className: 'suggest', hidden: true });
+  const label = i === 0 ? 'Start' : i === planner.places.length - 1 ? 'Destination' : 'Stop', input = el('input', { value: p ? p.name : '', placeholder: i === 0 ? 'From: address, place or coordinates' : i === planner.places.length - 1 ? 'To: address, place or coordinates' : 'Via: address, place or coordinates', autocomplete: 'off', spellcheck: false, ariaLabel: label, title: p ? [p.name, p.detail].filter(Boolean).join(', ') : '' });
+  let timer = 0, stop = null, on = -1, items = [];
+  if (!many) input.style.gridColumn = '2 / 4';
+  const close = () => { clearTimeout(timer); if (stop) stop.abort(); box.hidden = true; };
+  const mark = n => { on = n; [...box.querySelectorAll('button')].forEach((b, k) => { b.classList.toggle('on', k === n); if (k === n) b.scrollIntoView({ block: 'nearest' }); }); };
+  const list = (rows, note) => {
+    items = rows; box.textContent = '';
+    for (const r of rows) box.append(el('button', { type: 'button', tabIndex: -1, onmousedown: e => e.preventDefault(), onclick: () => { choose(r); } }, r.name, el('small', { textContent: r.detail || '' })));
+    if (note) box.append(el('p', { textContent: note }));
+    box.hidden = !rows.length && !note; mark(rows.length ? 0 : -1);
+  };
+  const choose = r => { close(); r.go(); const n = planner.places.indexOf(null); if (n >= 0 && n !== i) $('jPlaces').children[n].querySelector('input').focus(); };   // on to the next empty field
+  const use = q => ({ name: q.name, detail: q.detail, go: () => setPlace(i, q) });
+  const start = () => list([...(navigator.geolocation ? [{ name: 'Your location', detail: 'where this device is now', go: () => {
+    input.value = 'Looking for your location…';
+    navigator.geolocation.getCurrentPosition(g => { if (input.isConnected) setSpot(i, g.coords.latitude, g.coords.longitude); }, () => { toast('This device did not give its location. Type an address or tap the map.'); if (input.isConnected) input.value = ''; }, { enableHighAccuracy: true, timeout: 12000 });
+  } }] : []), ...knownPlaces().map(use)]);
+  const search = async () => {
+    const q = input.value.trim();
+    if (q.length < 3) { if (q) close(); else start(); return; }
+    if (stop) stop.abort();
+    const mine = stop = new AbortController();
+    try { const found = await searchPlaces(q, mine.signal); if (!mine.signal.aborted) list(found.map(use), found.length ? '' : 'Nothing found. Try a street with its town, or tap the map.'); }
+    catch (e) { if (e.name !== 'AbortError' && !mine.signal.aborted) list([], `The search does not answer (${e.message}). You can tap the map instead.`); }
+  };
+  input.onfocus = () => { input.select(); if (!planner.places[i] && !input.value.trim()) start(); };
+  input.oninput = () => { clearTimeout(timer); items = []; mark(-1);   // Enter must not pick from the list of what you typed before
+    timer = setTimeout(search, input.value.trim() ? 350 : 0); };
+  input.onblur = () => { close(); const now = planner.places[i]; input.value = now ? now.name : input.value; };   // what you typed without choosing changes nothing
+  input.onkeydown = e => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!box.hidden && items[on]) choose(items[on]); else { clearTimeout(timer); search(); } }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !box.hidden && items.length) { e.preventDefault(); mark((on + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length); }
+  };
+  return el('div', { className: 'place' }, pin(i), input, many ? el('button', { type: 'button', textContent: '×', ariaLabel: `Remove ${label.toLowerCase()}`, onclick: () => { planner.places.splice(i, 1); renderPlaces(); planRoute(); } }) : '', box);
+}
+function renderPlaces() {   // the fields; rebuilt only when a place changes, so typing keeps its place
+  $('jPlaces').replaceChildren(...planner.places.map((_, i) => placeField(i)));
+  $('btnPlaceAdd').disabled = planner.places.length >= MAX_PLACES;
+}
+function turnList(steps, m) {
+  const box = el('div', { className: 'turns' });
+  for (const s of steps) { const row = el('div', { className: 'turn' }, turnIcon(s.t), s.x, el('span', { textContent: farText(s.m) })); if (m != null && s.m < m) row.dataset.s = 'past'; box.append(row); }
+  return el('details', {}, el('summary', { textContent: `All ${steps.length} directions` }), box);
+}
+function renderPlanner() {   // the form under the fields
+  const r = planner.route, box = $('jResult'), empty = planner.places.indexOf(null);
+  box.textContent = '';
+  $('jHint').textContent = empty >= 0 ? `Type a place, or tap the map to set ${String.fromCharCode(65 + empty)}.` : 'Drag a pin to move it to the exact spot.';
+  if (planner.busy) box.append(el('div', { className: 'sub', textContent: 'Working out the route…' }));
+  if (r) {
+    const s = r.m / usualMps();
+    box.append(el('div', { className: 'big', textContent: `${(r.m / 1000).toFixed(1)} km · ${fmtMin(s)}` }), el('div', { className: 'sub', textContent: `on foot, at the ${(usualMps() * 3.6).toFixed(1)} km/h of your last walks. You can spread it over as many walks as you like.` }), turnList(r.steps));
+  }
+  $('jErr').hidden = !planner.err; $('jErr').textContent = planner.err;
+  $('btnTripStart').disabled = !r; $('btnTripKeep').hidden = !trainer.data.trip;
+  drawPlanner();
+}
+function drawPlanner() {   // the map of the tab: the places you are choosing, or the journey under way
+  const v = planner.view, t = trainer.data.trip, plan = planning(), key = plan ? 'plan' + planner.seq + !!planner.route : t.id;
+  if (!v) return;
+  if (!plan) { const geo = tripGeo(t), m = tripM(t); v.puck(pointAt(geo, m), headingAt(geo, m)); if (planner.shown === key) v.walked(m); }
+  if (planner.shown === key) return;
+  planner.shown = key;
+  if (plan) { v.puck(null); v.places(planner.places, setSpot); v.show(planner.route && planner.route.geo, 0); v.fit(planner.route && planner.route.geo, planner.places); }
+  else { v.places(t.places); v.show(tripGeo(t), tripM(t)); v.fit(tripGeo(t)); }
+}
+async function openPlannerMap() {
+  if (planner.view || planner.opening) return;
+  planner.opening = true;
+  const at = knownPlaces()[0], v = await MapView.open($('jMap'), at ? { center: [at.lon, at.lat], zoom: 12 } : { center: [5.3, 52.1], zoom: 6 });
+  planner.opening = false; planner.view = v;
+  if (!v) return;
+  v.map.addControl(new v.lib.NavigationControl({ visualizePitch: true }), 'top-right');
+  v.map.on('click', e => { const i = planning() ? planner.places.indexOf(null) : -1; if (i >= 0) setSpot(i, e.lngLat.lat, e.lngLat.wrap().lng); });
+  planner.shown = ''; drawPlanner();
+}
+function startTrip() {
+  const r = planner.route, cur = trainer.data.trip;
+  if (!r || (cur && !cur.doneAt && !confirm(`Leave the journey ${cur.name}? Your walks stay in the log, but your place on it is not kept.`))) return;
+  trainer.data.trip = { id: 't' + Date.now().toString(36), name: tripName(planner.places), places: planner.places, shape: r.shape, steps: r.steps, m: r.m, startAt: new Date(clock.now()).toISOString(), skipM: rec.a ? rec.numbers(rec.a).distanceM : 0 };
+  planner.again = false; planner.seq++; planner.places = [null, null]; planner.route = null; planner.shown = '';
+  renderPlaces(); trainer.save(); openNav();
+}
+function planFrom(places) { planner.again = true; planner.places = places.map(p => p && { ...p }); renderPlaces(); renderJourney(); planRoute(); window.scrollTo(0, 0); }
+function tripTexts(t) {
+  const p = tripPos(t);
+  return { p, now: p.done ? `${kmText(t.m)} · arrived` : `${(p.m / 1000).toFixed(2)} of ${(t.m / 1000).toFixed(1)} km · ${fmtMin(p.left / usualMps())} to go`, next: p.done ? '' : `In ${farText(p.toNext)}: ${p.next.x}` };
+}
+function renderJourney() {
+  const t = trainer.data.trip, plan = planning(), view = $('tripView'), date = x => new Date(x).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  $('tripForm').hidden = !plan; view.hidden = plan; view.textContent = '';
+  if (!$('jPlaces').children.length) renderPlaces();
+  if (!plan) {
+    const x = tripTexts(t), back = t.places.slice().reverse();
+    view.append(el('div', { className: 'charthead' }, el('h2', { textContent: x.p.done ? 'Journey finished' : 'Your journey' }), el('span', { textContent: `since ${date(t.startAt)}` })),
+      el('div', { className: 'big', style: 'font-size:20px;margin-top:8px', textContent: t.places.map(q => q.name).join(' → ') }), el('div', { className: 'sub', id: 'tripNow', textContent: x.now }),
+      el('div', { className: 'meter' }, el('i', { id: 'tripBar', style: `width:${x.p.m / t.m * 100}%` })), el('p', { id: 'tripStep', textContent: x.next }),
+      el('div', { className: 'tools' }, ...(x.p.done ? [el('button', { className: 'primary', textContent: 'Plan the next journey', onclick: () => planFrom([t.places[t.places.length - 1], null]) }), el('button', { textContent: 'Walk back', onclick: () => planFrom(back) })]
+        : [el('button', { className: 'primary', textContent: 'Navigate', onclick: openNav }), el('button', { textContent: 'Plan another journey', onclick: () => { planner.again = true; planner.shown = ''; renderJourney(); } })])), turnList(t.steps, x.p.m));
+  }
+  const done = $('tripDone'), old = trainer.data.trips.slice(-10).reverse(); done.textContent = '';
+  if (old.length) done.append(el('div', { className: 'lbl', style: 'margin-top:16px', textContent: 'Finished journeys' }));
+  for (const f of old) done.append(el('div', { className: 'sess wk' }, el('div', { className: 'n', textContent: f.name }), el('div', { className: 's', textContent: `${kmNum(f.km)} km · ${date(f.doneAt || f.startAt)}` }),
+    el('div', { className: 'tools' }, el('button', { textContent: 'Again', onclick: () => planFrom(f.places) }))));
+  renderPlanner(); openPlannerMap();
+}
+function tripLive() {   // during a walk the Journey tab moves along, without being built anew
+  const t = trainer.data.trip;
+  if (ui.view !== 'journey' || nav.open || planning() || !rec.a || !$('tripNow')) return;
+  const x = tripTexts(t);
+  $('tripNow').textContent = x.now; $('tripStep').textContent = x.next; $('tripBar').style.width = x.p.m / t.m * 100 + '%';
+  drawPlanner();
+}
+function renderTripRow() {   // the journey on the Walk tab
+  const t = trainer.data.trip, box = $('tripNext'); box.textContent = ''; box.hidden = !!t && !!t.doneAt;
+  if (box.hidden) return;
+  const x = t && tripTexts(t), go = () => { location.hash = '#journey'; };
+  box.append(el('div', { className: 'sess', style: 'margin:-8px 0 16px' }, el('div', { className: 'st', textContent: 'Journey' }), el('div', { className: 'n', textContent: t ? t.name : 'No journey yet' }),
+    el('div', { className: 's', textContent: t ? x.now : 'Pick two places and walk between them on the map.' }), el('div', { className: 'tools' }, el('button', { textContent: t ? 'Navigate' : 'Plan', onclick: t ? openNav : go }))));
+}
+
+/* the navigation view: the map from behind you, the next turn on top, moving at the speed of the belt */
+const nav = { open: false, fs: false, view: null, run: 0, mode: 'follow', held: false, north: false, shown: 0, target: 0, heading: 0, last: 0, drawn: -1, drawnAt: 0, from: null, fromT: 0, key: '', icon: '', voice: DEMO || localStorage.getItem(NAV_VOICE_KEY) !== 'off' };
+async function openNav() {
+  const t = trainer.data.trip, root = document.documentElement;
+  if (nav.open || !t) return;
+  const run = ++nav.run, m = tripM(t);
+  Object.assign(nav, { open: true, mode: 'follow', held: false, shown: m, target: m, heading: headingAt(tripGeo(t), m), last: 0, drawn: -1, from: null, key: '', icon: '' });
+  $('nav').hidden = false; document.querySelector('.app').inert = true; document.body.classList.add('navigating');
+  if (root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});   // where full screen is refused, the view still fills the window
+  navButtons(); render(); $('btnNavExit').focus();
+  if (nav.voice && rec.a && !t.doneAt) voice.say(tripPos(t).cur.x);
+  const v = await MapView.open($('navMap'), { center: pointAt(tripGeo(t), m), zoom: 17.3, pitch: 58, bearing: nav.heading, maxPitch: 75 });
+  if (run !== nav.run || !nav.open) { if (v) v.map.remove(); return; }   // closed while the map was loading
+  nav.view = v;
+  if (!v) return;
+  v.places(t.places); v.show(tripGeo(t), m);
+  setTimeout(() => { for (const c of $('navMap').querySelectorAll('.maplibregl-ctrl-attrib')) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } }, 6000);   // the map credits fold up behind their i
+  const box = v.map.getCanvasContainer();
+  box.addEventListener('pointerdown', () => { nav.held = true; });   // the camera waits while you touch the map, else it would undo your gesture
+  box.addEventListener('wheel', navFree, { passive: true });
+  v.map.on('movestart', e => { if (e.originalEvent) navFree(); });
+  v.map.on('resize', () => { nav.key = ''; });
+  requestAnimationFrame(now => navFrame(now, run));
+}
+function closeNav() {
+  if (!nav.open) return;
+  nav.open = false; nav.run++; $('nav').hidden = true; document.querySelector('.app').inert = false; document.body.classList.remove('navigating');
+  if (nav.view) { nav.view.map.remove(); nav.view = null; }
+  $('navMap').replaceChildren();
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  renderHistory(); render();
+}
+function navFree() { if (nav.mode === 'free') return; nav.mode = 'free'; $('btnNavCentre').hidden = false; }
+function navFollow() {   // glide from where the map is now to the place behind you
+  const map = nav.view && nav.view.map;
+  nav.mode = 'follow'; nav.key = ''; $('btnNavCentre').hidden = true;
+  if (map) { map.stop(); const c = map.getCenter(); nav.from = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), top: map.getPadding().top }; nav.fromT = performance.now(); }
+}
+function navFrame(now, run) {
+  const t = trainer.data.trip, v = nav.view;
+  if (run !== nav.run || !v || !t) return;
+  requestAnimationFrame(now => navFrame(now, run));
+  if (nav.last && now - nav.last < 30) return;   // 30 pictures a second are enough for walking, and spare the battery
+  const dt = nav.last ? Math.min(2, (now - nav.last) / 1000) : 0, geo = tripGeo(t);
+  nav.last = now;
+  nav.shown = Math.min(t.m, glide(nav.shown, nav.target, t.doneAt ? 0 : beltMps() * SIM_RATE, dt));
+  nav.heading += turnBy(nav.heading, headingAt(geo, nav.shown)) * (1 - Math.exp(-dt * 1.8));
+  const at = pointAt(geo, nav.shown);
+  v.puck(at, nav.heading);
+  if (now - nav.drawnAt > 1000 && Math.abs(nav.shown - nav.drawn) > 0.2) { nav.drawnAt = now; nav.drawn = nav.shown; v.walked(nav.shown); }
+  if (nav.mode !== 'follow' || nav.held) return;
+  let cam = { center: at, zoom: nav.north ? 16.5 : 17.3, pitch: nav.north ? 0 : 58, bearing: nav.north ? 0 : nav.heading, top: nav.north ? 0 : v.map.getContainer().clientHeight * 0.35 };
+  if (nav.from) {
+    const f = nav.from, k = Math.min(1, (now - nav.fromT) / 900), e = k * k * (3 - 2 * k), mix = (a, b) => a + (b - a) * e;
+    cam = { center: [mix(f.center[0], at[0]), mix(f.center[1], at[1])], zoom: mix(f.zoom, cam.zoom), pitch: mix(f.pitch, cam.pitch), bearing: f.bearing + turnBy(f.bearing, cam.bearing) * e, top: mix(f.top, cam.top) };
+    if (k >= 1) nav.from = null;
+  }
+  const key = `${nav.shown.toFixed(2)} ${cam.bearing.toFixed(1)}`;
+  if (!nav.from && key === nav.key) return;   // you stand still, and so does the map
+  nav.key = key;
+  v.map.jumpTo({ center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing, padding: { top: cam.top, bottom: 0, left: 0, right: 0 } });
+}
+function navButtons() {
+  const icon = (...d) => { const s = S('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); for (const x of d) s.append(S('path', { d: x })); return s; };
+  const speak = nav.voice && voice.on, set = (id, text, i) => { $(id).replaceChildren(i); $(id).title = text; $(id).setAttribute('aria-label', text); };
+  set('btnNavVoice', speak ? 'Turn spoken directions off' : 'Turn spoken directions on', speak ? icon('M4 9v6h4l5 4V5L8 9Z', 'M16.5 9a4 4 0 0 1 0 6', 'M19 6.5a8 8 0 0 1 0 11') : icon('M4 9v6h4l5 4V5L8 9Z', 'm17 9.5 5 5', 'm22 9.5-5 5'));
+  set('btnNavNorth', nav.north ? 'Turn the map with you' : 'Keep north on top', nav.north ? icon('M12 3 19 20 12 16 5 20Z') : icon('M12 3 16 12 12 21 8 12Z', 'M8 12h8'));
+  $('btnNavCentre').hidden = nav.mode === 'follow';
+}
+function navSync(st, n, kcal, connected) {   // the directions, numbers and buttons; called with every render
+  const t = trainer.data.trip;
+  if (!nav.open) return;
+  if (!t) { closeNav(); return; }
+  const p = tripPos(t), begin = p.m < 5 && !p.done, step = p.done ? t.steps[t.steps.length - 1] : begin ? p.cur : p.next, usual = usualMps(), mps = beltMps() > usual / 2 ? beltMps() : usual, cue = guideCue(), last = t.places[t.places.length - 1];
+  nav.target = p.m;
+  $('navDist').textContent = p.done ? 'You have arrived' : farText(p.toNext);
+  $('navText').textContent = p.done ? last.name : step.x;
+  if (nav.icon !== `${step.t}`) { nav.icon = `${step.t}`; $('navIcon').replaceChildren(turnIcon(step.t)); }
+  const then = begin ? p.next : p.then, soon = !p.done && then && (begin || then.m - step.m < 60);
+  $('navThen').hidden = !soon; if (soon) $('navThen').replaceChildren('Then', turnIcon(then.t));
+  $('navStreet').textContent = p.cur.r; $('navStreet').hidden = !p.cur.r || p.done;
+  $('navTime').textContent = p.done ? 'Arrived' : fmtMin(Math.max(60, p.left / mps));
+  $('navLeft').textContent = p.done ? `${kmText(t.m)} walked` : `${farText(p.left)} · arrival ${clockTime(new Date(Date.now() + p.left / mps * 1000))}`;
+  $('navBar').style.width = p.m / t.m * 100 + '%';
+  $('navSpeed').textContent = (app.live.speed || 0).toFixed(1);
+  $('navStats').replaceChildren(connected ? `${fmtDur(n.durationS)} · ${fmtKm(n.distanceM)} km` : 'Pad not connected', el('i', { textContent: connected && kcal != null ? ` · ${Math.round(kcal)} kcal` : '' }));
+  $('navCue').hidden = !cue; $('navCue').textContent = cue;
+  deckSync('Nav', st, connected);
 }
 
 /* ---------- wiring ---------- */
@@ -2575,9 +3147,26 @@ $('btnImmUp').onclick = () => nudge(app.limits.step); $('btnImmDown').onclick = 
 $('btnImmSound').onclick = () => { imm.sound = !imm.sound; imm.stuck = 0; immSound(); };
 $('btnImmRetry').onclick = () => { imm.bad = {}; imm.fails = 0; imm.dead = 0; if (imm.api === 'failed') imm.api = ''; immApi(); immTick(); };
 $('immScene').onchange = e => { scene.id = e.target.value; saveScene(); immTick(); };
-document.addEventListener('fullscreenchange', () => {   // leaving full screen (Esc, or the phone's back gesture) also leaves the immersive view
-  if (document.fullscreenElement) imm.fs = true; else if (imm.fs) { imm.fs = false; closeImm(); }
+document.addEventListener('fullscreenchange', () => {   // leaving full screen (Esc, or the phone's back gesture) also leaves the immersive or navigation view
+  if (document.fullscreenElement) (nav.open ? nav : imm).fs = true; else if (imm.fs) { imm.fs = false; closeImm(); } else if (nav.fs) { nav.fs = false; closeNav(); }
 });
+$('tripForm').onsubmit = e => { e.preventDefault(); startTrip(); };
+$('btnPlaceAdd').onclick = () => { planner.places.push(null); renderPlaces(); planRoute(); $('jPlaces').lastElementChild.querySelector('input').focus(); };
+$('btnPlaceTurn').onclick = () => { planner.places.reverse(); renderPlaces(); planRoute(); };
+$('btnTripKeep').onclick = () => { planner.again = false; planner.shown = ''; renderJourney(); };
+$('btnNavExit').onclick = closeNav; $('btnNavStop').onclick = cmdStop; $('btnNavKeep').onclick = () => watch.keepGoing();
+$('btnNavStart').onclick = () => { $('btnStart').onclick(); };
+$('btnNavUp').onclick = () => nudge(app.limits.step); $('btnNavDown').onclick = () => nudge(-app.limits.step);
+$('btnNavCentre').onclick = navFollow;
+$('btnNavNorth').onclick = () => { nav.north = !nav.north; navFollow(); navButtons(); };
+$('btnNavAll').onclick = () => { if (nav.view) { navFree(); nav.view.fit(tripGeo(trainer.data.trip), null, { pitch: 0, bearing: 0, padding: { top: 150, bottom: 70, left: 70, right: 70 } }); } };
+$('btnNavVoice').onclick = () => {
+  nav.voice = !(nav.voice && voice.on);
+  if (nav.voice) { if (!voice.on) $('gVoice').click(); voice.unlock(); const t = trainer.data.trip; if (t && !t.doneAt) voice.say(tripPos(t).next.x); } else if (window.speechSynthesis) speechSynthesis.cancel();
+  if (!DEMO) localStorage.setItem(NAV_VOICE_KEY, nav.voice ? 'on' : 'off');
+  navButtons();
+};
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => { nav.held = false; });
 $('btnWorkoutNew').onclick = () => openWorkout(null);
 $('btnPartAdd').onclick = () => { const last = draft.parts[draft.parts.length - 1]; draft.parts.push({ label: '', kmh: last.kmh, len: last.len, unit: last.unit, incline: 0 }); renderParts(); workoutSummary(); };
 $('workoutForm').oninput = workoutSummary; $('workoutForm').onsubmit = saveWorkout;
