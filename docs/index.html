@@ -169,6 +169,14 @@ body.immersive #toasts { bottom: auto; top: 0; width: 1px; height: 1px; overflow
 #nav { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--surface); font-variant-numeric: tabular-nums; }
 #nav .nmap { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #e8eaed; }
 #navMap { position: absolute; inset: 0; }
+#nav .nview { flex: 1; min-height: 0; display: flex; }
+#nav .nview .nmap { flex: 2 1 0; min-width: 0; }
+#svPane { position: relative; flex: 3 1 0; min-width: 0; min-height: 0; overflow: hidden; background: #202124; color: #e8eaed; }
+#svPano { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#svMsg { position: absolute; inset: 0; margin: 0; padding: 24px; display: grid; place-items: center; text-align: center; background: #202124; }
+#svBy { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: 2px 8px; font-size: 11px; background: rgba(0,0,0,.55); } #svBy a { color: inherit; }
+#nav .nside button[aria-pressed="true"] { background: #1a66d6; color: #fff; }
+@media (max-aspect-ratio: 1/1) { #nav .nview { flex-direction: column; } #svPane, #nav .nview .nmap { flex: 1 1 0; } #svPane:not([hidden]) + .nmap .nside { grid-template-columns: 1fr 1fr; bottom: 44px; } #svPane:not([hidden]) + .nmap .nmid { bottom: 12px; left: 48px; right: 48px; } }
 #nav .ntop { position: absolute; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); max-width: 620px; z-index: 2; pointer-events: none; }
 #nav .ntop > * { pointer-events: auto; }
 #nav .nturn { display: flex; align-items: center; gap: 18px; background: #0b6b45; color: #fff; border-radius: 16px; padding: 14px 20px; box-shadow: 0 3px 14px rgba(0,0,0,.3); }
@@ -177,8 +185,8 @@ body.immersive #toasts { bottom: auto; top: 0; width: 1px; height: 1px; overflow
 #navText { font-size: 21px; line-height: 1.25; }
 #navThen { display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; background: #085236; color: #fff; border-radius: 0 0 12px 12px; padding: 6px 14px; font-size: 16px; }
 #navThen svg { width: 24px; height: 24px; }
-#nav .alert, #navCue { margin: 8px 0 0; box-shadow: 0 3px 14px rgba(0,0,0,.2); }
-#navCue { background: var(--surface); border-radius: 10px; padding: 8px 14px; font-size: 15px; }
+#nav .alert, #navCue, #svGap { margin: 8px 0 0; box-shadow: 0 3px 14px rgba(0,0,0,.2); }
+#navCue, #svGap { width: fit-content; background: var(--surface); border-radius: 10px; padding: 8px 14px; font-size: 15px; }
 #nav .nside { position: absolute; right: 12px; bottom: 44px; display: grid; gap: 10px; z-index: 2; }
 #nav .nside button { width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 #nav .nside svg { width: 24px; height: 24px; }
@@ -438,7 +446,7 @@ button { touch-action: manipulation; }
         <div id="jResult" aria-live="polite"></div>
         <p class="err" id="jErr" hidden></p>
         <div class="tools"><button type="submit" class="primary" id="btnTripStart" disabled>Start journey</button><button type="button" id="btnTripKeep" hidden>Keep the current journey</button></div>
-        <p class="hint">The places you type or tap go to Photon (search) and the FOSSGIS Valhalla server (walking route); the map comes from OpenFreeMap. All three work with OpenStreetMap data and need no account.</p>
+        <p class="hint">The places you type or tap go to Photon (search) and the FOSSGIS Valhalla server (walking route); the map comes from OpenFreeMap. All three work with OpenStreetMap data. Panoramax and the servers of its members supply the street photos along the route. Everything is free and needs no account.</p>
       </form>
       <div id="tripDone"></div>
     </div>
@@ -517,6 +525,8 @@ button { touch-action: manipulation; }
   </div>
 </div>
 <div id="nav" hidden>
+  <div class="nview">
+  <div id="svPane" role="region" aria-label="Street photos"><canvas id="svPano"></canvas><p id="svMsg"></p><div id="svBy"></div></div>
   <div class="nmap">
     <div id="navMap"></div>
     <div class="ntop">
@@ -525,13 +535,16 @@ button { touch-action: manipulation; }
       <div class="alert" id="navBanner" role="alert" hidden></div>
       <div class="alert" id="navWarn" role="alert" hidden><span>No steps counted. The belt stops in <b id="navWarnLeft" aria-hidden="true">8</b> s.</span><button id="btnNavKeep">I am still walking</button></div>
       <div id="navCue" hidden></div>
+      <div id="svGap" hidden></div>
     </div>
     <div class="nside">
+      <button id="btnNavPhotos"></button>
       <button id="btnNavVoice"></button>
       <button id="btnNavNorth"></button>
       <button id="btnNavAll" aria-label="Show the whole route" title="Show the whole route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
     </div>
     <div class="nmid"><button id="btnNavCentre" class="primary" hidden>Re-centre</button><div id="navStreet"></div></div>
+  </div>
   </div>
   <div class="nbar"><i id="navBar"></i></div>
   <div class="ndeck">
@@ -2879,7 +2892,7 @@ function turnIcon(type) {   // an arrow for a turn, a pin for a place
 }
 
 /* the Journey tab: choosing the places, and the journey under way */
-const planner = { places: [null, null], route: null, busy: false, err: '', seq: 0, again: false, view: null, opening: false, shown: '' };   // again: choosing another journey while one is under way
+const planner = { photos: '', places: [null, null], route: null, busy: false, err: '', seq: 0, again: false, view: null, opening: false, shown: '' };   // again: choosing another journey while one is under way
 const planning = () => !trainer.data.trip || planner.again;
 function setPlace(i, p) { planner.places[i] = p; $('jPlaces').children[i].replaceWith(placeField(i)); planRoute(); }   // the other fields stay as they are: you may be typing in one
 async function setSpot(i, lat, lon) {   // a tap on the map or a dragged pin: use the point at once, its address follows
@@ -2896,7 +2909,10 @@ async function planRoute() {
   try { const r = await fetchRoute(planner.places); if (seq === planner.seq) planner.route = r; }
   catch (e) { if (seq === planner.seq) planner.err = e.message; }
   if (seq !== planner.seq) return;   // the places changed in the meantime
-  planner.busy = false; planner.shown = ''; renderPlanner();
+  planner.busy = false; planner.shown = ''; planner.photos = ''; renderPlanner();
+  const r = planner.route;
+  if (!r || r.m > 15000) return;   // on a longer route the photos are looked up while you walk
+  try { const s = await photoShare(r.geo); if (seq === planner.seq) { planner.photos = s < 0.01 ? 'No free street photos along this route.' : `Free street photos along ${Math.max(1, Math.round(s * 100))}% of this route.`; renderPlanner(); } } catch (e) { log('Street photos: ' + e.message); }
 }
 function knownPlaces() {   // for an empty field: places of your earlier journeys, the latest first
   const out = [], trip = trainer.data.trip;
@@ -2957,7 +2973,7 @@ function renderPlanner() {   // the form under the fields
   if (planner.busy) box.append(el('div', { className: 'sub', textContent: 'Working out the route…' }));
   if (r) {
     const s = r.m / usualMps();
-    box.append(el('div', { className: 'big', textContent: `${(r.m / 1000).toFixed(1)} km · ${fmtMin(s)}` }), el('div', { className: 'sub', textContent: `on foot, at the ${(usualMps() * 3.6).toFixed(1)} km/h of your last walks. You can spread it over as many walks as you like.` }), turnList(r.steps));
+    box.append(el('div', { className: 'big', textContent: `${(r.m / 1000).toFixed(1)} km · ${fmtMin(s)}` }), el('div', { className: 'sub', textContent: `on foot, at the ${(usualMps() * 3.6).toFixed(1)} km/h of your last walks. You can spread it over as many walks as you like.` }), el('div', { className: 'sub', textContent: planner.photos }), turnList(r.steps));
   }
   $('jErr').hidden = !planner.err; $('jErr').textContent = planner.err;
   $('btnTripStart').disabled = !r; $('btnTripKeep').hidden = !trainer.data.trip;
@@ -3027,6 +3043,198 @@ function renderTripRow() {   // the journey on the Walk tab
     el('div', { className: 's', textContent: t ? x.now : 'Pick two places and walk between them on the map.' }), el('div', { className: 'tools' }, el('button', { textContent: t ? 'Navigate' : 'Plan', onclick: t ? openNav : go }))));
 }
 
+/* street photos next to the map: Panoramax, an open collection that people and cities add to. Free, no account. */
+const PANORAMAX = 'https://api.panoramax.xyz/api', PHOTO_KEY = 'treadmill.photos';
+const PHOTO_NEAR = 20, PHOTO_STEP = 8, PHOTO_GAP = 60, PHOTO_AHEAD = 400;   // metres: how far from the route a photo may be taken, the least between two photos, from where on a stretch counts as having none, how far ahead they are chosen
+// tiles, grid: the photos of the areas asked for so far. plan: which photo to show from which metre on (p null: none there), chosen up to planTo.
+const photos = { on: localStorage.getItem(PHOTO_KEY) !== 'off', tiles: new Map(), grid: new Map(), plan: [], planTo: 0, last: null, busy: false, wait: 0, err: '', gl: null, cur: null, old: null, fadeT: 0, look: 0, tilt: 0, drag: null, drawn: '', shown: '' };
+function pbf(b, i, end, see) {   // walks through one message of a vector tile: see(field, value) or see(field, from, to)
+  const num = () => { let v = 0, k = 1, c; do { c = b[i++]; v += (c & 127) * k; k *= 128; } while (c > 127); return v; };
+  while (i < end) {
+    const key = num(), type = key & 7;
+    if (type === 2) { const len = num(); see(key >> 3, i, i + len); i += len; }
+    else if (type === 0) see(key >> 3, num()); else { see(key >> 3, i, i + (type === 1 ? 8 : 4)); i += type === 1 ? 8 : 4; }
+  }
+}
+function pbfInts(b, i, end) { const out = []; while (i < end) { let v = 0, k = 1, c; do { c = b[i++]; v += (c & 127) * k; k *= 128; } while (c > 127); out.push(v); } return out; }
+function readPhotos(b, tx, ty) {   // the photos in one tile: id, place, direction, whether it is a 360° one, and the series it belongs to
+  const out = [], text = new TextDecoder(), view = new DataView(b.buffer, b.byteOffset, b.length);
+  pbf(b, 0, b.length, (f, from, to) => {
+    if (f !== 3) return;
+    const keys = [], values = [], features = []; let name = '', extent = 4096;
+    pbf(b, from, to, (g, x, y) => { if (g === 1) name = text.decode(b.subarray(x, y)); else if (g === 2) features.push([x, y]); else if (g === 3) keys.push(text.decode(b.subarray(x, y))); else if (g === 4) values.push([x, y]); else if (g === 5) extent = x; });
+    if (name !== 'pictures') return;
+    const value = v => { let r = null; pbf(b, v[0], v[1], (g, x, y) => { r = g === 1 ? text.decode(b.subarray(x, y)) : g === 2 ? view.getFloat32(x, true) : g === 3 ? view.getFloat64(x, true) : g === 6 ? (x % 2 ? -(x + 1) / 2 : x / 2) : x; }); return r; };
+    for (const [x, y] of features) {
+      let tags = [], geo = [];
+      pbf(b, x, y, (g, i, j) => { if (g === 2) tags = pbfInts(b, i, j); else if (g === 4) geo = pbfInts(b, i, j); });
+      const p = {};
+      for (let i = 0; i < tags.length; i += 2) if (/^(id|heading|type|ts|first_sequence)$/.test(keys[tags[i]])) p[keys[tags[i]]] = value(values[tags[i + 1]]);
+      const zig = n => n % 2 ? -(n + 1) / 2 : n / 2, px = zig(geo[1]) / extent, py = zig(geo[2]) / extent, n = 2 ** 15;
+      if (!p.id || !(px >= 0 && px < 1 && py >= 0 && py < 1)) continue;   // a tile repeats the edge of its neighbours
+      out.push({ id: p.id, at: [(tx + px) / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * (ty + py) / n))) / RAD], h: p.heading, round: p.type === 'equirectangular', seq: p.first_sequence, ts: p.ts || '' });
+    }
+  });
+  return out;
+}
+const photoCell = (at, i, j) => (Math.floor(at[0] / 0.0006) + i) + ' ' + (Math.floor(at[1] / 0.0003) + j);
+function photoTile(tx, ty) {
+  const key = tx + '/' + ty;
+  if (!photos.tiles.has(key)) {
+    const job = fetch(`${PANORAMAX}/map/15/${key}.mvt`).then(async r => {
+      if (r.status !== 404 && !r.ok) throw new Error('error ' + r.status);
+      if (r.status === 200) for (const p of readPhotos(new Uint8Array(await r.arrayBuffer()), tx, ty)) { const c = photoCell(p.at, 0, 0); if (!photos.grid.has(c)) photos.grid.set(c, []); photos.grid.get(c).push(p); }
+    });
+    photos.tiles.set(key, job); job.catch(() => photos.tiles.delete(key));
+  }
+  return photos.tiles.get(key);
+}
+async function choosePhotos(geo, from, to, plan = [], last = null) {   // which photos to show between two points of a route
+  const tiles = new Map(), n = 2 ** 15;
+  for (let m = from; ; m = Math.min(to, m + 20)) {
+    const p = pointAt(geo, m), x = (p[0] + 180) / 360 * n, y = (1 - Math.asinh(Math.tan(p[1] * RAD)) / Math.PI) / 2 * n;
+    for (const dx of [-0.03, 0.03]) for (const dy of [-0.03, 0.03]) { const t = [Math.floor(x + dx), Math.floor(y + dy)]; tiles.set(t.join(), t); }
+    if (m >= to) break;
+  }
+  await Promise.all([...tiles.values()].map(t => photoTile(...t)));
+  for (let m = from; m < to; m += 2) {
+    if (last && last.p && m - last.m < PHOTO_STEP) continue;
+    const at = pointAt(geo, m), h = headingAt(geo, m); let best = null, low = Infinity;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of photos.grid.get(photoCell(at, i, j)) || []) {
+      const d = metres(p.at, at), off = p.round ? 0 : p.h == null ? 999 : Math.abs(turnBy(p.h, h));
+      if (d > PHOTO_NEAR || off > 45) continue;   // an ordinary photo has to look the way you walk
+      const score = d + (p.round ? 0 : 3 + off / 6) - (last && last.p && last.p.seq === p.seq ? 5 : 0);   // rather the next one of the same series than another day's weather
+      if (score < low) { low = score; best = p; }
+    }
+    if (best) {
+      if (last && !last.p && plan[plan.length - 1] === last && plan.length > 1 && m - plan[plan.length - 2].m < PHOTO_GAP) plan.pop();   // too short to put the pane away for
+      if (last && last.p && last.p.id === best.id) continue;
+      last = { m, p: best, state: '' }; plan.push(last);
+    } else if (!last || (last.p && m - last.m > PHOTO_NEAR + 5)) { last = { m, p: null }; plan.push(last); }
+  }
+  return { plan, last };
+}
+async function photoShare(geo) {   // how much of a route has photos, 0 to 1
+  const { plan } = await choosePhotos(geo, 0, geo.m);
+  return plan.reduce((sum, e, i) => sum + (e.p ? (i + 1 < plan.length ? plan[i + 1].m : geo.m) - e.m : 0), 0) / geo.m;
+}
+const loadImage = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('a photo did not load')); i.src = src; });
+async function photoInfo(list) {   // where the files are and who took them, for several photos in one request
+  const found = new Map((await getJson(`${PANORAMAX}/search?limit=${list.length}&ids=${list.map(e => e.p.id).join()}`)).features.map(f => [f.id, f]));
+  for (const e of list) {
+    const f = found.get(e.p.id), q = f && f.properties, set = q && q['tiles:tile_matrix_sets'] && q['tiles:tile_matrix_sets'].geovisio, licence = f && f.links.find(l => l.rel === 'license');
+    if (!f) { e.state = 'bad'; continue; }
+    e.info = { sd: f.assets.sd.href, tile: f.asset_templates && f.asset_templates.tiles && f.asset_templates.tiles.href, grid: set && set.tileMatrix[0], az: q['view:azimuth'] == null ? e.p.h || 0 : q['view:azimuth'], by: [...new Set((f.providers || []).map(x => x.name))].join(', '), licence: q.license || '', licenceUrl: licence && licence.href };
+    e.state = 'known';
+  }
+}
+async function loadPhoto(e, h) {   // makes the picture ready to draw; h: the direction you will look in
+  const s = e.info, wide = $('svPane').clientWidth >= 600 && !(navigator.connection && navigator.connection.saveData), run = nav.run; let pic;
+  e.state = 'loading';
+  try {
+    if (!e.p.round) pic = await loadImage(s.sd);
+    else {   // the whole sphere is coarse; on a large pane the part ahead of you gets sharp tiles
+      const g = s.grid, parts = [];
+      if (wide && g && s.tile) {
+        const u = 0.5 + turnBy(s.az, h) / 360;
+        for (let c = Math.floor((u - 0.1) * g.matrixWidth); c <= Math.floor((u + 0.1) * g.matrixWidth); c++) for (const r of [g.matrixHeight / 2 - 1, g.matrixHeight / 2]) { const col = (c + g.matrixWidth) % g.matrixWidth; parts.push(loadImage(s.tile.replace('{TileCol}', col).replace('{TileRow}', r)).then(i => [i, col, r], () => null)); }
+      }
+      const [all, ...sharp] = await Promise.all([loadImage(s.sd), ...parts]);
+      pic = el('canvas', { width: wide ? 4096 : 2048, height: wide ? 2048 : 1024 });
+      const c = pic.getContext('2d'), w = g ? pic.width / g.matrixWidth : 0, hh = g ? pic.height / g.matrixHeight : 0;
+      c.drawImage(all, 0, 0, pic.width, pic.height);
+      for (const x of sharp) if (x) c.drawImage(x[0], x[1] * w, x[2] * hh, w, hh);
+    }
+    const gl = photos.gl;
+    if (run !== nav.run || !gl) return;
+    e.tex = gl.createTexture(); e.w = pic.width; e.h = pic.height;
+    gl.bindTexture(gl.TEXTURE_2D, e.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, e.p.round ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    e.state = 'ready';
+  } catch (x) { e.state = 'bad'; }   // the photo before it stays a little longer
+}
+function photoGl() {
+  const cv = $('svPano'), gl = cv.getContext('webgl', { antialias: false });
+  if (!gl) return null;
+  const part = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, prog = gl.createProgram();
+  gl.attachShader(prog, part(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 q; void main() { q = p; gl_Position = vec4(p, 0., 1.); }'));
+  // a, b: the photo and the one it fades into. For each: x 1 = 360°, y the direction you look in within it (radians), z its width / height, w how far you walked towards it (zoom)
+  gl.attachShader(prog, part(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 q; uniform sampler2D ta, tb; uniform vec4 a, b; uniform float fade, tilt; uniform vec2 size, half_;
+    vec3 pic(sampler2D t, vec4 k) {
+      if (k.x < .5) { float r = size.x / size.y / k.z; vec2 c = r > 1. ? vec2(1., 1. / r) : vec2(r, 1.); return texture2D(t, vec2(.5) + q * vec2(.5, -.5) * c / k.w).rgb; }
+      vec3 d = vec3(q * half_ / k.w, 1.); d.yz = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * d.yz;
+      return texture2D(t, vec2(.5 + (atan(d.x, d.z) + k.y) / 6.2831853, .5 - atan(d.y, length(d.xz)) / 3.1415927)).rgb;
+    }
+    void main() { gl_FragColor = vec4(fade < 1. ? mix(pic(ta, a), pic(tb, b), fade) : pic(tb, b), 1.); }`));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog); gl.useProgram(prog); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.at = n => gl.getUniformLocation(prog, n);
+  return gl;
+}
+function photosReset() {   // at the start of a navigation, and when you turn the photos on
+  for (const e of photos.plan) if (e.tex && photos.gl) photos.gl.deleteTexture(e.tex);
+  if (!photos.gl) photos.gl = photoGl();
+  Object.assign(photos, { plan: [], planTo: Math.max(0, nav.shown - 10), last: null, busy: false, wait: 0, err: photos.gl ? '' : 'This browser cannot draw the street photos.', cur: null, old: null, look: 0, tilt: 0, drag: null, drawn: '', shown: '' });
+}
+async function planPhotos(geo, now) {
+  const run = nav.run, mine = photos.plan, to = Math.min(geo.m, photos.planTo + PHOTO_AHEAD), stale = () => run !== nav.run || mine !== photos.plan;
+  photos.busy = true;
+  try {
+    if (photos.planTo < geo.m && photos.planTo < nav.shown + PHOTO_AHEAD / 2) { const r = await choosePhotos(geo, photos.planTo, to, mine, photos.last); if (stale()) return; photos.last = r.last; photos.planTo = to; }
+    const ask = mine.filter(e => e.p && !e.state && e.m > nav.shown - PHOTO_GAP && e.m < nav.shown + 90).slice(0, 12);
+    if (ask.length) await photoInfo(ask);
+    if (stale()) return;
+    photos.err = '';
+  } catch (e) { if (stale()) return; log('Street photos: ' + e.message); photos.err = 'The street photos do not answer. Trying again…'; photos.wait = now + 15000; }
+  photos.busy = false;
+}
+function photoFrame(geo, now) {   // with every picture of the navigation view
+  if (!photos.on) return;
+  if (!photos.gl) { photoShow(null, null, nav.shown); return; }
+  const m = nav.shown, plan = photos.plan;
+  let i = plan.length - 1; while (i > 0 && plan[i].m > m) i--;
+  const here = plan[i], next = plan[i + 1];
+  if (!photos.busy && now > photos.wait && ((photos.planTo < geo.m && photos.planTo < m + PHOTO_AHEAD / 2) || plan.some(e => e.p && !e.state && e.m > m - PHOTO_GAP && e.m < m + 50))) planPhotos(geo, now);
+  for (const e of plan.slice(Math.max(0, i), i + 4)) if (e.state === 'known' && plan.filter(x => x.state === 'loading').length < 2) loadPhoto(e, headingAt(geo, e.m + 4));
+  let best = i; while (best > 0 && plan[best].p && plan[best].state !== 'ready') best--;   // until a photo is there, the one before it stays
+  const e = plan[best];
+  if (e && e.state === 'ready' && e !== photos.cur && m - e.m < 2 * PHOTO_GAP) { if (photos.old && photos.old !== e) photos.old.done = true; photos.old = photos.cur; photos.cur = e; photos.fadeT = now; }
+  if (here && !here.p) { photos.old = photos.cur = null; }
+  for (const x of plan) if (x.tex && x !== photos.cur && x !== photos.old && (x.m < (photos.cur ? photos.cur.m : m - 40) || x.done)) { photos.gl.deleteTexture(x.tex); x.tex = null; x.state = 'gone'; }
+  photoShow(here, next, m);
+  if (photos.cur && !$('svPane').hidden) drawPhoto(now, m, next);
+}
+function drawPhoto(now, m, next) {
+  const gl = photos.gl, cv = $('svPano'), dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr), cur = photos.cur, old = photos.old, fade = old ? Math.min(1, (now - photos.fadeT) / 700) : 1;
+  const look = nav.heading + photos.look, zoom = e => 1 + 0.014 * Math.min(20, Math.max(0, m - e.m));   // walking towards what you see, until the next photo takes over
+  const key = [w, h, cur.p.id, fade.toFixed(2), look.toFixed(1), photos.tilt.toFixed(1), m.toFixed(1)].join();
+  if (!w || !h || key === photos.drawn) return;
+  photos.drawn = key;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const near = Math.max(w / 2, h / 2 / 0.75);   // 90 degrees across, or 74 upwards when the pane is tall
+  const set = (e, n, unit) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, e.tex); gl.uniform1i(gl.at('t' + n), unit); gl.uniform4f(gl.at(n), e.p.round ? 1 : 0, turnBy(e.info.az, look) * RAD, e.w / e.h, zoom(e)); };
+  gl.viewport(0, 0, w, h); set(old && old.tex ? old : cur, 'a', 0); set(cur, 'b', 1); gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1f(gl.at('fade'), fade); gl.uniform1f(gl.at('tilt'), photos.tilt * RAD); gl.uniform2f(gl.at('size'), w, h); gl.uniform2f(gl.at('half_'), w / 2 / near, h / 2 / near);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (fade >= 1) photos.old = null;
+}
+function photoShow(here, next, m) {   // the pane, its credit line, and what to say when there is no photo
+  const cur = photos.cur, down = !cur && photos.err, none = down || (here && !here.p), msg = cur ? '' : 'Loading street photos…';
+  const gap = photos.on && none && !trainer.data.trip.doneAt ? (down ? photos.err : next && next.p ? `Next street photo in ${farText(Math.max(10, next.m - m))}` : 'No street photos on this stretch') : '';
+  const key = [photos.on, !!none, msg, gap, cur && cur.p.id].join('|');
+  if (key === photos.shown) return;
+  photos.shown = key;
+  $('svPane').hidden = !photos.on || !!none; $('svMsg').hidden = !msg; $('svMsg').textContent = msg; $('svGap').hidden = !gap; $('svGap').textContent = gap;
+  $('svBy').replaceChildren(...(cur ? [el('a', { href: `https://api.panoramax.xyz/#focus=pic&pic=${cur.p.id}`, target: '_blank', rel: 'noopener', textContent: `© ${cur.info.by || 'Panoramax'}` }), ' · ', el('a', { href: cur.info.licenceUrl || 'https://panoramax.fr/', target: '_blank', rel: 'noopener', textContent: cur.info.licence }), ` · Panoramax · ${cur.p.ts.slice(0, 4)}`] : []));
+}
+function photoToggle() {
+  photos.on = !photos.on;
+  if (!DEMO) localStorage.setItem(PHOTO_KEY, photos.on ? 'on' : 'off');
+  photosReset(); photoShow(null, null, nav.shown); navButtons();
+}
+
 /* the navigation view: the map from behind you, the next turn on top, moving at the speed of the belt */
 const nav = { open: false, fs: false, view: null, run: 0, mode: 'follow', held: false, north: false, shown: 0, target: 0, heading: 0, last: 0, drawn: -1, drawnAt: 0, from: null, fromT: 0, key: '', icon: '', voice: DEMO || localStorage.getItem(NAV_VOICE_KEY) !== 'off' };
 async function openNav() {
@@ -3036,7 +3244,8 @@ async function openNav() {
   Object.assign(nav, { open: true, mode: 'follow', held: false, shown: m, target: m, heading: headingAt(tripGeo(t), m), last: 0, drawn: -1, from: null, key: '', icon: '' });
   $('nav').hidden = false; document.querySelector('.app').inert = true; document.body.classList.add('navigating');
   if (root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});   // where full screen is refused, the view still fills the window
-  navButtons(); render(); $('btnNavExit').focus();
+  photosReset(); photoShow(null, null, m); navButtons(); render(); $('btnNavExit').focus();
+  requestAnimationFrame(now => navFrame(now, run));
   if (nav.voice && rec.a && !t.doneAt) voice.say(tripPos(t).cur.x);
   const v = await MapView.open($('navMap'), { center: pointAt(tripGeo(t), m), zoom: 17.3, pitch: 58, bearing: nav.heading, maxPitch: 75 });
   if (run !== nav.run || !nav.open) { if (v) v.map.remove(); return; }   // closed while the map was loading
@@ -3049,7 +3258,6 @@ async function openNav() {
   box.addEventListener('wheel', navFree, { passive: true });
   v.map.on('movestart', e => { if (e.originalEvent) navFree(); });
   v.map.on('resize', () => { nav.key = ''; });
-  requestAnimationFrame(now => navFrame(now, run));
 }
 function closeNav() {
   if (!nav.open) return;
@@ -3062,12 +3270,12 @@ function closeNav() {
 function navFree() { if (nav.mode === 'free') return; nav.mode = 'free'; $('btnNavCentre').hidden = false; }
 function navFollow() {   // glide from where the map is now to the place behind you
   const map = nav.view && nav.view.map;
-  nav.mode = 'follow'; nav.key = ''; $('btnNavCentre').hidden = true;
+  nav.mode = 'follow'; nav.key = ''; photos.look = photos.tilt = 0; $('btnNavCentre').hidden = true;
   if (map) { map.stop(); const c = map.getCenter(); nav.from = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), top: map.getPadding().top }; nav.fromT = performance.now(); }
 }
 function navFrame(now, run) {
   const t = trainer.data.trip, v = nav.view;
-  if (run !== nav.run || !v || !t) return;
+  if (run !== nav.run || !nav.open || !t) return;
   requestAnimationFrame(now => navFrame(now, run));
   if (nav.last && now - nav.last < 30) return;   // 30 pictures a second are enough for walking, and spare the battery
   const dt = nav.last ? Math.min(2, (now - nav.last) / 1000) : 0, geo = tripGeo(t);
@@ -3075,6 +3283,8 @@ function navFrame(now, run) {
   nav.shown = Math.min(t.m, glide(nav.shown, nav.target, t.doneAt ? 0 : beltMps() * SIM_RATE, dt));
   nav.heading += turnBy(nav.heading, headingAt(geo, nav.shown)) * (1 - Math.exp(-dt * 1.8));
   const at = pointAt(geo, nav.shown);
+  photoFrame(geo, now);
+  if (!v) return;   // no map, or not yet
   v.puck(at, nav.heading);
   if (now - nav.drawnAt > 1000 && Math.abs(nav.shown - nav.drawn) > 0.2) { nav.drawnAt = now; nav.drawn = nav.shown; v.walked(nav.shown); }
   if (nav.mode !== 'follow' || nav.held) return;
@@ -3094,7 +3304,8 @@ function navButtons() {
   const speak = nav.voice && voice.on, set = (id, text, i) => { $(id).replaceChildren(i); $(id).title = text; $(id).setAttribute('aria-label', text); };
   set('btnNavVoice', speak ? 'Turn spoken directions off' : 'Turn spoken directions on', speak ? icon('M4 9v6h4l5 4V5L8 9Z', 'M16.5 9a4 4 0 0 1 0 6', 'M19 6.5a8 8 0 0 1 0 11') : icon('M4 9v6h4l5 4V5L8 9Z', 'm17 9.5 5 5', 'm22 9.5-5 5'));
   set('btnNavNorth', nav.north ? 'Turn the map with you' : 'Keep north on top', nav.north ? icon('M12 3 19 20 12 16 5 20Z') : icon('M12 3 16 12 12 21 8 12Z', 'M8 12h8'));
-  $('btnNavCentre').hidden = nav.mode === 'follow';
+  set('btnNavPhotos', photos.on ? 'Hide the street photos' : 'Show street photos', icon('M4 7h4l2-3h4l2 3h4v13H4Z', 'M12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7')); $('btnNavPhotos').setAttribute('aria-pressed', String(photos.on));
+  $('btnNavCentre').hidden = nav.mode === 'follow' && !photos.look && !photos.tilt;
 }
 function navSync(st, n, kcal, connected) {   // the directions, numbers and buttons; called with every render
   const t = trainer.data.trip;
@@ -3157,7 +3368,16 @@ $('btnTripKeep').onclick = () => { planner.again = false; planner.shown = ''; re
 $('btnNavExit').onclick = closeNav; $('btnNavStop').onclick = cmdStop; $('btnNavKeep').onclick = () => watch.keepGoing();
 $('btnNavStart').onclick = () => { $('btnStart').onclick(); };
 $('btnNavUp').onclick = () => nudge(app.limits.step); $('btnNavDown').onclick = () => nudge(-app.limits.step);
-$('btnNavCentre').onclick = navFollow;
+$('btnNavCentre').onclick = navFollow; $('btnNavPhotos').onclick = photoToggle;
+$('svPano').onpointerdown = e => { photos.drag = [e.clientX, e.clientY]; $('svPano').setPointerCapture(e.pointerId); };   // look around in a 360° photo; Re-centre looks ahead again
+$('svPano').onpointermove = e => {
+  if (!photos.drag || !photos.cur || !photos.cur.p.round) return;
+  const k = 90 / $('svPano').clientWidth; photos.look = turnBy(0, photos.look - (e.clientX - photos.drag[0]) * k); photos.tilt = Math.max(-60, Math.min(60, photos.tilt + (e.clientY - photos.drag[1]) * k));
+  photos.drag = [e.clientX, e.clientY]; $('btnNavCentre').hidden = false;
+};
+$('svPano').onpointerup = $('svPano').onpointercancel = () => { photos.drag = null; };
+$('svPano').addEventListener('webglcontextlost', e => e.preventDefault());
+$('svPano').addEventListener('webglcontextrestored', () => { photos.gl = null; for (const e of photos.plan) e.tex = null; if (nav.open) photosReset(); });
 $('btnNavNorth').onclick = () => { nav.north = !nav.north; navFollow(); navButtons(); };
 $('btnNavAll').onclick = () => { if (nav.view) { navFree(); nav.view.fit(tripGeo(trainer.data.trip), null, { pitch: 0, bearing: 0, padding: { top: 150, bottom: 70, left: 70, right: 70 } }); } };
 $('btnNavVoice').onclick = () => {

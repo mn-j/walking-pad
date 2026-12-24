@@ -190,6 +190,15 @@ show there too. The buttons on the map are for spoken directions (60 metres ahea
 and at the turn), north on top, and the whole route. If you move the map
 yourself, **Re-centre** brings it back to you.
 
+**Street photos** show next to the map (above it on an upright screen): real photos
+taken close to your place, looking the way you walk, that change as you go. In a
+360° photo, drag to look around. Where a stretch has no photos the map fills the
+screen. The camera button turns them off and on. They come from
+[Panoramax](https://panoramax.fr/), an open collection that people and cities add
+to. It is free and needs no account, but it does not cover every street. The Journey
+view tells how much of your route has photos. Measured in December 2026 on one route
+per city: Lyon 100%, Amsterdam 93%, Paris 86%, Delft 56%, London 1%.
+
 - Your place on the journey is kept, so you can spread it over many walks.
   Everything you walk after you started the journey counts, also with the
   navigation closed. It counts for a virtual route at the same time.
@@ -198,7 +207,7 @@ yourself, **Re-centre** brings it back to you.
 - The directions are in English. The arrival time assumes the speed you walk at
   now, or your usual pace while the belt stands still or runs slowly.
 
-The services behind it are free, need no account, and work with
+The services behind it are free and need no account. The first three work with
 [OpenStreetMap](https://www.openstreetmap.org/copyright) data:
 
 | Service | Gets | Limits |
@@ -206,6 +215,7 @@ The services behind it are free, need no account, and work with
 | [Photon](https://photon.komoot.io/) by komoot: search and addresses | what you type, the points you tap, and roughly where the map is | for occasional use, no guarantees |
 | [Valhalla](https://valhalla.openstreetmap.de/) server of FOSSGIS: walking routes | the places of the journey | 100 km per journey, fair use |
 | [OpenFreeMap](https://openfreemap.org/): the map | which part of the map you look at | none |
+| [Panoramax](https://panoramax.fr/) and the servers of its members: street photos | which areas (about 750 m wide) your route goes through, and which photos you see | meant for occasional use; on a large screen roughly 200 MB per km where 360° photos are sharp, much less on a phone |
 
 The route and its directions are stored with your journey, so a service that does
 not answer only stops you from planning a new one. Without the map pictures the
