@@ -198,39 +198,7 @@ yourself, **Re-centre** brings it back to you.
 - The directions are in English. The arrival time assumes the speed you walk at
   now, or your usual pace while the belt stands still or runs slowly.
 
-### Street View next to the map
-
-With a Google API key of your own, the navigation view shows Google Street View
-beside the map (above it on an upright screen): the picture nearest to your place,
-looking the way you walk. It changes about every 6 to 10 metres. Drag it to look
-around; **Re-centre** looks ahead again. The button with the figure turns it on and
-off.
-
-To set it up, press that button or **Set up** in the Journey view:
-
-1. In the [Google Maps console](https://console.cloud.google.com/google/maps-apis/),
-   make a project with billing on and turn on the *Maps JavaScript API*.
-2. Make an API key, restricted to that API and to the address of this page.
-3. Paste it in the app. It is stored only in that browser, not in the sync or backup.
-
-- **Terms.** Google's general terms do not allow Street View on the same screen as
-  a map that is not Google's. Its
-  [terms for the European Economic Area](https://cloud.google.com/terms/maps-platform/eea)
-  do not have that rule, so the app asks you to confirm that your Google billing
-  address is there.
-- **Cost.** Google
-  [charges for each panorama object](https://developers.google.com/maps/billing-and-pricing/sku-details/maps)
-  a page makes, not for moving it. The app makes one per page load, when you use
-  Street View. The first 5,000 a month are free, then it is $14 per 1,000 (price
-  list of December 2026). A Google *Maps Demo Key* does not list Street View among
-  its features.
-- **Coverage.** Many footpaths have no pictures. Then the nearest one within
-  30 metres is shown, which can be on a street next to yours, or a message.
-- **Privacy.** While it is on, Google gets your place on the route.
-
-### Where the routes and the map come from
-
-The services behind the map are free, need no account, and work with
+The services behind it are free, need no account, and work with
 [OpenStreetMap](https://www.openstreetmap.org/copyright) data:
 
 | Service | Gets | Limits |
