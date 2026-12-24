@@ -168,7 +168,15 @@ body.immersive #toasts { bottom: auto; top: 0; width: 1px; height: 1px; overflow
 .turn[data-s="past"] { opacity: .5; }
 #nav { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--surface); font-variant-numeric: tabular-nums; }
 #nav .nmap { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #e8eaed; }
-#navMap { position: absolute; inset: 0; }
+#navMap, #svPano { position: absolute; inset: 0; }
+#nav .nview { flex: 1; min-height: 0; display: flex; }
+#navSv { position: relative; flex: 3 1 0; min-width: 0; min-height: 0; overflow: hidden; background: #202124; border-right: 1px solid var(--hair); }
+#nav .nview .nmap { flex: 2 1 0; min-width: 0; }
+#svMsg { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: #202124; color: #e8eaed; }
+#svMsg p { margin: 0; max-width: 42ch; }
+@media (max-aspect-ratio: 1/1) { #nav .nview { flex-direction: column; } #navSv { border-right: 0; flex: 1 1 0; } #nav .nview .nmap { flex: 1 1 0; } #navSv:not([hidden]) + .nmap .nside { grid-template-columns: 1fr 1fr; bottom: 44px; } #navSv:not([hidden]) + .nmap .nmid { bottom: 12px; left: 48px; right: 48px; } }
+#nav .nside button[aria-pressed="true"] { background: #1a66d6; color: #fff; }
+dialog ol { margin: 10px 0; padding-left: 20px; font-size: 14px; } dialog li { margin: 6px 0; } dialog code { overflow-wrap: anywhere; }
 #nav .ntop { position: absolute; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); max-width: 620px; z-index: 2; pointer-events: none; }
 #nav .ntop > * { pointer-events: auto; }
 #nav .nturn { display: flex; align-items: center; gap: 18px; background: #0b6b45; color: #fff; border-radius: 16px; padding: 14px 20px; box-shadow: 0 3px 14px rgba(0,0,0,.3); }
@@ -441,6 +449,7 @@ button { touch-action: manipulation; }
         <p class="hint">The places you type or tap go to Photon (search) and the FOSSGIS Valhalla server (walking route); the map comes from OpenFreeMap. All three work with OpenStreetMap data and need no account.</p>
       </form>
       <div id="tripDone"></div>
+      <p class="hint"><span id="svState"></span> <button type="button" class="link" id="btnSvSetup">Set up</button></p>
     </div>
     <div id="jMap" role="region" aria-label="Map"></div>
   </section>
@@ -517,6 +526,8 @@ button { touch-action: manipulation; }
   </div>
 </div>
 <div id="nav" hidden>
+  <div class="nview">
+  <div id="navSv" role="region" aria-label="Street View" hidden><div id="svPano"></div><div id="svMsg"><p id="svMsgText"></p><button id="btnSvFix" hidden>Change the key</button><button id="btnSvRetry" hidden>Try again</button></div></div>
   <div class="nmap">
     <div id="navMap"></div>
     <div class="ntop">
@@ -527,11 +538,13 @@ button { touch-action: manipulation; }
       <div id="navCue" hidden></div>
     </div>
     <div class="nside">
+      <button id="btnNavSv" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M9 20v-5l-1.5-1v-4a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v4L15 15v5Z"/></svg></button>
       <button id="btnNavVoice"></button>
       <button id="btnNavNorth"></button>
       <button id="btnNavAll" aria-label="Show the whole route" title="Show the whole route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
     </div>
     <div class="nmid"><button id="btnNavCentre" class="primary" hidden>Re-centre</button><div id="navStreet"></div></div>
+  </div>
   </div>
   <div class="nbar"><i id="navBar"></i></div>
   <div class="ndeck">
@@ -639,6 +652,21 @@ button { touch-action: manipulation; }
       <button type="button" id="btnSyncCancel">Cancel</button>
       <button type="button" id="btnSyncOff" hidden>Turn sync off</button>
     </div>
+  </form>
+</dialog>
+<dialog id="svDlg">
+  <form id="svForm">
+    <h2>Street View next to the map</h2>
+    <p>Google only shows its street pictures with an API key of your own. You make one once per device:</p>
+    <ol>
+      <li>Make a project in the <a href="https://console.cloud.google.com/google/maps-apis/" target="_blank" rel="noopener">Google Maps console</a>, with billing on, and turn on the <b>Maps JavaScript API</b>.</li>
+      <li>Make an API key. Restrict it to that API and to this website: <code id="svSite"></code></li>
+    </ol>
+    <label>API key<input id="svKey" type="password" autocomplete="off" spellcheck="false"></label>
+    <label class="check"><input type="checkbox" id="svRegion" required>My Google billing address is in the European Economic Area. Elsewhere, Google's terms do not allow Street View beside a map that is not Google's.</label>
+    <p class="hint">Cost: Google charges per panorama made. This app makes one each time you open the page and use Street View; the first 5,000 a month are free (price list of December 2026). The key is stored only in this browser. While Street View is on, Google gets your place on the route. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">Terms</a></p>
+    <p class="err" id="svErr" hidden></p>
+    <div class="tools"><button type="submit" class="primary">Save</button><button type="button" id="btnSvCancel">Cancel</button><button type="button" id="btnSvOff" hidden>Remove the key</button></div>
   </form>
 </dialog>
 <div id="toasts" aria-live="polite"></div>
@@ -3027,6 +3055,78 @@ function renderTripRow() {   // the journey on the Walk tab
     el('div', { className: 's', textContent: t ? x.now : 'Pick two places and walk between them on the map.' }), el('div', { className: 'tools' }, el('button', { textContent: t ? 'Navigate' : 'Plan', onclick: t ? openNav : go }))));
 }
 
+/* Street View next to the map: Google's own panoramas, with your own Google key */
+const SV_STORE = 'treadmill.streetview.v1', SV_RADIUS = 30, SV_STEP = 6;   // the picture may be taken this many metres from your place; look for a nearer one after this many metres
+// api: Google's script ('', loading, ok, failed, refused, reload). pano: the one panorama object: Google charges for each one made, not for moving it, so it is kept until the page closes.
+// id: the picture shown, spot: where it was taken, atM: where on the route the last search was. look, tilt: how far you turned the view away from the route.
+const sv = { key: '', on: false, api: '', used: '', timer: 0, lib: null, find: null, pano: null, id: '', spot: null, atM: null, busy: false, wait: 0, note: '', look: 0, tilt: 0, held: false, heading: null };
+try { const s = JSON.parse(localStorage.getItem(SV_STORE) || 'null'); if (s && typeof s.key === 'string') { sv.key = s.key; sv.on = !!s.on && !!s.key; } } catch (e) { /* no Street View then */ }
+function svSave() { if (DEMO) return; if (sv.key) localStorage.setItem(SV_STORE, JSON.stringify({ key: sv.key, on: sv.on })); else localStorage.removeItem(SV_STORE); }
+function svLoad() {   // Google's script, fetched when Street View is shown for the first time
+  if (sv.used && sv.used !== sv.key) { sv.api = 'reload'; return; }   // a page can load it with one key only
+  if (sv.api === 'ok' || sv.api === 'loading' || sv.api === 'refused') return;
+  const fail = why => { if (sv.api !== 'loading') return; clearTimeout(sv.timer); sv.api = 'failed'; sv.used = ''; log('Street View: ' + why); svShow(); };
+  sv.api = 'loading'; sv.used = sv.key;
+  window.gm_authFailure = () => { sv.api = 'refused'; log('Street View: Google refused the key'); svShow(); };
+  window.svReady = async () => {
+    try { sv.lib = await google.maps.importLibrary('streetView'); sv.find = new sv.lib.StreetViewService(); clearTimeout(sv.timer); if (sv.api !== 'refused') sv.api = 'ok'; svShow(); } catch (e) { fail(e.message); }
+  };
+  sv.timer = setTimeout(() => fail('no answer'), 20000);
+  const s = el('script', { src: `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(sv.key)}&v=weekly&loading=async&callback=svReady`, onerror: () => { s.remove(); fail('the script did not load'); } });
+  document.head.append(s);
+}
+async function svLook(at, m, now) {   // the panorama nearest to your place
+  sv.busy = true; sv.atM = m; sv.wait = now + 800;
+  try {
+    const { location } = (await sv.find.getPanorama({ location: { lat: at[1], lng: at[0] }, radius: SV_RADIUS, preference: 'nearest', sources: ['google', 'outdoor'] })).data;
+    if (nav.open && sv.on) {
+      sv.spot = [location.latLng.lng(), location.latLng.lat()]; sv.note = '';
+      if (!sv.pano) {
+        sv.heading = nav.heading;
+        sv.pano = new sv.lib.StreetViewPanorama($('svPano'), { pano: location.pano, pov: { heading: nav.heading, pitch: 0 }, zoom: 0.6, disableDefaultUI: true, clickToGo: false, scrollwheel: false, motionTracking: false, showRoadLabels: false });
+      } else if (sv.id !== location.pano) sv.pano.setPano(location.pano);
+      sv.id = location.pano;
+    }
+  } catch (e) {
+    if (e.code === 'ZERO_RESULTS') { if (!sv.spot || metres(sv.spot, at) > SV_RADIUS) { sv.spot = null; sv.note = 'Google has no pictures of this stretch. They come back further on.'; } }
+    else { sv.atM = null; sv.wait = now + 5000; if (!sv.pano) sv.note = 'Street View does not answer. Trying again…'; }
+  }
+  sv.busy = false; svShow();
+}
+function svFrame(at, m, now) {   // with every picture of the navigation view
+  if (!sv.on || sv.api !== 'ok') return;
+  if (!sv.busy && now > sv.wait && (sv.atM == null || Math.abs(m - sv.atM) >= SV_STEP)) svLook(at, m, now);
+  if (!sv.pano || sv.held) return;
+  const h = nav.heading + sv.look;
+  if (sv.heading == null || Math.abs(turnBy(sv.heading, h)) > 0.3) { sv.heading = h; sv.pano.setPov({ heading: h, pitch: sv.tilt }); }
+}
+function svShow() {   // the pane, its message and its button
+  const msg = sv.api === 'refused' ? 'Google does not accept this key for this page. Check that the Maps JavaScript API and billing are on, and that the key allows this address.' : sv.api === 'failed' ? 'Street View cannot be reached now.'
+    : sv.api === 'reload' ? 'The new key works after you have reloaded this page.' : sv.api === 'loading' || (!sv.pano && !sv.note) ? 'Loading Street View…' : sv.note;
+  $('navSv').hidden = !sv.on; $('svMsg').hidden = !msg; $('svMsgText').textContent = msg;
+  $('btnSvFix').hidden = sv.api !== 'refused'; $('btnSvRetry').hidden = sv.api !== 'failed';
+  $('btnNavSv').setAttribute('aria-pressed', String(sv.on)); $('btnNavSv').title = sv.on ? 'Hide Street View' : 'Show Street View'; $('btnNavSv').setAttribute('aria-label', $('btnNavSv').title);
+  $('svState').textContent = sv.key ? 'Street View is set up on this device.' : 'You can have Google Street View next to the map.'; $('btnSvSetup').textContent = sv.key ? 'Change' : 'Set up';
+}
+function svOpen() { sv.atM = null; sv.wait = 0; sv.look = sv.tilt = 0; sv.heading = null; if (sv.on) svLoad(); svShow(); }
+function svToggle() {
+  if (!sv.key) { openSvDialog(); return; }
+  sv.on = !sv.on; svSave(); svOpen(); navButtons();
+}
+function openSvDialog() {
+  $('svKey').value = ''; $('svKey').required = !sv.key; $('svKey').placeholder = sv.key ? 'saved – leave empty to keep it' : 'AIza…';
+  $('svRegion').checked = !!sv.key; $('svSite').textContent = location.origin + '/*'; $('svErr').hidden = true; $('btnSvOff').hidden = !sv.key;
+  $('svDlg').showModal();
+}
+function saveSvDialog(e) {
+  e.preventDefault();
+  const key = $('svKey').value.trim() || sv.key;
+  if (!/^[\w-]{30,}$/.test(key)) { $('svErr').textContent = 'That does not look like a Google API key.'; $('svErr').hidden = false; return; }
+  sv.key = key; sv.on = true; svSave(); $('svDlg').close();
+  if (nav.open) svOpen(); else { svShow(); toast('Street View is on in the navigation view.'); }
+}
+function svRemove() { sv.key = ''; sv.on = false; svSave(); $('svDlg').close(); svShow(); if (nav.open) navButtons(); toast('The key is removed from this device.'); }
+
 /* the navigation view: the map from behind you, the next turn on top, moving at the speed of the belt */
 const nav = { open: false, fs: false, view: null, run: 0, mode: 'follow', held: false, north: false, shown: 0, target: 0, heading: 0, last: 0, drawn: -1, drawnAt: 0, from: null, fromT: 0, key: '', icon: '', voice: DEMO || localStorage.getItem(NAV_VOICE_KEY) !== 'off' };
 async function openNav() {
@@ -3036,7 +3136,8 @@ async function openNav() {
   Object.assign(nav, { open: true, mode: 'follow', held: false, shown: m, target: m, heading: headingAt(tripGeo(t), m), last: 0, drawn: -1, from: null, key: '', icon: '' });
   $('nav').hidden = false; document.querySelector('.app').inert = true; document.body.classList.add('navigating');
   if (root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});   // where full screen is refused, the view still fills the window
-  navButtons(); render(); $('btnNavExit').focus();
+  svOpen(); navButtons(); render(); $('btnNavExit').focus();
+  requestAnimationFrame(now => navFrame(now, run));
   if (nav.voice && rec.a && !t.doneAt) voice.say(tripPos(t).cur.x);
   const v = await MapView.open($('navMap'), { center: pointAt(tripGeo(t), m), zoom: 17.3, pitch: 58, bearing: nav.heading, maxPitch: 75 });
   if (run !== nav.run || !nav.open) { if (v) v.map.remove(); return; }   // closed while the map was loading
@@ -3049,7 +3150,6 @@ async function openNav() {
   box.addEventListener('wheel', navFree, { passive: true });
   v.map.on('movestart', e => { if (e.originalEvent) navFree(); });
   v.map.on('resize', () => { nav.key = ''; });
-  requestAnimationFrame(now => navFrame(now, run));
 }
 function closeNav() {
   if (!nav.open) return;
@@ -3062,12 +3162,12 @@ function closeNav() {
 function navFree() { if (nav.mode === 'free') return; nav.mode = 'free'; $('btnNavCentre').hidden = false; }
 function navFollow() {   // glide from where the map is now to the place behind you
   const map = nav.view && nav.view.map;
-  nav.mode = 'follow'; nav.key = ''; $('btnNavCentre').hidden = true;
+  nav.mode = 'follow'; nav.key = ''; sv.look = sv.tilt = 0; sv.heading = null; $('btnNavCentre').hidden = true;
   if (map) { map.stop(); const c = map.getCenter(); nav.from = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), top: map.getPadding().top }; nav.fromT = performance.now(); }
 }
 function navFrame(now, run) {
   const t = trainer.data.trip, v = nav.view;
-  if (run !== nav.run || !v || !t) return;
+  if (run !== nav.run || !nav.open || !t) return;
   requestAnimationFrame(now => navFrame(now, run));
   if (nav.last && now - nav.last < 30) return;   // 30 pictures a second are enough for walking, and spare the battery
   const dt = nav.last ? Math.min(2, (now - nav.last) / 1000) : 0, geo = tripGeo(t);
@@ -3075,6 +3175,8 @@ function navFrame(now, run) {
   nav.shown = Math.min(t.m, glide(nav.shown, nav.target, t.doneAt ? 0 : beltMps() * SIM_RATE, dt));
   nav.heading += turnBy(nav.heading, headingAt(geo, nav.shown)) * (1 - Math.exp(-dt * 1.8));
   const at = pointAt(geo, nav.shown);
+  svFrame(at, nav.shown, now);
+  if (!v) return;   // no map, or not yet
   v.puck(at, nav.heading);
   if (now - nav.drawnAt > 1000 && Math.abs(nav.shown - nav.drawn) > 0.2) { nav.drawnAt = now; nav.drawn = nav.shown; v.walked(nav.shown); }
   if (nav.mode !== 'follow' || nav.held) return;
@@ -3094,7 +3196,7 @@ function navButtons() {
   const speak = nav.voice && voice.on, set = (id, text, i) => { $(id).replaceChildren(i); $(id).title = text; $(id).setAttribute('aria-label', text); };
   set('btnNavVoice', speak ? 'Turn spoken directions off' : 'Turn spoken directions on', speak ? icon('M4 9v6h4l5 4V5L8 9Z', 'M16.5 9a4 4 0 0 1 0 6', 'M19 6.5a8 8 0 0 1 0 11') : icon('M4 9v6h4l5 4V5L8 9Z', 'm17 9.5 5 5', 'm22 9.5-5 5'));
   set('btnNavNorth', nav.north ? 'Turn the map with you' : 'Keep north on top', nav.north ? icon('M12 3 19 20 12 16 5 20Z') : icon('M12 3 16 12 12 21 8 12Z', 'M8 12h8'));
-  $('btnNavCentre').hidden = nav.mode === 'follow';
+  $('btnNavCentre').hidden = nav.mode === 'follow' && !sv.look && !sv.tilt;
 }
 function navSync(st, n, kcal, connected) {   // the directions, numbers and buttons; called with every render
   const t = trainer.data.trip;
@@ -3158,6 +3260,17 @@ $('btnNavExit').onclick = closeNav; $('btnNavStop').onclick = cmdStop; $('btnNav
 $('btnNavStart').onclick = () => { $('btnStart').onclick(); };
 $('btnNavUp').onclick = () => nudge(app.limits.step); $('btnNavDown').onclick = () => nudge(-app.limits.step);
 $('btnNavCentre').onclick = navFollow;
+$('btnNavSv').onclick = svToggle; $('btnSvSetup').onclick = openSvDialog; $('btnSvFix').onclick = openSvDialog; $('btnSvRetry').onclick = svOpen;
+$('svForm').onsubmit = saveSvDialog; $('btnSvCancel').onclick = () => $('svDlg').close(); $('btnSvOff').onclick = svRemove;
+$('svPano').addEventListener('pointerdown', () => { sv.held = true; }, true);   // look around by dragging; the view keeps that angle to the route until Re-centre
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => {
+  if (!sv.held) return;
+  sv.held = false;
+  if (sv.pano) { const p = sv.pano.getPov(); sv.look = turnBy(nav.heading, p.heading); sv.tilt = p.pitch; sv.heading = p.heading; }
+  if (document.activeElement && $('svPano').contains(document.activeElement)) document.activeElement.blur();   // the arrow keys stay with the belt
+  navButtons();
+}, true);
+svShow();
 $('btnNavNorth').onclick = () => { nav.north = !nav.north; navFollow(); navButtons(); };
 $('btnNavAll').onclick = () => { if (nav.view) { navFree(); nav.view.fit(tripGeo(trainer.data.trip), null, { pitch: 0, bearing: 0, padding: { top: 150, bottom: 70, left: 70, right: 70 } }); } };
 $('btnNavVoice').onclick = () => {
