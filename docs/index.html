@@ -278,6 +278,7 @@ tbody tr:hover td { background: var(--wash); }
 .sync span[data-err="1"], .err { color: var(--ink); border-left: 3px solid var(--crit); padding-left: 8px; }
 .sync button { font-size: 13px; padding: 6px 12px; }
 dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--ink); padding: 20px; width: min(440px, calc(100vw - 32px)); }
+dialog ol { margin: 10px 0; padding-left: 20px; font-size: 14px; } dialog li { margin: 6px 0; }
 dialog::backdrop { background: rgba(0,0,0,.45); }
 dialog p { margin: 10px 0; font-size: 14px; }
 dialog label, .form label { display: grid; gap: 4px; margin: 12px 0; font-size: 13px; color: var(--ink2); }
@@ -474,11 +475,17 @@ button { touch-action: manipulation; }
         <div class="tools" style="margin-top:8px"><button type="button" id="btnPlaceAdd">Add a destination</button><button type="button" id="btnPlaceTurn">Reverse</button></div>
         <p class="hint" id="jHint"></p>
         <div id="jResult" aria-live="polite"></div>
+        <div id="jInclineRow" hidden>
+          <label>Incline setting of the feet<select id="jIncline"></select></label>
+          <p class="hint" id="jKcalNote">Active calories, for your weight and this incline. As long as you walk, up to 6 km/h, going faster or slower hardly changes them: the distance and the incline count. Jogging burns more.</p>
+          <p class="hint" id="jWeight">The calories depend on your weight. <button type="button" class="link" id="btnJWeight">Enter your weight</button></p>
+        </div>
         <p class="err" id="jErr" hidden></p>
         <div class="tools"><button type="submit" class="primary" id="btnTripStart" disabled>Start journey</button><button type="button" id="btnTripKeep" hidden>Keep the current journey</button></div>
-        <p class="hint">The places you type or tap go to Photon (search) and the FOSSGIS Valhalla server (walking route); the map comes from OpenFreeMap. All three work with OpenStreetMap data. Panoramax and the servers of its members supply the street photos along the route. Everything is free and needs no account.</p>
+        <p class="hint">The places you type or tap go to Photon (search) and the FOSSGIS Valhalla server (walking route); the map comes from OpenFreeMap. All three work with OpenStreetMap data. Panoramax, the servers of its members and, if you add it, Mapillary supply the street photos along the route. Everything is free.</p>
       </form>
       <div id="tripDone"></div>
+      <p class="hint"><span id="mlyState"></span> <button type="button" class="link" id="btnMly"></button></p>
     </div>
     <div id="jMap" role="region" aria-label="Map"></div>
   </section>
@@ -697,6 +704,21 @@ button { touch-action: manipulation; }
       <button type="button" id="btnSyncCancel">Cancel</button>
       <button type="button" id="btnSyncOff" hidden>Turn sync off</button>
     </div>
+  </form>
+</dialog>
+<dialog id="mlyDlg">
+  <form id="mlyForm">
+    <h2>Mapillary street photos</h2>
+    <p>Mapillary has street photos from all over the world. The app shows them where Panoramax has none. It is free, but it needs a token of your own:</p>
+    <ol>
+      <li>Make a free account and open the <a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener">Mapillary developer page</a>.</li>
+      <li>Press Register application. The name and description are up to you; it only needs to read.</li>
+      <li>Copy the <b>client token</b> and paste it here.</li>
+    </ol>
+    <label>Client token<input id="mlyToken" type="password" autocomplete="off" spellcheck="false"></label>
+    <p class="hint">The token is stored only in this browser, not in the sync or the backup. Mapillary, a service of Meta, gets which areas your routes go through and which photos you see. <a href="https://www.mapillary.com/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://www.mapillary.com/terms" target="_blank" rel="noopener">Terms</a></p>
+    <p class="err" id="mlyErr" hidden></p>
+    <div class="tools"><button type="submit" class="primary" id="btnMlySave">Save</button><button type="button" id="btnMlyCancel">Cancel</button><button type="button" id="btnMlyOff" hidden>Remove the token</button></div>
   </form>
 </dialog>
 <div id="toasts" aria-live="polite"></div>
@@ -1015,7 +1037,7 @@ const profile = {
 const inclineLevel = () => Number($('incline').value) || 3;
 const inclineText = w => w.inclinePct == null ? '–' : `${LEVELS[w.incline - 1] || ''} ${w.inclinePct}%`.trim();
 function buildIncline() {
-  for (const sel of [$('incline'), $('wIncline')]) {
+  for (const sel of [$('incline'), $('jIncline'), $('wIncline')]) {
     const cur = sel.value || (sel.id === 'incline' && !DEMO && localStorage.getItem(INCLINE_KEY)) || '3';   // the pad's highest setting is the default
     sel.textContent = '';
     profile.data.inclinePct.forEach((p, i) => sel.append(el('option', { value: String(i + 1), textContent: `${LEVELS[i]} · ${p}%` })));
@@ -2997,6 +3019,19 @@ async function setSpot(i, lat, lon) {   // a tap on the map or a dragged pin: us
   const named = await nameSpot(spot.lat, spot.lon), at = planner.places.indexOf(spot);
   if (at >= 0) { spot.name = named.name; spot.detail = named.detail; if (planner.route) for (const s of planner.route.steps) s.x = s.x.replace(spotText(spot.lat, spot.lon), () => spot.name); $('jPlaces').children[at].replaceWith(placeField(at)); renderPlanner(); }
 }
+async function sharePhotos() {   // how much of the planned route has street photos
+  const r = planner.route, seq = planner.seq, token = photos.token, pct = s => Math.max(1, Math.round(s * 100));
+  planner.photos = '';
+  if (r && r.m <= 15000) {   // on a longer route the photos are looked up while you walk
+    try {
+      const s = await photoShare(r.geo);
+      if (seq !== planner.seq || token !== photos.token) return;
+      planner.photos = s.all < 0.01 ? 'No free street photos along this route.' : `Free street photos along ${pct(s.all)}% of this route${s.mly < 0.01 ? '' : s.all - s.mly < 0.01 ? ' (from Mapillary)' : ` (${pct(s.all - s.mly)}% Panoramax, ${pct(s.mly)}% Mapillary)`}.`;
+    } catch (e) { log('Street photos: ' + e.message); }
+  }
+  renderPlanner();
+}
+const tripKcal = (m, mps) => profile.data.weightKg ? energy(m, 0, jogShare(mps * 3.6), profile.data.weightKg, profile.data.inclinePct[inclineLevel() - 1]).active : null;   // active kcal of a distance at this speed, on the incline that is set
 async function planRoute() {
   const seq = ++planner.seq, full = planner.places.every(Boolean);
   planner.route = null; planner.err = ''; planner.busy = full; planner.shown = '';
@@ -3006,9 +3041,7 @@ async function planRoute() {
   catch (e) { if (seq === planner.seq) planner.err = e.message; }
   if (seq !== planner.seq) return;   // the places changed in the meantime
   planner.busy = false; planner.shown = ''; planner.photos = ''; renderPlanner();
-  const r = planner.route;
-  if (!r || r.m > 15000) return;   // on a longer route the photos are looked up while you walk
-  try { const s = await photoShare(r.geo); if (seq === planner.seq) { planner.photos = s < 0.01 ? 'No free street photos along this route.' : `Free street photos along ${Math.max(1, Math.round(s * 100))}% of this route.`; renderPlanner(); } } catch (e) { log('Street photos: ' + e.message); }
+  sharePhotos();
 }
 function knownPlaces() {   // for an empty field: places of your earlier journeys, the latest first
   const out = [], trip = trainer.data.trip;
@@ -3068,9 +3101,10 @@ function renderPlanner() {   // the form under the fields
   $('jHint').textContent = empty >= 0 ? `Type a place, or tap the map to set ${String.fromCharCode(65 + empty)}.` : 'Drag a pin to move it to the exact spot.';
   if (planner.busy) box.append(el('div', { className: 'sub', textContent: 'Working out the route…' }));
   if (r) {
-    const s = r.m / usualMps();
-    box.append(el('div', { className: 'big', textContent: `${(r.m / 1000).toFixed(1)} km · ${fmtMin(s)}` }), el('div', { className: 'sub', textContent: `on foot, at the ${(usualMps() * 3.6).toFixed(1)} km/h of your last walks. You can spread it over as many walks as you like.` }), el('div', { className: 'sub', textContent: planner.photos }), turnList(r.steps));
+    const s = r.m / usualMps(), kcal = tripKcal(r.m, usualMps());
+    box.append(el('div', { className: 'big', textContent: `${(r.m / 1000).toFixed(1)} km · ${fmtMin(s)}` + (kcal != null ? ` · ~${Math.round(kcal)} kcal` : '') }), el('div', { className: 'sub', textContent: `on foot, at the ${(usualMps() * 3.6).toFixed(1)} km/h of your last walks. You can spread it over as many walks as you like.` }), el('div', { className: 'sub', textContent: planner.photos }), turnList(r.steps));
   }
+  $('jIncline').value = $('incline').value; $('jInclineRow').hidden = !r; $('jWeight').hidden = !!profile.data.weightKg; $('jKcalNote').hidden = !profile.data.weightKg;
   $('jErr').hidden = !planner.err; $('jErr').textContent = planner.err;
   $('btnTripStart').disabled = !r; $('btnTripKeep').hidden = !trainer.data.trip;
   drawPlanner();
@@ -3103,8 +3137,8 @@ function startTrip() {
 }
 function planFrom(places) { planner.again = true; planner.places = places.map(p => p && { ...p }); renderPlaces(); renderJourney(); planRoute(); window.scrollTo(0, 0); }
 function tripTexts(t) {
-  const p = tripPos(t);
-  return { p, now: p.done ? `${kmText(t.m)} · arrived` : `${(p.m / 1000).toFixed(2)} of ${(t.m / 1000).toFixed(1)} km · ${fmtMin(p.left / usualMps())} to go`, next: p.done ? '' : `In ${farText(p.toNext)}: ${p.next.x}` };
+  const p = tripPos(t), kcal = p.done ? null : tripKcal(p.left, usualMps());
+  return { p, now: p.done ? `${kmText(t.m)} · arrived` : `${(p.m / 1000).toFixed(2)} of ${(t.m / 1000).toFixed(1)} km · ${fmtMin(p.left / usualMps())}${kcal != null ? ` and about ${Math.round(kcal)} kcal` : ''} to go`, next: p.done ? '' : `In ${farText(p.toNext)}: ${p.next.x}` };
 }
 function renderJourney() {
   const t = trainer.data.trip, plan = planning(), view = $('tripView'), date = x => new Date(x).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -3139,11 +3173,16 @@ function renderTripRow() {   // the journey on the Walk tab
     el('div', { className: 's', textContent: t ? x.now : 'Pick two places and walk between them on the map.' }), el('div', { className: 'tools' }, el('button', { textContent: t ? 'Navigate' : 'Plan', onclick: t ? openNav : go }))));
 }
 
-/* street photos next to the map: Panoramax, an open collection that people and cities add to. Free, no account. */
-const PANORAMAX = 'https://api.panoramax.xyz/api', PHOTO_KEY = 'treadmill.photos';
+/* street photos next to the map, from two collections that people and cities add to. Panoramax needs no account. Mapillary needs a free access token
+   of your own; its photos are used only where Panoramax has none. */
+const PANORAMAX = 'https://api.panoramax.xyz/api', MAPILLARY = 'https://graph.mapillary.com', PHOTO_KEY = 'treadmill.photos', MLY_KEY = 'treadmill.mapillary.v1';
+const photoSources = {   // the tiles that list the photos: at which zoom, in which layer, and where
+  p: { z: 15, layer: 'pictures', url: t => `${PANORAMAX}/map/15/${t}.mvt` },
+  m: { z: 14, layer: 'image', url: t => `https://tiles.mapillary.com/maps/vtp/mly1_public/2/14/${t}?access_token=${encodeURIComponent(photos.token)}` }
+};
 const PHOTO_NEAR = 20, PHOTO_STEP = 8, PHOTO_GAP = 60, PHOTO_AHEAD = 400;   // metres: how far from the route a photo may be taken, the least between two photos, from where on a stretch counts as having none, how far ahead they are chosen
 // tiles, grid: the photos of the areas asked for so far. plan: which photo to show from which metre on (p null: none there), chosen up to planTo.
-const photos = { on: localStorage.getItem(PHOTO_KEY) !== 'off', tiles: new Map(), grid: new Map(), plan: [], planTo: 0, last: null, busy: false, wait: 0, err: '', gl: null, cur: null, old: null, fadeT: 0, look: 0, tilt: 0, drag: null, drawn: '', shown: '' };
+const photos = { token: localStorage.getItem(MLY_KEY) || '', on: localStorage.getItem(PHOTO_KEY) !== 'off', tiles: new Map(), grid: new Map(), plan: [], planTo: 0, last: null, busy: false, wait: 0, err: '', gl: null, cur: null, old: null, fadeT: 0, look: 0, tilt: 0, drag: null, drawn: '', shown: '' };
 function pbf(b, i, end, see) {   // walks through one message of a vector tile: see(field, value) or see(field, from, to)
   const num = () => { let v = 0, k = 1, c; do { c = b[i++]; v += (c & 127) * k; k *= 128; } while (c > 127); return v; };
   while (i < end) {
@@ -3153,53 +3192,57 @@ function pbf(b, i, end, see) {   // walks through one message of a vector tile: 
   }
 }
 function pbfInts(b, i, end) { const out = []; while (i < end) { let v = 0, k = 1, c; do { c = b[i++]; v += (c & 127) * k; k *= 128; } while (c > 127); out.push(v); } return out; }
-function readPhotos(b, tx, ty) {   // the photos in one tile: id, place, direction, whether it is a 360° one, and the series it belongs to
+function readPhotos(b, src, tx, ty) {   // the photos in one tile: id, place, direction, whether it is a 360° one, and the series it belongs to
   const out = [], text = new TextDecoder(), view = new DataView(b.buffer, b.byteOffset, b.length);
   pbf(b, 0, b.length, (f, from, to) => {
     if (f !== 3) return;
     const keys = [], values = [], features = []; let name = '', extent = 4096;
     pbf(b, from, to, (g, x, y) => { if (g === 1) name = text.decode(b.subarray(x, y)); else if (g === 2) features.push([x, y]); else if (g === 3) keys.push(text.decode(b.subarray(x, y))); else if (g === 4) values.push([x, y]); else if (g === 5) extent = x; });
-    if (name !== 'pictures') return;
+    if (name !== photoSources[src].layer) return;
+    const longId = v => { let n = 0n, k = 0n; for (let i = v[0] + 1; i < v[1]; i++, k += 7n) n |= BigInt(b[i] & 127) << k; return String(b[v[0]] >> 3 === 6 ? n >> 1n : n); };   // the numbers of Mapillary can be too long for a plain number
     const value = v => { let r = null; pbf(b, v[0], v[1], (g, x, y) => { r = g === 1 ? text.decode(b.subarray(x, y)) : g === 2 ? view.getFloat32(x, true) : g === 3 ? view.getFloat64(x, true) : g === 6 ? (x % 2 ? -(x + 1) / 2 : x / 2) : x; }); return r; };
     for (const [x, y] of features) {
       let tags = [], geo = [];
       pbf(b, x, y, (g, i, j) => { if (g === 2) tags = pbfInts(b, i, j); else if (g === 4) geo = pbfInts(b, i, j); });
       const p = {};
-      for (let i = 0; i < tags.length; i += 2) if (/^(id|heading|type|ts|first_sequence)$/.test(keys[tags[i]])) p[keys[tags[i]]] = value(values[tags[i + 1]]);
-      const zig = n => n % 2 ? -(n + 1) / 2 : n / 2, px = zig(geo[1]) / extent, py = zig(geo[2]) / extent, n = 2 ** 15;
+      for (let i = 0; i < tags.length; i += 2) if (/^(id|heading|type|ts|first_sequence|captured_at|compass_angle|sequence_id|is_pano|quality_score)$/.test(keys[tags[i]])) { const v = values[tags[i + 1]]; p[keys[tags[i]]] = keys[tags[i]] === 'id' && b[v[0]] >> 3 > 3 ? longId(v) : value(v); }
+      const zig = n => n % 2 ? -(n + 1) / 2 : n / 2, px = zig(geo[1]) / extent, py = zig(geo[2]) / extent, n = 2 ** photoSources[src].z;
       if (!p.id || !(px >= 0 && px < 1 && py >= 0 && py < 1)) continue;   // a tile repeats the edge of its neighbours
-      out.push({ id: p.id, at: [(tx + px) / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * (ty + py) / n))) / RAD], h: p.heading, round: p.type === 'equirectangular', seq: p.first_sequence, ts: p.ts || '' });
+      const m = src === 'm';
+      out.push({ src, id: p.id, at: [(tx + px) / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * (ty + py) / n))) / RAD], h: m ? p.compass_angle : p.heading, round: m ? !!p.is_pano : p.type === 'equirectangular', seq: m ? p.sequence_id : p.first_sequence, year: m ? (p.captured_at ? String(new Date(p.captured_at).getFullYear()) : '') : (p.ts || '').slice(0, 4), poor: m && p.quality_score != null ? (1 - p.quality_score) * 8 : 0 });
     }
   });
   return out;
 }
 const photoCell = (at, i, j) => (Math.floor(at[0] / 0.0006) + i) + ' ' + (Math.floor(at[1] / 0.0003) + j);
-function photoTile(tx, ty) {
-  const key = tx + '/' + ty;
+function photoTile(src, tx, ty) {
+  const key = src + tx + '/' + ty;
   if (!photos.tiles.has(key)) {
-    const job = fetch(`${PANORAMAX}/map/15/${key}.mvt`).then(async r => {
+    const job = fetch(photoSources[src].url(tx + '/' + ty)).then(async r => {
       if (r.status !== 404 && !r.ok) throw new Error('error ' + r.status);
-      if (r.status === 200) for (const p of readPhotos(new Uint8Array(await r.arrayBuffer()), tx, ty)) { const c = photoCell(p.at, 0, 0); if (!photos.grid.has(c)) photos.grid.set(c, []); photos.grid.get(c).push(p); }
+      if (r.status === 200) for (const p of readPhotos(new Uint8Array(await r.arrayBuffer()), src, tx, ty)) { const c = photoCell(p.at, 0, 0); if (!photos.grid.has(c)) photos.grid.set(c, []); photos.grid.get(c).push(p); }
     });
     photos.tiles.set(key, job); job.catch(() => photos.tiles.delete(key));
   }
   return photos.tiles.get(key);
 }
 async function choosePhotos(geo, from, to, plan = [], last = null) {   // which photos to show between two points of a route
-  const tiles = new Map(), n = 2 ** 15;
+  const tiles = new Map(), sources = photos.token ? ['p', 'm'] : ['p'];
   for (let m = from; ; m = Math.min(to, m + 20)) {
-    const p = pointAt(geo, m), x = (p[0] + 180) / 360 * n, y = (1 - Math.asinh(Math.tan(p[1] * RAD)) / Math.PI) / 2 * n;
-    for (const dx of [-0.03, 0.03]) for (const dy of [-0.03, 0.03]) { const t = [Math.floor(x + dx), Math.floor(y + dy)]; tiles.set(t.join(), t); }
+    const p = pointAt(geo, m);
+    for (const src of sources) { const n = 2 ** photoSources[src].z, x = (p[0] + 180) / 360 * n, y = (1 - Math.asinh(Math.tan(p[1] * RAD)) / Math.PI) / 2 * n; for (const dx of [-0.03, 0.03]) for (const dy of [-0.03, 0.03]) { const t = [src, Math.floor(x + dx), Math.floor(y + dy)]; tiles.set(t.join(), t); } }
     if (m >= to) break;
   }
-  await Promise.all([...tiles.values()].map(t => photoTile(...t)));
+  const jobs = [...tiles.values()], got = await Promise.allSettled(jobs.map(t => photoTile(...t))), bad = src => got.find((g, i) => g.status === 'rejected' && jobs[i][0] === src), down = sources.map(bad);
+  if (down.every(Boolean)) throw down[0].reason;   // one of the two is enough to go on with
+  if (down.some(Boolean)) log(`Street photos: ${down[0] ? 'Panoramax' : 'Mapillary'} did not answer`);
   for (let m = from; m < to; m += 2) {
     if (last && last.p && m - last.m < PHOTO_STEP) continue;
     const at = pointAt(geo, m), h = headingAt(geo, m); let best = null, low = Infinity;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of photos.grid.get(photoCell(at, i, j)) || []) {
       const d = metres(p.at, at), off = p.round ? 0 : p.h == null ? 999 : Math.abs(turnBy(p.h, h));
       if (d > PHOTO_NEAR || off > 45) continue;   // an ordinary photo has to look the way you walk
-      const score = d + (p.round ? 0 : 3 + off / 6) - (last && last.p && last.p.seq === p.seq ? 5 : 0);   // rather the next one of the same series than another day's weather
+      const score = d + (p.src === 'm' ? 1000 + p.poor : 0) + (p.round ? 0 : 3 + off / 6) - (last && last.p && last.p.seq === p.seq ? 5 : 0);   // rather the next one of the same series than another day's weather
       if (score < low) { low = score; best = p; }
     }
     if (best) {
@@ -3210,12 +3253,28 @@ async function choosePhotos(geo, from, to, plan = [], last = null) {   // which 
   }
   return { plan, last };
 }
-async function photoShare(geo) {   // how much of a route has photos, 0 to 1
-  const { plan } = await choosePhotos(geo, 0, geo.m);
-  return plan.reduce((sum, e, i) => sum + (e.p ? (i + 1 < plan.length ? plan[i + 1].m : geo.m) - e.m : 0), 0) / geo.m;
+async function photoShare(geo) {   // how much of a route has photos, 0 to 1: from both together, and from Mapillary
+  const { plan } = await choosePhotos(geo, 0, geo.m), part = f => plan.reduce((sum, e, i) => sum + (e.p && f(e.p) ? (i + 1 < plan.length ? plan[i + 1].m : geo.m) - e.m : 0), 0) / geo.m;
+  return { all: part(() => true), mly: part(p => p.src === 'm') };
+}
+async function mapillary(path) {   // asks Mapillary's own server; err.refused: the token is not right
+  const r = await fetch(`${MAPILLARY}/${path}&access_token=${encodeURIComponent(photos.token)}`), data = await r.json().catch(() => null);
+  if (!r.ok || !data || data.error) { const e = new Error('Mapillary answered ' + r.status); e.refused = !!data && !!data.error && data.error.code === 190; throw e; }
+  return data;
+}
+async function mapillaryInfo(e) {   // the file addresses of Mapillary work for a limited time, so they are asked for shortly before you get there
+  try {
+    const q = await mapillary(`${e.p.id}?fields=id,thumb_2048_url,thumb_original_url,camera_type,computed_compass_angle,compass_angle,creator`), who = q.creator && q.creator.username;
+    if (e.p.round && q.camera_type && !/^(equirectangular|spherical)$/.test(q.camera_type)) throw new Error('not a whole sphere');
+    e.info = { sd: q.thumb_2048_url, full: q.thumb_original_url, az: q.computed_compass_angle != null ? q.computed_compass_angle : q.compass_angle != null ? q.compass_angle : e.p.h || 0, by: who || 'Mapillary', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
+    e.state = e.info.sd ? 'known' : 'bad';
+  } catch (x) { e.state = 'bad'; }
 }
 const loadImage = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('a photo did not load')); i.src = src; });
-async function photoInfo(list) {   // where the files are and who took them, for several photos in one request
+async function photoInfo(all) {   // where the files are and who took them, for several photos in one request
+  const list = all.filter(e => e.p.src === 'p');
+  await Promise.all(all.filter(e => e.p.src === 'm').map(mapillaryInfo));
+  if (!list.length) return;
   const found = new Map((await getJson(`${PANORAMAX}/search?limit=${list.length}&ids=${list.map(e => e.p.id).join()}`)).features.map(f => [f.id, f]));
   for (const e of list) {
     const f = found.get(e.p.id), q = f && f.properties, set = q && q['tiles:tile_matrix_sets'] && q['tiles:tile_matrix_sets'].geovisio, licence = f && f.links.find(l => l.rel === 'license');
@@ -3235,7 +3294,7 @@ async function loadPhoto(e, h) {   // makes the picture ready to draw; h: the di
         const u = 0.5 + turnBy(s.az, h) / 360;
         for (let c = Math.floor((u - 0.1) * g.matrixWidth); c <= Math.floor((u + 0.1) * g.matrixWidth); c++) for (const r of [g.matrixHeight / 2 - 1, g.matrixHeight / 2]) { const col = (c + g.matrixWidth) % g.matrixWidth; parts.push(loadImage(s.tile.replace('{TileCol}', col).replace('{TileRow}', r)).then(i => [i, col, r], () => null)); }
       }
-      const [all, ...sharp] = await Promise.all([loadImage(s.sd), ...parts]);
+      const [all, ...sharp] = await Promise.all([wide && s.full ? loadImage(s.full).catch(() => loadImage(s.sd)) : loadImage(s.sd), ...parts]);
       pic = el('canvas', { width: wide ? 4096 : 2048, height: wide ? 2048 : 1024 });
       const c = pic.getContext('2d'), w = g ? pic.width / g.matrixWidth : 0, hh = g ? pic.height / g.matrixHeight : 0;
       c.drawImage(all, 0, 0, pic.width, pic.height);
@@ -3323,7 +3382,24 @@ function photoShow(here, next, m) {   // the pane, its credit line, and what to 
   if (key === photos.shown) return;
   photos.shown = key;
   $('svPane').hidden = !photos.on || !!none; $('svMsg').hidden = !msg; $('svMsg').textContent = msg; $('svGap').hidden = !gap; $('svGap').textContent = gap;
-  $('svBy').replaceChildren(...(cur ? [el('a', { href: `https://api.panoramax.xyz/#focus=pic&pic=${cur.p.id}`, target: '_blank', rel: 'noopener', textContent: `© ${cur.info.by || 'Panoramax'}` }), ' · ', el('a', { href: cur.info.licenceUrl || 'https://panoramax.fr/', target: '_blank', rel: 'noopener', textContent: cur.info.licence }), ` · Panoramax · ${cur.p.ts.slice(0, 4)}`] : []));
+  $('svBy').replaceChildren(...(cur ? [el('a', { href: cur.p.src === 'm' ? `https://www.mapillary.com/app/?pKey=${cur.p.id}&focus=photo` : `https://api.panoramax.xyz/#focus=pic&pic=${cur.p.id}`, target: '_blank', rel: 'noopener', textContent: `© ${cur.info.by || 'Panoramax'}` }), ' · ', el('a', { href: cur.info.licenceUrl || 'https://panoramax.fr/', target: '_blank', rel: 'noopener', textContent: cur.info.licence }), ' · ', cur.p.src === 'm' ? el('a', { href: 'https://www.mapillary.com/', target: '_blank', rel: 'noopener', textContent: 'Mapillary' }) : 'Panoramax', cur.p.year && ` · ${cur.p.year}`] : []));
+}
+function renderMapillary() { $('mlyState').textContent = photos.token ? 'Mapillary fills the gaps in the street photos.' : 'Street photos come from Panoramax. Mapillary can fill the gaps, with a free token.'; $('btnMly').textContent = photos.token ? 'Change' : 'Add Mapillary'; }
+function openMapillary() { $('mlyToken').value = ''; $('mlyToken').placeholder = photos.token ? 'saved – paste a new one to replace it' : 'MLY|…'; $('mlyErr').hidden = true; $('btnMlyOff').hidden = !photos.token; $('mlyDlg').showModal(); }
+function setMapillary(token) {
+  photos.token = token;
+  if (!DEMO) { if (token) localStorage.setItem(MLY_KEY, token); else localStorage.removeItem(MLY_KEY); }
+  if (!token) { for (const k of [...photos.tiles.keys()]) if (k[0] === 'm') photos.tiles.delete(k); for (const [k, list] of photos.grid) photos.grid.set(k, list.filter(p => p.src !== 'm')); }
+  $('mlyDlg').close(); renderMapillary(); sharePhotos();
+}
+async function saveMapillary(e) {
+  e.preventDefault();
+  const token = $('mlyToken').value.trim(), old = photos.token, fail = t => { photos.token = old; $('mlyErr').textContent = t; $('mlyErr').hidden = false; };
+  if (!token) { if (old) $('mlyDlg').close(); else fail('Paste your client token first.'); return; }
+  $('btnMlySave').disabled = true; photos.token = token;
+  try { await mapillary('images?fields=id&bbox=4.359,52.009,4.361,52.010&limit=1'); setMapillary(token); toast('Mapillary fills the gaps in the street photos from now on.'); }   // a small question, to see whether the token works
+  catch (x) { fail(x.refused ? 'Mapillary does not accept this token. Copy the client token, not the client secret.' : 'Mapillary does not answer now, so the token could not be checked. Try again later.'); }
+  $('btnMlySave').disabled = false;
 }
 function photoToggle() {
   photos.on = !photos.on;
@@ -3711,7 +3787,9 @@ $('btnRestore').onclick = () => $('fileRestore').click();
 $('fileRestore').onchange = e => { if (e.target.files[0]) restoreBackup(e.target.files[0]); e.target.value = ''; };
 $('debug').ontoggle = () => { $('log').textContent = logLines.join('\n'); };
 $('btnCopyLog').onclick = () => navigator.clipboard.writeText(logLines.join('\n')).then(() => toast('Log copied'), () => toast('Could not copy'));
-$('incline').onchange = e => { if (!DEMO) localStorage.setItem(INCLINE_KEY, e.target.value); render(); };
+$('incline').onchange = $('jIncline').onchange = e => { setIncline(e.target.value); render(); renderHistory(); };
+$('btnJWeight').onclick = openProfileDialog; $('btnMly').onclick = openMapillary; $('mlyForm').onsubmit = saveMapillary; $('btnMlyCancel').onclick = () => $('mlyDlg').close(); $('btnMlyOff').onclick = () => { setMapillary(''); toast('The Mapillary token is removed from this browser.'); };
+renderMapillary();
 for (const b of $('tabs').children) b.onclick = () => { location.hash = '#' + b.dataset.view; };
 $('btnAllWalks').onclick = () => { location.hash = '#dashboard'; };
 window.addEventListener('hashchange', () => { applyView(); window.scrollTo(0, 0); });

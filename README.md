@@ -234,7 +234,10 @@ A journey is a walk between places you choose yourself, along real streets.
 coordinates (`52.01170, 4.35920`), use your location, or tap the map. Drag a pin
 to put it on the exact spot. Up to 8 places can be on one journey. The app shows
 the walking route, its length, how long it takes at the pace of your last 10
-walks, and all directions.
+walks, about how many active calories that burns, and all directions. The calories
+use your weight and the incline setting shown under the route, which is the same
+setting as on the Walk view. Up to 6 km/h they hardly depend on the speed; jogging
+burns more.
 
 **Walk it** with **Start journey** or **Navigate**. The navigation view fills the
 screen: the map tilted and seen from behind you, turning with you, with your
@@ -254,6 +257,12 @@ to. It is free and needs no account, but it does not cover every street. The Jou
 view tells how much of your route has photos. Measured in December 2026 on one route
 per city: Lyon 100%, Amsterdam 93%, Paris 86%, Delft 56%, London 1%.
 
+**Mapillary** can fill the gaps. It has street photos from all over the world and is
+free, but it needs a free account and a token: press **Add Mapillary** in the Journey
+view and follow the steps. The app checks the token before it saves it. The token
+stays in that browser, not in the sync or the backup. Mapillary photos show only
+where Panoramax has none.
+
 - Your place on the journey is kept, so you can spread it over many walks.
   Everything you walk after you started the journey counts, also with the
   navigation closed. It counts for a virtual route at the same time.
@@ -262,7 +271,8 @@ per city: Lyon 100%, Amsterdam 93%, Paris 86%, Delft 56%, London 1%.
 - The directions are in English. The arrival time assumes the speed you walk at
   now, or your usual pace while the belt stands still or runs slowly.
 
-The services behind it are free and need no account. The first three work with
+The services behind it are free. Only Mapillary, which you can leave out, needs an
+account. The first three work with
 [OpenStreetMap](https://www.openstreetmap.org/copyright) data:
 
 | Service | Gets | Limits |
@@ -271,6 +281,7 @@ The services behind it are free and need no account. The first three work with
 | [Valhalla](https://valhalla.openstreetmap.de/) server of FOSSGIS: walking routes | the places of the journey | 100 km per journey, fair use |
 | [OpenFreeMap](https://openfreemap.org/): the map | which part of the map you look at | none |
 | [Panoramax](https://panoramax.fr/) and the servers of its members: street photos | which areas (about 750 m wide) your route goes through, and which photos you see | meant for occasional use; on a large screen roughly 200 MB per km where 360° photos are sharp, much less on a phone |
+| [Mapillary](https://www.mapillary.com/) (Meta), only with your token: street photos in the gaps | which areas (about 1.5 km wide) your route goes through, and which photos you see | far above what one person uses |
 
 The route and its directions are stored with your journey, so a service that does
 not answer only stops you from planning a new one. Without the map pictures the
